@@ -1,16 +1,60 @@
-# React + Vite
+# Vastranchal Studio: Storefront
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 + Vite + Tailwind CSS 4 + React Router + TanStack Query.
 
-Currently, two official plugins are available:
+## Getting started
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+nvm use            # Node 22
+npm install
+npm run dev        # http://localhost:5173
+```
 
-## React Compiler
+The API must be running at `VITE_API_BASE_URL` (see `.env.development`).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Scripts
 
-## Expanding the ESLint configuration
+| Script            | Purpose                       |
+| ----------------- | ----------------------------- |
+| `npm run dev`     | Start the dev server          |
+| `npm run build`   | Production build into `dist/` |
+| `npm run preview` | Serve the production build    |
+| `npm run lint`    | ESLint                        |
+| `npm run format`  | Prettier                      |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+A pre-commit hook (Husky + lint-staged) lints and formats staged files.
+
+## Environments
+
+| Branch        | Environment | Env file           |
+| ------------- | ----------- | ------------------ |
+| `development` | Development | `.env.development` |
+| `main`        | Production  | `.env.production`  |
+
+Only `VITE_*` variables reach the browser. **Never put secrets in these files.**
+Personal overrides go in `.env.development.local` (git-ignored).
+
+## Structure
+
+```
+src/
+  app/          App root, providers, router
+  config/       Validated environment config
+  services/api/ Axios instance, apiClient, ApiError
+  lib/          Configured third-party clients (query client)
+  features/     Feature modules: api hooks + components per domain
+  components/ui Shared, dumb UI components
+  layouts/      Route layouts
+  pages/        Route-level components (lazy-loaded)
+  hooks/        Shared hooks
+  utils/        Pure helpers
+  styles/       Tailwind entry and design tokens
+```
+
+## Conventions
+
+- Import with the `@/` alias, never long relative paths.
+- All HTTP goes through `apiClient`; errors are always `ApiError`.
+- Server state lives in TanStack Query; no server data in global stores.
+- Auth uses httpOnly cookies; tokens are never stored in localStorage.
+- Colours and fonts come from the `@theme` tokens in `styles/index.css`.
