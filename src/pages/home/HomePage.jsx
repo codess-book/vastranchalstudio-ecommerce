@@ -1,13 +1,35 @@
-import { Logo } from '@/components/brand/Logo';
+import { BrandStory } from '@/components/home/BrandStory';
+import { CategoryArches } from '@/components/home/CategoryArches';
+import { EditorialSplit } from '@/components/home/EditorialSplit';
+import { HeroSlider } from '@/components/home/HeroSlider';
+import { Lookbook } from '@/components/home/Lookbook';
+import { Manifesto } from '@/components/home/Manifesto';
+import { NewArrivals } from '@/components/home/NewArrivals';
+import { PromiseStrip } from '@/components/home/PromiseStrip';
+import { Ticker } from '@/components/home/Ticker';
+import {
+  categories,
+  edits,
+  heroSlides,
+  looks,
+  manifesto,
+  newArrivals,
+  storyImage,
+  tickerItems,
+} from './homeContent';
 
 export default function HomePage() {
   return (
-    <section className="flex min-h-screen flex-col items-center justify-center gap-10 bg-cream">
-      <Logo variant="full" height={180} />
-      <div className="flex items-center gap-6 bg-primary px-10 py-6">
-        <Logo tone="light" height={48} />
-        <Logo variant="full" tone="light" height={64} />
-      </div>
-    </section>
+    <>
+      <HeroSlider slides={heroSlides} />
+      <Ticker items={tickerItems} />
+      <Manifesto eyebrow={manifesto.eyebrow} text={manifesto.text} />
+      <CategoryArches categories={categories} />
+      <NewArrivals products={newArrivals} />
+      <Lookbook looks={looks} />
+      <EditorialSplit edits={edits} />
+      <BrandStory image={storyImage} />
+      <PromiseStrip />
+    </>
   );
 }

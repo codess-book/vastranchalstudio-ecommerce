@@ -1,25 +1,168 @@
 @import 'tailwindcss';
 
-/* Brand design tokens: each becomes a utility (bg-primary, text-muted, font-serif...). */
+/*
+ * Vastranchal design tokens. Each token becomes a Tailwind utility:
+ *   --color-primary  -> bg-primary, text-primary, border-primary...
+ *   --font-serif     -> font-serif
+ *
+ * Direction: "Arch & Gold" modern luxury. Ivory and sand surfaces so product
+ * photos carry the colour; a dark espresso-plum stage for hero moments with
+ * champagne lettering; plum for actions; gold for small highlights.
+ */
 @theme {
-  --color-primary: #490138;
-  --color-primary-dark: #300025;
-  --color-cream: #f9f6f1;
-  --color-ink: #292326;
-  --color-muted: #82787e;
-  --color-line: #eae4e7;
+  /* Primary: warm espresso for buttons, bars and the footer. Plum lives only
+     in the logo artwork. */
+  --color-primary: #2b201c;
+  --color-primary-dark: #17110e;
 
-  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: Georgia, 'Times New Roman', serif;
+  /* Rose: wishlist hearts and small romantic accents. */
+  --color-rose: #a8344d;
+
+  /* Gold accent (from the logo wing). gold-dark is the only gold used for text. */
+  --color-gold-light: #ecdcc0;
+  --color-gold: #b8864b;
+  --color-gold-dark: #8a5f2c;
+  /* Champagne: display text and fine lines on dark backgrounds only. */
+  --color-champagne: #dcc08e;
+
+  /* Dark stage for hero and editorial moments */
+  --color-espresso: #1c1512;
+  --color-espresso-soft: #2a201c;
+
+  /* Surfaces */
+  --color-cream: #f8f3ec;
+  --color-cream-dark: #efe6d8;
+
+  /* Text and borders (muted passes WCAG AA on cream and white) */
+  --color-ink: #231c20;
+  --color-muted: #6b6166;
+  --color-line: #e8e1e4;
+
+  /* Feedback */
+  --color-success: #1f7a4d;
+  --color-danger: #b3261e;
+  --color-warning: #a35f00;
+
+  --font-sans: 'Jost Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Cormorant Garamond Variable', Georgia, 'Times New Roman', serif;
+
+  --shadow-soft: 0 8px 30px rgb(35 28 32 / 0.08);
+  --shadow-lift: 0 14px 40px rgb(35 28 32 / 0.14);
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-spin-slow: spin 16s linear infinite;
+  --animate-grow: grow 6.5s linear forwards;
+  --animate-fade-in: fade-in 200ms ease-out;
+  --animate-fade-out: fade-out 150ms ease-in;
+  --animate-zoom-in: zoom-in 200ms ease-out;
+  --animate-zoom-out: zoom-out 150ms ease-in;
+  --animate-slide-in-left: slide-in-left 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-slide-out-left: slide-out-left 200ms ease-in;
+  --animate-slide-in-right: slide-in-right 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-slide-out-right: slide-out-right 200ms ease-in;
+  --animate-slide-in-bottom: slide-in-bottom 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-slide-out-bottom: slide-out-bottom 200ms ease-in;
+
+  @keyframes grow {
+    from {
+      width: 0;
+    }
+    to {
+      width: 100%;
+    }
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes zoom-in {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+  @keyframes zoom-out {
+    to {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+  @keyframes slide-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes slide-out-left {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes slide-in-right {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes slide-out-right {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes slide-in-bottom {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes slide-out-bottom {
+    to {
+      transform: translateY(100%);
+    }
+  }
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
     min-width: 320px;
     @apply bg-cream font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-serif font-medium tracking-tight;
+  }
+
+  ::selection {
+    @apply bg-gold-light text-ink;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+
+  /* Respect users who turn animations off in their OS settings. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

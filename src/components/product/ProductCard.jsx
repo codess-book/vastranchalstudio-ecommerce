@@ -1,0 +1,87 @@
+import { Heart } from 'lucide-react';
+import { Link } from 'react-router';
+import { Badge } from '@/components/ui/Badge';
+import { Price } from '@/components/ui/Price';
+import { cn } from '@/utils/cn';
+
+/**
+ * product: { slug, name, category, images: [url, url?], price, mrp, badge? }
+ * On desktop, hovering swaps to the second photo (usually the back view).
+ */
+export function ProductCard({ product, wishlisted = false, onToggleWishlist, priority = false }) {
+  const [front, back] = product.images;
+  const href = `/products/${product.slug}`;
+
+  return (
+    <article className="group relative flex flex-col">
+      <Link to={href} className="relative block aspect-[3/4] overflow-hidden bg-cream-dark">
+        <img
+          src={front}
+          alt={product.name}
+          width={600}
+          height={800}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          className={cn(
+            'absolute inset-0 size-full object-cover transition-all duration-700 ease-out',
+            'group-hover:scale-[1.03]',
+            back && 'group-hover:opacity-0',
+          )}
+        />
+        {back && (
+          <img
+            src={back}
+            alt=""
+            aria-hidden="true"
+            width={600}
+            height={800}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 size-full scale-[1.03] object-cover opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100"
+          />
+        )}
+        {product.badge && (
+          <Badge
+            variant={product.badge === 'Sale' ? 'gold' : 'primary'}
+            className="absolute top-3 left-3"
+          >
+            {product.badge}
+          </Badge>
+        )}
+      </Link>
+
+      <button
+        type="button"
+        onClick={() => onToggleWishlist?.(product)}
+        aria-pressed={wishlisted}
+        aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+        className="absolute top-2.5 right-2.5 flex size-9 items-center justify-center rounded-full bg-white/90 text-ink shadow-soft backdrop-blur-sm transition-transform hover:scale-110"
+      >
+        <Heart className={cn('size-4.5', wishlisted && 'fill-rose text-rose')} />
+      </button>
+
+      <div className="flex flex-col gap-1 pt-3">
+        {product.category && (
+          <p className="text-[11px] tracking-[0.14em] text-muted uppercase">{product.category}</p>
+        )}
+        <h3 className="font-sans text-sm font-normal tracking-normal text-ink">
+          <Link to={href} className="line-clamp-1 hover:text-primary">
+            {product.name}
+          </Link>
+        </h3>
+        <Price price={product.price} mrp={product.mrp} size="sm" />
+      </div>
+    </article>
+  );
+}
+
+export function ProductCardSkeleton() {
+  return (
+    <div className="flex flex-col gap-3" aria-hidden="true">
+      <div className="aspect-[3/4] animate-pulse bg-cream-dark" />
+      <div className="h-2.5 w-1/3 animate-pulse bg-cream-dark" />
+      <div className="h-3.5 w-4/5 animate-pulse bg-cream-dark" />
+      <div className="h-3.5 w-1/2 animate-pulse bg-cream-dark" />
+    </div>
+  );
+}
