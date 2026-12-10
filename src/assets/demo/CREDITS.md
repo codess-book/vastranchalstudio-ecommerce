@@ -29,3 +29,17 @@ licence before any public use.
 | p6             | 1556914249-863ba0ec162d    |
 | p7             | 1769275061202-cf3ef67d7279 |
 | p8             | 1769275061721-bb6439d24ebc |
+
+## views/
+
+`views/*-a|b|c.webp` are close-up crops (upper, middle, lower) of the photos
+above, generated so each demo product can show several shots of itself.
+They carry the same licence as their source photo and are replaced, with
+everything else in this folder, by the client's own photography.
+
+## Demo reels (`reels/*.mp4`)
+
+Silent 9-second clips made in the browser from the photos above (slow pan and
+zoom over each photo and its close-ups). They stand in for the client's own
+Instagram videos on the home page "Watch & shop" section; replace them with
+her real reels (uploaded from the admin panel) before launch.

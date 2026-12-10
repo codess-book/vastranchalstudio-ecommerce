@@ -6,6 +6,7 @@ import { Lookbook } from '@/components/home/Lookbook';
 import { Manifesto } from '@/components/home/Manifesto';
 import { NewArrivals } from '@/components/home/NewArrivals';
 import { PromiseStrip } from '@/components/home/PromiseStrip';
+import { ShopTheReel } from '@/components/home/ShopTheReel';
 import { Ticker } from '@/components/home/Ticker';
 import {
   categories,
@@ -26,6 +27,7 @@ export default function HomePage() {
       <Manifesto eyebrow={manifesto.eyebrow} text={manifesto.text} />
       <CategoryArches categories={categories} />
       <NewArrivals products={newArrivals} />
+      <ShopTheReel />
       <Lookbook looks={looks} />
       <EditorialSplit edits={edits} />
       <BrandStory image={storyImage} />

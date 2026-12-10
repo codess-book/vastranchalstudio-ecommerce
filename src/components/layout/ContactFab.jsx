@@ -42,7 +42,7 @@ const item = {
  * One floating "contact us" button that opens WhatsApp, Instagram and Call.
  * Closes on Esc or a tap outside. Sits above the mobile tab bar.
  */
-export function ContactFab() {
+export function ContactFab({ raised = false }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
 
@@ -63,7 +63,12 @@ export function ContactFab() {
   return (
     <div
       ref={rootRef}
-      className="fixed right-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex flex-col items-end gap-2.5 lg:gap-3 lg:right-6 lg:bottom-6"
+      className={cn(
+        'fixed right-3 z-30 flex flex-col items-end gap-2.5 lg:right-6 lg:bottom-6 lg:gap-3',
+        raised
+          ? 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))]'
+          : 'bottom-[calc(4.5rem+env(safe-area-inset-bottom))]',
+      )}
     >
       <AnimatePresence>
         {open && (

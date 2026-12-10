@@ -5,7 +5,7 @@ import { Price } from '@/components/ui/Price';
 import { cn } from '@/utils/cn';
 
 /**
- * product: { slug, name, category, images: [url, url?], price, mrp, badge? }
+ * product: { slug, name, categoryLabel | category, images: [url, url?], price, mrp, badge?, colors? }
  * On desktop, hovering swaps to the second photo (usually the back view).
  */
 export function ProductCard({ product, wishlisted = false, onToggleWishlist, priority = false }) {
@@ -61,8 +61,10 @@ export function ProductCard({ product, wishlisted = false, onToggleWishlist, pri
       </button>
 
       <div className="flex flex-col gap-1 pt-3">
-        {product.category && (
-          <p className="text-[11px] tracking-[0.14em] text-muted uppercase">{product.category}</p>
+        {(product.categoryLabel ?? product.category) && (
+          <p className="text-[11px] tracking-[0.14em] text-muted uppercase">
+            {product.categoryLabel ?? product.category}
+          </p>
         )}
         <h3 className="font-sans text-sm font-normal tracking-normal text-ink">
           <Link to={href} className="line-clamp-1 hover:text-primary">
@@ -70,6 +72,20 @@ export function ProductCard({ product, wishlisted = false, onToggleWishlist, pri
           </Link>
         </h3>
         <Price price={product.price} mrp={product.mrp} size="sm" />
+        {product.colors?.length > 1 && (
+          <ul className="mt-1 flex items-center gap-1.5" aria-label="Available colours">
+            {product.colors.map((color) => (
+              <li
+                key={color.name}
+                title={color.name}
+                className="size-3 rounded-full ring-1 ring-black/10"
+                style={{ backgroundColor: color.hex }}
+              >
+                <span className="sr-only">{color.name}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </article>
   );

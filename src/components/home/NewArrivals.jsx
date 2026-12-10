@@ -1,21 +1,11 @@
-import { useState } from 'react';
-import { toast } from 'sonner';
 import { Reveal } from '@/components/motion/Reveal';
 import { ProductCard } from '@/components/product/ProductCard';
 import { Container } from '@/components/ui/Container';
+import { useWishlist } from '@/features/wishlist/useWishlist';
 import { SectionHeading } from './SectionHeading';
 
 export function NewArrivals({ products }) {
-  // Local until the wishlist store exists (cart & wishlist step).
-  const [wishlist, setWishlist] = useState([]);
-
-  const toggle = (product) => {
-    const saved = wishlist.includes(product.slug);
-    setWishlist((list) =>
-      saved ? list.filter((slug) => slug !== product.slug) : [...list, product.slug],
-    );
-    toast.success(saved ? 'Removed from wishlist' : 'Saved to wishlist');
-  };
+  const wishlist = useWishlist();
 
   return (
     <section className="bg-white py-20 lg:py-28">
@@ -34,8 +24,8 @@ export function NewArrivals({ products }) {
             <Reveal key={product.slug} delay={(index % 4) * 0.08}>
               <ProductCard
                 product={product}
-                wishlisted={wishlist.includes(product.slug)}
-                onToggleWishlist={toggle}
+                wishlisted={wishlist.has(product.slug)}
+                onToggleWishlist={wishlist.toggle}
               />
             </Reveal>
           ))}

@@ -53,9 +53,11 @@ export const footerNav = [
   {
     title: 'Help',
     links: [
-      { label: 'Track Order', to: '/account/orders' },
+      { label: 'Track Order', to: '/track' },
       { label: 'Shipping Policy', to: '/pages/shipping' },
       { label: 'Returns & Exchange', to: '/pages/returns' },
+      { label: 'Cancellation & Refunds', to: '/pages/cancellation' },
+      { label: 'FAQs', to: '/pages/faq' },
       { label: 'Contact Us', to: '/pages/contact' },
     ],
   },
