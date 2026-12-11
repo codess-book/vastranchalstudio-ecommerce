@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { Expand, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/utils/cn';
 
@@ -63,30 +63,22 @@ function Badge({ children, className }) {
 
 /**
  * Phones: swipeable full-width photos with progress dots.
- * Desktop: a sticky thumbnail rail beside the photos stacked full size; the
- * thumbnail of the photo in view is highlighted, and clicking one scrolls to it.
- * Any photo opens the full-screen view.
+ * Desktop: thumbnails beside one big photo; clicking a thumbnail (or the
+ * arrows, or ← →) changes the big photo. Clicking it opens the full-screen view.
  */
 export function ProductGallery({ images, name, badge }) {
   const [swipeIndex, setSwipeIndex] = useState(0);
-  const [inView, setInView] = useState(0);
+  const [picked, setActive] = useState(0);
   const [zoomAt, setZoomAt] = useState(null);
   const trackRef = useRef(null);
-  const photoRefs = useRef([]);
+  // A product with fewer photos (e.g. after a colour change) never points past the end.
+  const active = Math.min(picked, images.length - 1);
 
-  // Desktop: track which stacked photo is mostly in view.
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setInView(Number(entry.target.dataset.index));
-        });
-      },
-      { rootMargin: '-45% 0px -45% 0px' },
-    );
-    photoRefs.current.forEach((el) => el && observer.observe(el));
-    return () => observer.disconnect();
-  }, [images]);
+  const go = (step) => setActive((active + step + images.length) % images.length);
+  const onKeyDown = (event) => {
+    if (event.key === 'ArrowLeft') go(-1);
+    else if (event.key === 'ArrowRight') go(1);
+  };
 
   const onSwipe = () => {
     const track = trackRef.current;
@@ -144,20 +136,21 @@ export function ProductGallery({ images, name, badge }) {
       </div>
 
       {/* Desktop */}
-      <div className="hidden gap-4 lg:grid lg:grid-cols-[4.5rem_1fr] xl:grid-cols-[5rem_1fr]">
-        <ul aria-label="Photos" className="sticky top-28 flex flex-col gap-3 self-start">
+      <div
+        onKeyDown={onKeyDown}
+        className="hidden gap-4 lg:sticky lg:top-40 lg:grid lg:grid-cols-[4.5rem_1fr] lg:self-start xl:grid-cols-[5rem_1fr]"
+      >
+        <ul aria-label="Photos" className="flex flex-col gap-3">
           {images.map((src, index) => (
             <li key={src}>
               <button
                 type="button"
                 aria-label={`Show photo ${index + 1}`}
-                aria-current={index === inView ? 'true' : undefined}
-                onClick={() =>
-                  photoRefs.current[index]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                }
+                aria-current={index === active ? 'true' : undefined}
+                onClick={() => setActive(index)}
                 className={cn(
                   'block aspect-[3/4] w-full overflow-hidden bg-cream-dark transition-all duration-300',
-                  index === inView
+                  index === active
                     ? 'opacity-100 ring-1 ring-primary ring-offset-2 ring-offset-cream'
                     : 'opacity-55 hover:opacity-100',
                 )}
@@ -168,30 +161,60 @@ export function ProductGallery({ images, name, badge }) {
           ))}
         </ul>
 
-        <div className="flex flex-col gap-3">
-          {images.map((src, index) => (
-            <button
-              key={src}
-              ref={(el) => {
-                photoRefs.current[index] = el;
-              }}
-              data-index={index}
-              type="button"
-              onClick={() => setZoomAt(index)}
-              aria-label={`View photo ${index + 1} full screen`}
-              className="group relative aspect-[3/4] scroll-mt-28 cursor-zoom-in overflow-hidden bg-cream-dark"
-            >
-              {photo(
-                src,
-                index,
-                'size-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.03]',
-              )}
-              <span className="absolute right-4 bottom-4 flex size-10 items-center justify-center rounded-full bg-white/90 text-ink opacity-0 shadow-soft transition-opacity group-hover:opacity-100">
-                <Expand className="size-4" />
+        {/* One big photo, as large as fits on screen. Every photo stays loaded so switching is instant. */}
+        <div className="group relative aspect-[3/4] w-full max-w-[calc((100dvh-11.5rem)*0.75)] overflow-hidden bg-cream-dark">
+          <button
+            type="button"
+            onClick={() => setZoomAt(active)}
+            aria-label={`View photo ${active + 1} full screen`}
+            className="absolute inset-0 cursor-zoom-in"
+          >
+            {images.map((src, index) => (
+              <img
+                key={src}
+                src={src}
+                alt={index === active ? `${name}, photo ${index + 1} of ${images.length}` : ''}
+                aria-hidden={index === active ? undefined : 'true'}
+                loading={index === 0 ? 'eager' : 'lazy'}
+                fetchPriority={index === 0 ? 'high' : undefined}
+                decoding="async"
+                // Only the photo on show is where the add-to-bag flight starts.
+                data-fly-source={index === active ? '' : undefined}
+                className={cn(
+                  'absolute inset-0 size-full object-cover transition-[opacity,transform] duration-500 ease-out group-hover:scale-[1.03]',
+                  index === active ? 'opacity-100' : 'opacity-0',
+                )}
+              />
+            ))}
+          </button>
+
+          {images.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={() => go(-1)}
+                aria-label="Previous photo"
+                className="absolute top-1/2 left-4 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-ink opacity-0 shadow-soft transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+              >
+                <ChevronLeft className="size-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => go(1)}
+                aria-label="Next photo"
+                className="absolute top-1/2 right-4 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-ink opacity-0 shadow-soft transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+              >
+                <ChevronRight className="size-5" />
+              </button>
+              <span className="pointer-events-none absolute bottom-4 left-4 rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-medium text-ink">
+                {active + 1} / {images.length}
               </span>
-              {index === 0 && badge && <Badge className="top-5 left-5">{badge}</Badge>}
-            </button>
-          ))}
+            </>
+          )}
+          <span className="pointer-events-none absolute right-4 bottom-4 flex size-10 items-center justify-center rounded-full bg-white/90 text-ink opacity-0 shadow-soft transition-opacity group-hover:opacity-100">
+            <Expand className="size-4" />
+          </span>
+          {badge && <Badge className="pointer-events-none top-5 left-5">{badge}</Badge>}
         </div>
       </div>
 
