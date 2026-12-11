@@ -26,8 +26,9 @@ export function IconButton({
       {children}
       {count > 0 && (
         <span
+          key={count}
           aria-hidden="true"
-          className="absolute top-0.5 right-0.5 flex min-w-4.5 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-4.5 font-semibold text-white"
+          className="absolute top-0.5 right-0.5 flex animate-pop min-w-4.5 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-4.5 font-semibold text-white"
         >
           {count > 99 ? '99+' : count}
         </span>

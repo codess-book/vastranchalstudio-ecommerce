@@ -8,6 +8,7 @@ import { Price } from '@/components/ui/Price';
 import { SizeSelector } from '@/components/ui/SizeSelector';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useCart } from '@/features/cart/useCart';
+import { flyToBag } from '@/lib/flyToBag';
 import { useProduct } from '@/features/catalog/useProduct';
 import { useWishlist } from '@/features/wishlist/useWishlist';
 
@@ -43,12 +44,14 @@ function Picker({ slug, onDone }) {
   const chosenColor = color ?? product.colors[0]?.name;
   const soldOut = product.sizeOptions.every((o) => !o.available);
 
-  const move = () => {
+  const move = (event) => {
     if (!chosenSize) {
       setError(true);
       return;
     }
-    cart.add({ product, size: chosenSize, color: chosenColor });
+    // Measure from the button before the dialog closes; add once it lands.
+    const item = { product, size: chosenSize, color: chosenColor };
+    flyToBag({ image: product.images[0], from: event?.currentTarget }).then(() => cart.add(item));
     wishlist.remove(product.slug);
     toast.success('Moved to bag', {
       description: `${product.name} · ${chosenSize}`,

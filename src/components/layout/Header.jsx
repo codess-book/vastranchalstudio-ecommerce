@@ -62,7 +62,14 @@ export function Header({
           <IconButton as={Link} to="/account" label="Account" className="hidden lg:inline-flex">
             <User className="size-5" />
           </IconButton>
-          <IconButton as={Link} to="/cart" label="Bag" count={cartCount} className="-mr-2 lg:mr-0">
+          <IconButton
+            as={Link}
+            to="/cart"
+            label="Bag"
+            count={cartCount}
+            data-bag-target=""
+            className="-mr-2 lg:mr-0"
+          >
             <ShoppingBag className="size-5" />
           </IconButton>
         </div>

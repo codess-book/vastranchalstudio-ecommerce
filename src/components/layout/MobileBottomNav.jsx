@@ -33,10 +33,13 @@ export function MobileBottomNav({ onOpenMenu, cartCount = 0 }) {
         </button>
         {tabs.slice(1).map(({ to, label, icon: Icon, count }) => (
           <NavLink key={to} to={to} className={({ isActive }) => itemClass(isActive)}>
-            <span className="relative">
+            <span className="relative" data-bag-target={to === '/cart' ? '' : undefined}>
               <Icon className="size-5" />
               {count > 0 && (
-                <span className="absolute -top-1.5 -right-2 min-w-4 rounded-full bg-primary px-1 text-center text-[9px] leading-4 text-white">
+                <span
+                  key={count}
+                  className="absolute -top-1.5 -right-2 min-w-4 animate-pop rounded-full bg-primary px-1 text-center text-[9px] leading-4 text-white"
+                >
                   {count}
                 </span>
               )}

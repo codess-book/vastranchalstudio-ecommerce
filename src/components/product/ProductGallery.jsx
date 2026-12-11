@@ -100,6 +100,7 @@ export function ProductGallery({ images, name, badge }) {
       loading={index === 0 ? 'eager' : 'lazy'}
       fetchPriority={index === 0 ? 'high' : undefined}
       decoding="async"
+      data-fly-source=""
       className={className}
     />
   );

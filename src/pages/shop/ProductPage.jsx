@@ -30,6 +30,7 @@ import { Price } from '@/components/ui/Price';
 import { SizeSelector } from '@/components/ui/SizeSelector';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useCart } from '@/features/cart/useCart';
+import { flyToBag } from '@/lib/flyToBag';
 import { useProduct } from '@/features/catalog/useProduct';
 import { useWishlist } from '@/features/wishlist/useWishlist';
 import NotFoundPage from '@/pages/NotFoundPage';
@@ -128,6 +129,7 @@ function ProductView({ slug }) {
   const [sizeError, setSizeError] = useState(false);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [added, setAdded] = useState(false);
+  const [flying, setFlying] = useState(false);
   const [actionsEl, setActionsEl] = useState(null);
   // undefined = closed, null = open without a size, 'M' = open for that size.
   const [notifySize, setNotifySize] = useState(undefined);
@@ -142,7 +144,8 @@ function ProductView({ slug }) {
   const saved = wishlist.has(product.slug);
   const soldOut = product.sizeOptions.every((option) => !option.available);
 
-  const addToBag = () => {
+  const addToBag = async (event) => {
+    if (flying) return;
     if (!chosenSize) {
       setSizeError(true);
       shake.start({ x: [0, -8, 8, -6, 6, 0], transition: { duration: 0.4 } });
@@ -151,7 +154,11 @@ function ProductView({ slug }) {
         ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
+    // The photo flies into the bag first; the item lands as the count ticks up.
+    setFlying(true);
+    await flyToBag({ image: product.images[0], from: event?.currentTarget });
     cart.add({ product, size: chosenSize, color: chosenColor });
+    setFlying(false);
     setAdded(true);
     toast.success('Added to bag', {
       description: `${product.name} · ${chosenSize}`,
@@ -169,9 +176,9 @@ function ProductView({ slug }) {
       Notify me when back
     </Button>
   ) : (
-    <Button size="lg" fullWidth onClick={addToBag}>
+    <Button size="lg" fullWidth onClick={addToBag} aria-busy={flying || undefined}>
       <ShoppingBag className="size-4" />
-      Add to bag
+      {flying ? 'Adding…' : 'Add to bag'}
     </Button>
   );
 
@@ -416,7 +423,7 @@ function ProductView({ slug }) {
           ) : (
             <Button fullWidth onClick={addToBag} disabled={soldOut}>
               <ShoppingBag className="size-4" />
-              {soldOut ? 'Sold out' : 'Add to bag'}
+              {soldOut ? 'Sold out' : flying ? 'Adding…' : 'Add to bag'}
             </Button>
           )
         }
