@@ -1,6 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { ChevronLeft, ChevronRight, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { InstagramIcon } from '@/components/brand/SocialIcons';
 import { site } from '@/config/site';
@@ -27,6 +28,7 @@ function ProgressBars({ count, current, progress }) {
 }
 
 function ProductRow({ product, onNavigate, dark }) {
+  const { t } = useTranslation('catalog');
   const off = discountPercent(product.price, product.mrp);
   return (
     <Link
@@ -51,13 +53,13 @@ function ProductRow({ product, onNavigate, dark }) {
           {off > 0 && (
             <>
               <span className="text-muted line-through">{formatPrice(product.mrp)}</span>
-              <span className="whitespace-nowrap text-gold-dark">{off}% off</span>
+              <span className="whitespace-nowrap text-gold-dark">{t('reel.off', { off })}</span>
             </>
           )}
         </span>
       </span>
       <span className="shrink-0 bg-primary px-3 py-2 text-[10px] font-medium tracking-[0.18em] text-cream uppercase transition-colors group-hover:bg-gold-dark">
-        Shop
+        {t('reel.shop')}
       </span>
     </Link>
   );
@@ -69,6 +71,7 @@ function ProductRow({ product, onNavigate, dark }) {
  * and the tagged products one tap away.
  */
 export function ReelViewer({ reels, index, onIndexChange, onClose }) {
+  const { t } = useTranslation('catalog');
   const open = index !== null;
   const reel = open ? reels[index] : null;
   const videoRef = useRef(null);
@@ -148,12 +151,12 @@ export function ReelViewer({ reels, index, onIndexChange, onClose }) {
           {reel && (
             <>
               <Dialog.Title className="sr-only">
-                Video {index + 1} of {reels.length}: {reel.caption}
+                {t('reel.title', { n: index + 1, total: reels.length, caption: reel.caption })}
               </Dialog.Title>
 
               <button
                 type="button"
-                aria-label="Previous video"
+                aria-label={t('reel.previous')}
                 onClick={() => go(index - 1)}
                 disabled={index === 0}
                 className="hidden size-12 items-center justify-center rounded-full border border-champagne/30 text-champagne transition-colors hover:bg-champagne hover:text-espresso disabled:opacity-0 lg:flex"
@@ -180,14 +183,14 @@ export function ReelViewer({ reels, index, onIndexChange, onClose }) {
                 {/* Tap zones like Instagram stories: left = back, right = next. */}
                 <button
                   type="button"
-                  aria-label="Previous video"
+                  aria-label={t('reel.previous')}
                   tabIndex={-1}
                   onClick={() => go(index - 1)}
                   className="absolute inset-y-0 left-0 w-1/3 lg:hidden"
                 />
                 <button
                   type="button"
-                  aria-label="Next video"
+                  aria-label={t('reel.next')}
                   tabIndex={-1}
                   onClick={() => go(index + 1)}
                   className="absolute inset-y-0 right-0 w-1/3 lg:hidden"
@@ -205,7 +208,7 @@ export function ReelViewer({ reels, index, onIndexChange, onClose }) {
                     <button
                       type="button"
                       onClick={togglePlay}
-                      aria-label={paused ? 'Play' : 'Pause'}
+                      aria-label={paused ? t('reel.play') : t('reel.pause')}
                       className={iconButton}
                     >
                       {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
@@ -213,13 +216,13 @@ export function ReelViewer({ reels, index, onIndexChange, onClose }) {
                     <button
                       type="button"
                       onClick={() => setMuted((m) => !m)}
-                      aria-label={muted ? 'Turn sound on' : 'Mute'}
+                      aria-label={muted ? t('reel.soundOn') : t('reel.mute')}
                       aria-pressed={!muted}
                       className={iconButton}
                     >
                       {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
                     </button>
-                    <Dialog.Close aria-label="Close" className={iconButton}>
+                    <Dialog.Close aria-label={t('reel.close')} className={iconButton}>
                       <X className="size-5" />
                     </Dialog.Close>
                   </div>
@@ -237,7 +240,7 @@ export function ReelViewer({ reels, index, onIndexChange, onClose }) {
               {/* Desktop: shop panel beside the video. */}
               <aside className="hidden w-96 self-center bg-cream p-6 lg:block">
                 <p className="text-[10px] font-medium tracking-[0.3em] text-gold-dark uppercase">
-                  Shop this look
+                  {t('reel.shopLook')}
                 </p>
                 <p className="mt-3 font-serif text-2xl leading-snug text-ink">{reel.caption}</p>
                 <div className="mt-5 space-y-2.5">
@@ -253,17 +256,17 @@ export function ReelViewer({ reels, index, onIndexChange, onClose }) {
                     className="mt-6 inline-flex items-center gap-2 text-xs font-medium tracking-[0.18em] text-primary uppercase hover:text-gold-dark"
                   >
                     <InstagramIcon className="size-4" />
-                    View on Instagram
+                    {t('reel.instagram')}
                   </a>
                 )}
                 <p className="mt-6 border-t border-line pt-4 text-xs text-muted">
-                  {index + 1} / {reels.length} · use ← → to browse
+                  {t('reel.browse', { n: index + 1, total: reels.length })}
                 </p>
               </aside>
 
               <button
                 type="button"
-                aria-label="Next video"
+                aria-label={t('reel.next')}
                 onClick={() => go(index + 1)}
                 disabled={index === reels.length - 1}
                 className="hidden size-12 items-center justify-center rounded-full border border-champagne/30 text-champagne transition-colors hover:bg-champagne hover:text-espresso disabled:opacity-0 lg:flex"

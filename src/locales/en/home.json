@@ -29,7 +29,8 @@
     "text": "See every drape and detail in motion, then shop the exact pieces.",
     "left": "Scroll videos left",
     "right": "Scroll videos right",
-    "watch": "Watch: {{caption}}"
+    "watch": "Watch: {{caption}}",
+    "tag": "Reel"
   },
   "lookbook": {
     "label": "Lookbook",

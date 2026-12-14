@@ -3,12 +3,8 @@
  * edited in the admin panel (in inches; cm is calculated here).
  */
 
-export const HOW_TO_MEASURE = [
-  { label: 'Bust', text: 'Around the fullest part of your bust, keeping the tape level.' },
-  { label: 'Shoulder', text: 'From one shoulder tip to the other, across the back.' },
-  { label: 'Waist', text: 'Around your natural waist, the narrowest part of your torso.' },
-  { label: 'Hip', text: 'Around the fullest part of your hips, feet together.' },
-];
+/** The body parts the size guide explains (words in catalog:sizeGuide). */
+export const HOW_TO_MEASURE = ['bust', 'shoulder', 'waist', 'hip'];
 
 export const toCm = (inches) => Math.round(inches * 2.54);
 

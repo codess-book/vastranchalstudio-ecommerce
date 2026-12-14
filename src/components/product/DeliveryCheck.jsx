@@ -1,8 +1,10 @@
 import { MapPin, Truck } from 'lucide-react';
 import { useId, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
+import { currentLocale } from '@/i18n';
 
 const addDays = (days) =>
-  new Date(Date.now() + days * 86_400_000).toLocaleDateString('en-IN', {
+  new Date(Date.now() + days * 86_400_000).toLocaleDateString(currentLocale(), {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -13,6 +15,7 @@ const addDays = (days) =>
  * the backend, which asks Shiprocket for serviceability and COD.
  */
 export function DeliveryCheck() {
+  const { t } = useTranslation('catalog');
   const id = useId();
   const [pincode, setPincode] = useState('');
   const [result, setResult] = useState(null);
@@ -20,7 +23,7 @@ export function DeliveryCheck() {
   const check = (event) => {
     event.preventDefault();
     if (!/^[1-9]\d{5}$/.test(pincode)) {
-      setResult({ error: 'Enter a valid 6-digit pincode.' });
+      setResult({ error: t('delivery.badPin') });
       return;
     }
     const metro = /^(11|40|56|60|70|50)/.test(pincode);
@@ -34,7 +37,7 @@ export function DeliveryCheck() {
         className="flex items-center gap-2 text-xs font-medium tracking-[0.18em] text-ink uppercase"
       >
         <MapPin className="size-4 text-gold-dark" />
-        Check delivery
+        {t('delivery.title')}
       </label>
       <form onSubmit={check} className="mt-3 flex border-b border-line focus-within:border-primary">
         <input
@@ -42,7 +45,7 @@ export function DeliveryCheck() {
           inputMode="numeric"
           autoComplete="postal-code"
           maxLength={6}
-          placeholder="Enter pincode"
+          placeholder={t('delivery.placeholder')}
           value={pincode}
           onChange={(event) => {
             setPincode(event.target.value.replace(/\D/g, ''));
@@ -54,7 +57,7 @@ export function DeliveryCheck() {
           type="submit"
           className="px-2 text-xs font-semibold tracking-[0.18em] text-gold-dark uppercase"
         >
-          Check
+          {t('delivery.check')}
         </button>
       </form>
       <div aria-live="polite" className="text-sm">
@@ -63,12 +66,16 @@ export function DeliveryCheck() {
           <div className="mt-3 space-y-1.5 text-muted">
             <p className="flex items-center gap-2">
               <Truck className="size-4 shrink-0 text-ink" />
-              Delivery by{' '}
-              <span className="font-medium text-ink">
-                {result.from} – {result.to}
+              <span>
+                <Trans
+                  t={t}
+                  i18nKey="delivery.by"
+                  values={{ from: result.from, to: result.to }}
+                  components={[<span key="d" className="font-medium text-ink" />]}
+                />
               </span>
             </p>
-            {result.cod && <p className="pl-6">Cash on Delivery available</p>}
+            {result.cod && <p className="pl-6">{t('delivery.cod')}</p>}
           </div>
         )}
       </div>

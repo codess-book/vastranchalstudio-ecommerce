@@ -1,12 +1,14 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/cn';
 import { responsive, sized } from '@/utils/image';
 
 /** Full-screen view: every photo stacked, opened at the one that was tapped. */
 function Lightbox({ images, name, startIndex, open, onOpenChange }) {
+  const { t } = useTranslation('catalog');
   const refs = useRef([]);
 
   useEffect(() => {
@@ -22,8 +24,8 @@ function Lightbox({ images, name, startIndex, open, onOpenChange }) {
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-cream data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />
         <Dialog.Content className="fixed inset-0 z-50 overflow-y-auto data-[state=open]:animate-fade-in">
-          <Dialog.Title className="sr-only">{name}: photos</Dialog.Title>
-          <Dialog.Description className="sr-only">Scroll to see every photo.</Dialog.Description>
+          <Dialog.Title className="sr-only">{t('gallery.title', { name })}</Dialog.Title>
+          <Dialog.Description className="sr-only">{t('gallery.scroll')}</Dialog.Description>
           <div className="mx-auto flex max-w-3xl flex-col gap-2 py-2">
             {images.map((src, index) => (
               <img
@@ -32,14 +34,14 @@ function Lightbox({ images, name, startIndex, open, onOpenChange }) {
                   refs.current[index] = el;
                 }}
                 {...responsive(src, { width: 768, sizes: 'min(100vw, 48rem)', quality: 'best' })}
-                alt={`${name}, photo ${index + 1} of ${images.length}`}
+                alt={t('gallery.photoOf', { name, n: index + 1, total: images.length })}
                 decoding="async"
                 className="w-full"
               />
             ))}
           </div>
           <Dialog.Close
-            aria-label="Close photos"
+            aria-label={t('gallery.close')}
             className="fixed top-4 right-4 flex size-11 items-center justify-center rounded-full bg-white text-ink shadow-lift"
           >
             <X className="size-5" />
@@ -69,6 +71,7 @@ function Badge({ children, className }) {
  * arrows, or ← →) changes the big photo. Clicking it opens the full-screen view.
  */
 export function ProductGallery({ images, name, badge }) {
+  const { t } = useTranslation('catalog');
   const [swipeIndex, setSwipeIndex] = useState(0);
   const [picked, setActive] = useState(0);
   const [zoomAt, setZoomAt] = useState(null);
@@ -89,15 +92,15 @@ export function ProductGallery({ images, name, badge }) {
     setSwipeIndex(Math.round(track.scrollLeft / track.clientWidth));
   };
 
-  const photo = (src, index, className) => (
+  const photo = (src, index) => (
     <img
       {...responsive(src, { width: 480, sizes: '100vw', quality: 'best' })}
-      alt={index === 0 ? name : `${name}, view ${index + 1}`}
+      alt={index === 0 ? name : t('gallery.view', { name, n: index + 1 })}
       loading={index === 0 && !desktop ? 'eager' : 'lazy'}
       fetchPriority={index === 0 && !desktop ? 'high' : undefined}
       decoding="async"
       data-fly-source=""
-      className={className}
+      className="size-full object-cover"
     />
   );
 
@@ -115,10 +118,10 @@ export function ProductGallery({ images, name, badge }) {
               key={src}
               type="button"
               onClick={() => setZoomAt(index)}
-              aria-label={`View photo ${index + 1} full screen`}
+              aria-label={t('gallery.fullScreen', { n: index + 1 })}
               className="aspect-[3/4] w-full shrink-0 snap-center bg-cream-dark"
             >
-              {photo(src, index, 'size-full object-cover')}
+              {photo(src, index)}
             </button>
           ))}
         </div>
@@ -144,12 +147,12 @@ export function ProductGallery({ images, name, badge }) {
         onKeyDown={onKeyDown}
         className="hidden gap-4 lg:sticky lg:top-40 lg:grid lg:grid-cols-[4.5rem_1fr] lg:self-start xl:grid-cols-[5rem_1fr]"
       >
-        <ul aria-label="Photos" className="flex flex-col gap-3">
+        <ul aria-label={t('gallery.photos')} className="flex flex-col gap-3">
           {images.map((src, index) => (
             <li key={src}>
               <button
                 type="button"
-                aria-label={`Show photo ${index + 1}`}
+                aria-label={t('gallery.show', { n: index + 1 })}
                 aria-current={index === active ? 'true' : undefined}
                 onClick={() => setActive(index)}
                 className={cn(
@@ -175,7 +178,7 @@ export function ProductGallery({ images, name, badge }) {
           <button
             type="button"
             onClick={() => setZoomAt(active)}
-            aria-label={`View photo ${active + 1} full screen`}
+            aria-label={t('gallery.fullScreen', { n: active + 1 })}
             className="absolute inset-0 cursor-zoom-in"
           >
             {images.map((src, index) => (
@@ -186,7 +189,11 @@ export function ProductGallery({ images, name, badge }) {
                   sizes: '(min-width: 1280px) 40vw, 50vw',
                   quality: 'best',
                 })}
-                alt={index === active ? `${name}, photo ${index + 1} of ${images.length}` : ''}
+                alt={
+                  index === active
+                    ? t('gallery.photoOf', { name, n: index + 1, total: images.length })
+                    : ''
+                }
                 aria-hidden={index === active ? undefined : 'true'}
                 loading={index === 0 && desktop ? 'eager' : 'lazy'}
                 fetchPriority={index === 0 && desktop ? 'high' : undefined}
@@ -206,7 +213,7 @@ export function ProductGallery({ images, name, badge }) {
               <button
                 type="button"
                 onClick={() => go(-1)}
-                aria-label="Previous photo"
+                aria-label={t('gallery.previous')}
                 className="absolute top-1/2 left-4 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-ink opacity-0 shadow-soft transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
               >
                 <ChevronLeft className="size-5" />
@@ -214,7 +221,7 @@ export function ProductGallery({ images, name, badge }) {
               <button
                 type="button"
                 onClick={() => go(1)}
-                aria-label="Next photo"
+                aria-label={t('gallery.next')}
                 className="absolute top-1/2 right-4 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-ink opacity-0 shadow-soft transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
               >
                 <ChevronRight className="size-5" />

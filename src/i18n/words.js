@@ -5,8 +5,10 @@ import i18n from './index';
  * and "Free Size". Shown in the shopper's language; anything else (sizes
  * like M or 32) shows as it is.
  */
-const word = (group, value) =>
-  value ? i18n.t(`common:${group}.${value}`, { defaultValue: value }) : value;
+const word = (group, value) => {
+  const key = `common:${group}.${value}`;
+  return value && i18n.exists(key) ? i18n.t(key) : value;
+};
 
 export const colorName = (name) => word('colors', name);
 export const badgeText = (badge) => word('badges', badge);

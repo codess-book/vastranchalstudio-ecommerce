@@ -1,26 +1,23 @@
 import { BadgeCheck, MessageSquareText, PenLine, Star } from 'lucide-react';
 import { useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Reveal } from '@/components/motion/Reveal';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
+import { Emphasis } from '@/components/ui/Emphasis';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useProductReviews } from '@/features/catalog/useProductReviews';
+import { sizeText } from '@/i18n/words';
 import { cn } from '@/utils/cn';
+import { formatDate } from '@/utils/format';
 import { Stars } from './Stars';
 import { WriteReviewModal } from './WriteReviewModal';
 
-const SORTS = [
-  { value: 'recent', label: 'Most recent' },
-  { value: 'helpful', label: 'Most helpful' },
-  { value: 'highest', label: 'Highest rated' },
-  { value: 'lowest', label: 'Lowest rated' },
-];
-
-const date = (iso) =>
-  new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+const SORTS = ['recent', 'helpful', 'highest', 'lowest'];
 
 function Summary({ summary, onWrite }) {
+  const { t } = useTranslation('catalog');
   return (
     <div className="flex flex-col gap-8 sm:flex-row sm:items-center lg:flex-col lg:items-stretch">
       <div>
@@ -31,12 +28,10 @@ function Summary({ summary, onWrite }) {
           <span className="text-xl text-muted">/ 5</span>
         </p>
         <Stars value={summary.average} size="size-5" className="mt-3" />
-        <p className="mt-2 text-sm text-muted">
-          Based on {summary.count} {summary.count === 1 ? 'review' : 'reviews'}
-        </p>
+        <p className="mt-2 text-sm text-muted">{t('reviews.basedOn', { count: summary.count })}</p>
       </div>
 
-      <ul className="flex-1 space-y-2" aria-label="Rating breakdown">
+      <ul className="flex-1 space-y-2" aria-label={t('reviews.breakdown')}>
         {[5, 4, 3, 2, 1].map((stars) => {
           const count = summary.breakdown[stars];
           const share = summary.count ? (count / summary.count) * 100 : 0;
@@ -53,7 +48,7 @@ function Summary({ summary, onWrite }) {
               </span>
               <span className="w-6 text-right text-xs text-muted">
                 {count}
-                <span className="sr-only"> reviews with {stars} stars</span>
+                <span className="sr-only">{t('reviews.withStars', { count: stars })}</span>
               </span>
             </li>
           );
@@ -62,19 +57,20 @@ function Summary({ summary, onWrite }) {
 
       <Button variant="secondary" onClick={onWrite} className="sm:self-center lg:self-stretch">
         <PenLine className="size-4" />
-        Write a review
+        {t('reviews.write')}
       </Button>
     </div>
   );
 }
 
 function ReviewCard({ review }) {
+  const { t } = useTranslation('catalog');
   return (
     <article className="border-b border-line py-7 first:pt-0">
       <div className="flex items-center justify-between gap-4">
         <Stars value={review.rating} />
         <time dateTime={review.createdAt} className="text-xs text-muted">
-          {date(review.createdAt)}
+          {formatDate(review.createdAt)}
         </time>
       </div>
       {review.title && (
@@ -85,12 +81,22 @@ function ReviewCard({ review }) {
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
           {review.size && (
             <span>
-              Size bought: <span className="text-ink">{review.size}</span>
+              <Trans
+                t={t}
+                i18nKey="reviews.sizeBought"
+                values={{ size: sizeText(review.size) }}
+                components={[<span key="v" className="text-ink" />]}
+              />
             </span>
           )}
           {review.fit && (
             <span>
-              Fit: <span className="text-ink">{review.fit}</span>
+              <Trans
+                t={t}
+                i18nKey="reviews.fit"
+                values={{ fit: review.fit }}
+                components={[<span key="v" className="text-ink" />]}
+              />
             </span>
           )}
         </p>
@@ -101,7 +107,7 @@ function ReviewCard({ review }) {
         {review.verified && (
           <span className="inline-flex items-center gap-1 text-success">
             <BadgeCheck className="size-3.5" />
-            Verified buyer
+            {t('reviews.verified')}
           </span>
         )}
       </p>
@@ -111,6 +117,7 @@ function ReviewCard({ review }) {
 
 /** Ratings summary, sortable review list and the write-a-review form. */
 export function ProductReviews({ product }) {
+  const { t } = useTranslation('catalog');
   const [sort, setSort] = useState('recent');
   const [writing, setWriting] = useState(false);
   const query = useProductReviews(product.slug, sort);
@@ -127,10 +134,10 @@ export function ProductReviews({ product }) {
         <Reveal className="mb-10 lg:mb-14">
           <p className="mb-3 flex items-center gap-3 text-[11px] font-medium tracking-[0.28em] text-gold-dark uppercase">
             <span aria-hidden="true" className="h-px w-8 bg-gold" />
-            Customer reviews
+            {t('reviews.eyebrow')}
           </p>
           <h2 id="reviews-title" className="text-4xl font-light text-ink lg:text-5xl">
-            What our customers <em className="text-gold-dark">say</em>
+            <Emphasis text={t('reviews.title')} />
           </h2>
         </Reveal>
 
@@ -145,9 +152,9 @@ export function ProductReviews({ product }) {
         ) : first.data.summary.count === 0 ? (
           <EmptyState
             icon={<MessageSquareText />}
-            title="No reviews yet"
-            description="Bought this piece? Be the first to share how it looked and fitted."
-            action={<Button onClick={() => setWriting(true)}>Write a review</Button>}
+            title={t('reviews.none')}
+            description={t('reviews.noneText')}
+            action={<Button onClick={() => setWriting(true)}>{t('reviews.write')}</Button>}
           />
         ) : (
           <div className="grid gap-12 lg:grid-cols-[20rem_1fr] lg:gap-20">
@@ -158,18 +165,23 @@ export function ProductReviews({ product }) {
             <div>
               <div className="mb-6 flex items-center justify-between gap-4 border-b border-line pb-4">
                 <p className="text-sm text-muted">
-                  Showing <span className="text-ink">{reviews.length}</span> of {first.meta.total}
+                  <Trans
+                    t={t}
+                    i18nKey="reviews.showing"
+                    values={{ shown: reviews.length, total: first.meta.total }}
+                    components={[<span key="n" className="text-ink" />]}
+                  />
                 </p>
                 <label className="flex items-center gap-2 text-xs text-muted">
-                  Sort
+                  {t('reviews.sort')}
                   <select
                     value={sort}
                     onChange={(event) => setSort(event.target.value)}
                     className="h-9 cursor-pointer rounded-full border border-line bg-white px-3 text-sm text-ink outline-none focus:border-primary"
                   >
-                    {SORTS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
+                    {SORTS.map((value) => (
+                      <option key={value} value={value}>
+                        {t(`reviews.sorts.${value}`)}
                       </option>
                     ))}
                   </select>
@@ -189,7 +201,7 @@ export function ProductReviews({ product }) {
                     loading={query.isFetchingNextPage}
                     onClick={() => query.fetchNextPage()}
                   >
-                    Show more reviews
+                    {t('reviews.more')}
                   </Button>
                 </div>
               )}

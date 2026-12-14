@@ -1,5 +1,6 @@
 import { Sparkles } from 'lucide-react';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { CollectionHeader } from '@/components/catalog/CollectionHeader';
 import { ProductListing } from '@/components/catalog/ProductListing';
@@ -12,6 +13,7 @@ import { useCollectionProducts } from '@/features/catalog/useCollectionProducts'
 import NotFoundPage from '@/pages/NotFoundPage';
 
 export default function CollectionPage() {
+  const { t } = useTranslation('catalog');
   const { slug } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
@@ -40,11 +42,11 @@ export default function CollectionPage() {
         empty={
           <EmptyState
             icon={<Sparkles />}
-            title="New styles arriving soon"
-            description="We're adding pieces to this collection. Meanwhile, explore everything in store."
+            title={t('collections.emptyTitle')}
+            description={t('collections.emptyText')}
             action={
               <Button as={Link} to="/collections/all" variant="secondary">
-                Shop all styles
+                {t('collections.shopAll')}
               </Button>
             }
           />

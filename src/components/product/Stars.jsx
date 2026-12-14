@@ -1,14 +1,16 @@
 import { Star } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/utils/cn';
 
 /** Read-only stars, e.g. 4.3 -> four full, one partly filled. */
 export function Stars({ value, size = 'size-4', className }) {
+  const { t } = useTranslation();
   return (
     <span
       className={cn('inline-flex items-center gap-0.5', className)}
       role="img"
-      aria-label={`${value} out of 5 stars`}
+      aria-label={t('ui.stars', { value })}
     >
       {[1, 2, 3, 4, 5].map((n) => {
         const fill = Math.max(0, Math.min(1, value - (n - 1)));
@@ -25,17 +27,16 @@ export function Stars({ value, size = 'size-4', className }) {
   );
 }
 
-const LABELS = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
-
 /** Star picker for the review form (radio group: arrow keys work). */
 export function StarInput({ value, onChange, invalid }) {
+  const { t } = useTranslation();
   const [hover, setHover] = useState(0);
   const shown = hover || value;
   return (
     <div className="flex items-center gap-3">
       <div
         role="radiogroup"
-        aria-label="Your rating"
+        aria-label={t('ui.yourRating')}
         aria-invalid={invalid || undefined}
         className="flex"
         onMouseLeave={() => setHover(0)}
@@ -50,7 +51,7 @@ export function StarInput({ value, onChange, invalid }) {
               onChange={() => onChange(n)}
               className="peer sr-only"
             />
-            <span className="sr-only">{`${n} star${n > 1 ? 's' : ''}`}</span>
+            <span className="sr-only">{t('ui.star', { count: n })}</span>
             <Star
               aria-hidden="true"
               fill="currentColor"
@@ -62,7 +63,7 @@ export function StarInput({ value, onChange, invalid }) {
           </label>
         ))}
       </div>
-      <span className="text-sm text-muted">{LABELS[shown]}</span>
+      <span className="text-sm text-muted">{shown > 0 && t(`ui.rating.${shown}`)}</span>
     </div>
   );
 }

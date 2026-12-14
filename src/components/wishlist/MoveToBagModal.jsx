@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
@@ -11,10 +12,12 @@ import { useCart } from '@/features/cart/useCart';
 import { flyToBag } from '@/lib/flyToBag';
 import { useProduct } from '@/features/catalog/useProduct';
 import { useWishlist } from '@/features/wishlist/useWishlist';
+import { sizeText } from '@/i18n/words';
 import { sized } from '@/utils/image';
 
 /** Loads the product's live sizes and stock, then moves it from wishlist to bag. */
 function Picker({ slug, onDone }) {
+  const { t } = useTranslation('catalog');
   const navigate = useNavigate();
   const { data, isPending, isError } = useProduct(slug);
   const cart = useCart();
@@ -24,7 +27,7 @@ function Picker({ slug, onDone }) {
   const [error, setError] = useState(false);
 
   if (isError) {
-    return <p className="text-sm text-danger">This product is no longer available.</p>;
+    return <p className="text-sm text-danger">{t('wishlist.gone')}</p>;
   }
   if (isPending) {
     return (
@@ -54,9 +57,9 @@ function Picker({ slug, onDone }) {
     const item = { product, size: chosenSize, color: chosenColor };
     flyToBag({ image: product.images[0], from: event?.currentTarget }).then(() => cart.add(item));
     wishlist.remove(product.slug);
-    toast.success('Moved to bag', {
-      description: `${product.name} · ${chosenSize}`,
-      action: { label: 'View bag', onClick: () => navigate('/cart') },
+    toast.success(t('wishlist.moved'), {
+      description: `${product.name} · ${sizeText(chosenSize)}`,
+      action: { label: t('product.viewBag'), onClick: () => navigate('/cart') },
     });
     onDone();
   };
@@ -81,7 +84,10 @@ function Picker({ slug, onDone }) {
 
       <div>
         <p className="mb-3 text-xs text-muted">
-          Size: <span className="font-medium text-ink">{chosenSize ?? 'Select'}</span>
+          {t('product.size')}{' '}
+          <span className="font-medium text-ink">
+            {chosenSize ? sizeText(chosenSize) : t('product.select')}
+          </span>
         </p>
         <SizeSelector
           options={product.sizeOptions}
@@ -93,21 +99,22 @@ function Picker({ slug, onDone }) {
         />
         {error && (
           <p role="alert" className="mt-3 text-sm text-danger">
-            Please select a size.
+            {t('product.pickSize')}
           </p>
         )}
       </div>
 
       <Button fullWidth size="lg" onClick={move} disabled={soldOut}>
-        {soldOut ? 'Sold out' : 'Move to bag'}
+        {soldOut ? t('product.soldOut') : t('wishlist.move')}
       </Button>
     </div>
   );
 }
 
 export function MoveToBagModal({ slug, onOpenChange }) {
+  const { t } = useTranslation('catalog');
   return (
-    <Modal open={!!slug} onOpenChange={onOpenChange} title="Select size">
+    <Modal open={!!slug} onOpenChange={onOpenChange} title={t('wishlist.selectSize')}>
       {slug && <Picker key={slug} slug={slug} onDone={() => onOpenChange(false)} />}
     </Modal>
   );

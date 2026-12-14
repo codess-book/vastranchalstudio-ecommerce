@@ -1,5 +1,12 @@
 import { Check, ChevronDown } from 'lucide-react';
-import { DISCOUNT_OPTIONS, PRICE_RANGES } from '@/features/catalog/filters';
+import { useTranslation } from 'react-i18next';
+import {
+  DISCOUNT_OPTIONS,
+  discountLabel,
+  PRICE_RANGES,
+  priceLabel,
+} from '@/features/catalog/filters';
+import { colorName, sizeText } from '@/i18n/words';
 import { cn } from '@/utils/cn';
 
 function Section({ title, count, children }) {
@@ -62,10 +69,11 @@ const toggleIn = (list, value) =>
  * `onChange(patch)` receives only the changed keys.
  */
 export function FilterPanel({ facets, filters, onChange }) {
+  const { t } = useTranslation('catalog');
   return (
     <div>
       {facets.sizes.length > 0 && (
-        <Section title="Size" count={filters.sizes.length}>
+        <Section title={t('listing.size')} count={filters.sizes.length}>
           <div className="flex flex-wrap gap-2">
             {facets.sizes.map(({ value }) => {
               const active = filters.sizes.includes(value);
@@ -82,7 +90,7 @@ export function FilterPanel({ facets, filters, onChange }) {
                       : 'border-line bg-white text-ink hover:border-primary',
                   )}
                 >
-                  {value}
+                  {sizeText(value)}
                 </button>
               );
             })}
@@ -91,7 +99,7 @@ export function FilterPanel({ facets, filters, onChange }) {
       )}
 
       {facets.colors.length > 0 && (
-        <Section title="Colour" count={filters.colors.length}>
+        <Section title={t('listing.colour')} count={filters.colors.length}>
           <div className="grid grid-cols-2 gap-x-3 gap-y-1">
             {facets.colors.map(({ name, hex, count }) => {
               const active = filters.colors.includes(name);
@@ -113,7 +121,7 @@ export function FilterPanel({ facets, filters, onChange }) {
                   >
                     {active && <Check className="size-3 text-white mix-blend-difference" />}
                   </span>
-                  <span className={cn('truncate', active && 'font-medium')}>{name}</span>
+                  <span className={cn('truncate', active && 'font-medium')}>{colorName(name)}</span>
                   <span className="ml-auto text-xs text-muted">{count}</span>
                 </button>
               );
@@ -122,21 +130,21 @@ export function FilterPanel({ facets, filters, onChange }) {
         </Section>
       )}
 
-      <Section title="Price" count={filters.price ? 1 : 0}>
+      <Section title={t('listing.price')} count={filters.price ? 1 : 0}>
         <RadioList
           name="price"
-          anyLabel="Any price"
-          options={PRICE_RANGES}
+          anyLabel={t('listing.anyPrice')}
+          options={PRICE_RANGES.map(({ value }) => ({ value, label: priceLabel(t, value) }))}
           value={filters.price}
           onChange={(price) => onChange({ price })}
         />
       </Section>
 
-      <Section title="Discount" count={filters.discount ? 1 : 0}>
+      <Section title={t('listing.discount')} count={filters.discount ? 1 : 0}>
         <RadioList
           name="discount"
-          anyLabel="Any discount"
-          options={DISCOUNT_OPTIONS}
+          anyLabel={t('listing.anyDiscount')}
+          options={DISCOUNT_OPTIONS.map(({ value }) => ({ value, label: discountLabel(t, value) }))}
           value={filters.discount}
           onChange={(discount) => onChange({ discount })}
         />

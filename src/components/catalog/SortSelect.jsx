@@ -1,15 +1,17 @@
 import { Check, ChevronDown } from 'lucide-react';
 import { useId } from 'react';
-import { SORT_OPTIONS } from '@/features/catalog/filters';
+import { useTranslation } from 'react-i18next';
+import { SORT_OPTIONS, sortLabel } from '@/features/catalog/filters';
 import { cn } from '@/utils/cn';
 
 /** Desktop: a native select (keyboard and screen-reader friendly). */
 export function SortSelect({ value, onChange, options = SORT_OPTIONS }) {
   const id = useId();
+  const { t } = useTranslation('catalog');
   return (
     <div className="flex items-center gap-2">
       <label htmlFor={id} className="text-xs tracking-[0.15em] text-muted uppercase">
-        Sort by
+        {t('listing.sortBy')}
       </label>
       <div className="relative">
         <select
@@ -20,7 +22,7 @@ export function SortSelect({ value, onChange, options = SORT_OPTIONS }) {
         >
           {options.map((option) => (
             <option key={option.value} value={option.value}>
-              {option.label}
+              {sortLabel(t, option)}
             </option>
           ))}
         </select>
@@ -32,8 +34,9 @@ export function SortSelect({ value, onChange, options = SORT_OPTIONS }) {
 
 /** Mobile: the options as a tappable list inside a bottom sheet. */
 export function SortList({ value, onChange, options = SORT_OPTIONS }) {
+  const { t } = useTranslation('catalog');
   return (
-    <ul role="listbox" aria-label="Sort by" className="py-2">
+    <ul role="listbox" aria-label={t('listing.sortBy')} className="py-2">
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -48,7 +51,7 @@ export function SortList({ value, onChange, options = SORT_OPTIONS }) {
                 selected ? 'font-medium text-primary' : 'text-ink',
               )}
             >
-              {option.label}
+              {sortLabel(t, option)}
               {selected && <Check className="size-4 text-gold-dark" />}
             </button>
           </li>

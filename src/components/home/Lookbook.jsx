@@ -9,6 +9,9 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/cn';
 import { responsive } from '@/utils/image';
 
+/** The big outlined word behind the track: decoration, hidden from screen readers. */
+const GHOST_WORD = 'Lookbook · Lookbook';
+
 /** intro: { eyebrow, heading: [line, line], text } from the admin (Website → Lookbook). */
 function Intro({ intro, className }) {
   const [first, second] = intro.heading;
@@ -120,7 +123,7 @@ function PinnedLookbook({ looks, intro }) {
           style={{ x: ghostX }}
           className="pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 font-serif text-[22rem] leading-none font-light whitespace-nowrap text-transparent uppercase select-none [-webkit-text-stroke:1px_rgb(220_192_142/0.08)]"
         >
-          Lookbook · Lookbook
+          {GHOST_WORD}
         </m.p>
 
         <m.div

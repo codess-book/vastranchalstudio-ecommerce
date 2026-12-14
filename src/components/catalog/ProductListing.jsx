@@ -1,5 +1,6 @@
 import { ArrowUpDown, SearchX, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { ActiveFilters } from '@/components/catalog/ActiveFilters';
 import { FilterPanel } from '@/components/catalog/FilterPanel';
 import { SortList, SortSelect } from '@/components/catalog/SortSelect';
@@ -35,6 +36,7 @@ export function ProductListing({
   empty,
   sortOptions,
 }) {
+  const { t } = useTranslation('catalog');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
   const [draft, setDraft] = useState(filters);
@@ -75,7 +77,7 @@ export function ProductListing({
               className="flex items-center justify-center gap-2 text-xs font-medium tracking-[0.18em] text-ink uppercase"
             >
               <SlidersHorizontal className="size-4" />
-              Filter
+              {t('listing.filter')}
               {filterCount > 0 && (
                 <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[10px] text-cream">
                   {filterCount}
@@ -88,16 +90,21 @@ export function ProductListing({
               className="flex items-center justify-center gap-2 text-xs font-medium tracking-[0.18em] text-ink uppercase"
             >
               <ArrowUpDown className="size-4" />
-              Sort
+              {t('listing.sort')}
             </button>
           </div>
 
           <p className="hidden text-xs tracking-[0.18em] text-muted uppercase lg:block">
             <SlidersHorizontal className="mr-2 inline size-4 align-[-3px] text-ink" />
-            Filters
+            {t('listing.filters')}
             {typeof total === 'number' && (
               <span className="ml-6 normal-case tracking-normal">
-                Showing <span className="text-ink">{total}</span> {total === 1 ? 'style' : 'styles'}
+                <Trans
+                  t={t}
+                  i18nKey="listing.showing"
+                  count={total}
+                  components={[<span key="n" className="text-ink" />]}
+                />
               </span>
             )}
           </p>
@@ -113,7 +120,7 @@ export function ProductListing({
 
       <Container className="py-8 lg:py-10">
         <div className="lg:grid lg:grid-cols-[15rem_1fr] lg:gap-12">
-          <aside aria-label="Filters" className="hidden lg:block">
+          <aside aria-label={t('listing.filters')} className="hidden lg:block">
             <div className="sticky top-40 max-h-[calc(100vh-11rem)] overflow-y-auto pr-2 pb-8">
               {first ? (
                 <FilterPanel facets={first.data.facets} filters={filters} onChange={update} />
@@ -138,11 +145,11 @@ export function ProductListing({
             ) : products.length === 0 ? (
               <EmptyState
                 icon={<SearchX />}
-                title="No styles match"
-                description="Try removing a filter or two to see more."
+                title={t('listing.noMatch')}
+                description={t('listing.noMatchText')}
                 action={
                   <Button variant="secondary" onClick={clear}>
-                    Clear filters
+                    {t('listing.clearFilters')}
                   </Button>
                 }
               />
@@ -170,8 +177,13 @@ export function ProductListing({
 
                 <div className="mx-auto mt-16 flex max-w-xs flex-col items-center gap-4 text-center">
                   <p className="text-xs text-muted">
-                    You&apos;ve seen <span className="text-ink">{products.length}</span> of {total}{' '}
-                    styles
+                    <Trans
+                      t={t}
+                      i18nKey="listing.seen"
+                      count={total}
+                      values={{ shown: products.length }}
+                      components={[<span key="n" className="text-ink" />]}
+                    />
                   </p>
                   <div className="h-px w-full bg-line">
                     <div
@@ -186,7 +198,7 @@ export function ProductListing({
                       loading={query.isFetchingNextPage}
                       onClick={() => query.fetchNextPage()}
                     >
-                      Load more
+                      {t('listing.loadMore')}
                     </Button>
                   )}
                 </div>
@@ -201,7 +213,7 @@ export function ProductListing({
         open={filtersOpen}
         onOpenChange={setFiltersOpen}
         side="bottom"
-        title="Filter"
+        title={t('listing.filter')}
         className="rounded-t-2xl"
         footer={
           <div className="grid grid-cols-2 gap-3">
@@ -209,7 +221,7 @@ export function ProductListing({
               variant="outline"
               onClick={() => setDraft({ ...EMPTY_FILTERS, sort: filters.sort })}
             >
-              Clear all
+              {t('listing.clearAll')}
             </Button>
             <Button
               onClick={() => {
@@ -217,7 +229,7 @@ export function ProductListing({
                 setFiltersOpen(false);
               }}
             >
-              Apply
+              {t('listing.apply')}
             </Button>
           </div>
         }
@@ -237,7 +249,7 @@ export function ProductListing({
         open={sortOpen}
         onOpenChange={setSortOpen}
         side="bottom"
-        title="Sort by"
+        title={t('listing.sortBy')}
         className="rounded-t-2xl"
       >
         <SortList

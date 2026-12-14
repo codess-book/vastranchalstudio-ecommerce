@@ -1,10 +1,12 @@
 import { Heart, ShoppingBag, X } from 'lucide-react';
 import { useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { Reveal } from '@/components/motion/Reveal';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
+import { Emphasis } from '@/components/ui/Emphasis';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Price } from '@/components/ui/Price';
 import { MoveToBagModal } from '@/components/wishlist/MoveToBagModal';
@@ -12,6 +14,7 @@ import { useWishlist } from '@/features/wishlist/useWishlist';
 import { useAuth } from '@/features/auth/session';
 
 function WishlistCard({ item, onRemove, onMoveToBag }) {
+  const { t } = useTranslation('catalog');
   const href = `/products/${item.slug}`;
   return (
     <article className="group flex h-full flex-col">
@@ -27,7 +30,7 @@ function WishlistCard({ item, onRemove, onMoveToBag }) {
         <button
           type="button"
           onClick={onRemove}
-          aria-label={`Remove ${item.name} from wishlist`}
+          aria-label={t('wishlist.remove', { name: item.name })}
           className="absolute top-2.5 right-2.5 flex size-9 items-center justify-center rounded-full bg-white/90 text-ink shadow-soft backdrop-blur-sm transition-colors hover:text-danger"
         >
           <X className="size-4" />
@@ -45,7 +48,7 @@ function WishlistCard({ item, onRemove, onMoveToBag }) {
         <Price price={item.price} mrp={item.mrp} size="sm" />
         <Button variant="secondary" size="sm" fullWidth onClick={onMoveToBag} className="mt-3">
           <ShoppingBag className="size-3.5" />
-          Move to bag
+          {t('wishlist.move')}
         </Button>
       </div>
     </article>
@@ -53,6 +56,7 @@ function WishlistCard({ item, onRemove, onMoveToBag }) {
 }
 
 export default function WishlistPage() {
+  const { t } = useTranslation('catalog');
   const wishlist = useWishlist();
   const { isLoggedIn } = useAuth();
   const [moving, setMoving] = useState(null);
@@ -60,8 +64,8 @@ export default function WishlistPage() {
   const remove = (item) => {
     const index = wishlist.items.findIndex((i) => i.slug === item.slug);
     wishlist.remove(item.slug);
-    toast(`${item.name} removed`, {
-      action: { label: 'Undo', onClick: () => wishlist.restore(item, index) },
+    toast(t('wishlist.removed', { name: item.name }), {
+      action: { label: t('wishlist.undo'), onClick: () => wishlist.restore(item, index) },
     });
   };
 
@@ -71,28 +75,31 @@ export default function WishlistPage() {
         <div>
           <p className="mb-3 flex items-center gap-3 text-[11px] font-medium tracking-[0.28em] text-gold-dark uppercase">
             <span aria-hidden="true" className="h-px w-8 bg-gold" />
-            Saved for later
+            {t('wishlist.eyebrow')}
           </p>
           <h1 className="font-serif text-4xl font-light text-ink lg:text-5xl">
-            My <em className="text-gold-dark">wishlist</em>
+            <Emphasis text={t('wishlist.title')} />
             {wishlist.count > 0 && !isLoggedIn && (
               <span className="ml-3 align-middle font-sans text-sm text-muted">
-                {wishlist.count} {wishlist.count === 1 ? 'item' : 'items'}
+                {t('wishlist.items', { count: wishlist.count })}
               </span>
             )}
           </h1>
         </div>
         {wishlist.count > 0 && !isLoggedIn && (
           <p className="text-xs text-muted">
-            Saved on this device.{' '}
-            <Link
-              to="/login"
-              state={{ from: '/wishlist' }}
-              className="font-medium text-gold-dark underline underline-offset-4"
-            >
-              Log in
-            </Link>{' '}
-            to keep it on all your devices.
+            <Trans
+              t={t}
+              i18nKey="wishlist.device"
+              components={[
+                <Link
+                  key="login"
+                  to="/login"
+                  state={{ from: '/wishlist' }}
+                  className="font-medium text-gold-dark underline underline-offset-4"
+                />,
+              ]}
+            />
           </p>
         )}
       </div>
@@ -101,11 +108,11 @@ export default function WishlistPage() {
         <EmptyState
           className="py-20"
           icon={<Heart />}
-          title="Your wishlist is empty"
-          description="Tap the heart on any piece to save it here and come back to it later."
+          title={t('wishlist.empty')}
+          description={t('wishlist.emptyText')}
           action={
             <Button as={Link} to="/collections/all">
-              Explore the collection
+              {t('wishlist.explore')}
             </Button>
           }
         />

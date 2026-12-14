@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, m, useAnimationControls } from 'motion/react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { Reveal } from '@/components/motion/Reveal';
@@ -26,23 +27,34 @@ import { Stars } from '@/components/product/Stars';
 import { Button } from '@/components/ui/Button';
 import { ColorSwatches } from '@/components/ui/ColorSwatches';
 import { Container } from '@/components/ui/Container';
+import { Emphasis } from '@/components/ui/Emphasis';
 import { Price } from '@/components/ui/Price';
 import { SizeSelector } from '@/components/ui/SizeSelector';
 import { Skeleton } from '@/components/ui/Skeleton';
+import {
+  COD_ENABLED,
+  DELIVERY_DAYS,
+  DISPATCH_HOURS,
+  FREE_SHIPPING_MIN,
+  RETURN_DAYS,
+} from '@/config/commerce';
 import { useCart } from '@/features/cart/useCart';
 import { flyToBag } from '@/lib/flyToBag';
 import { useProduct } from '@/features/catalog/useProduct';
 import { useWishlist } from '@/features/wishlist/useWishlist';
 import NotFoundPage from '@/pages/NotFoundPage';
+import { badgeText, sizeText } from '@/i18n/words';
 import { cn } from '@/utils/cn';
 import { sized } from '@/utils/image';
 import { formatPrice } from '@/utils/format';
 
-const PROMISES = [
-  { icon: Wallet, label: 'Cash on Delivery' },
-  { icon: RotateCcw, label: '7-day easy returns' },
-  { icon: ShieldCheck, label: 'Secure payments' },
-];
+/** The three promises under the buttons, from the store's settings. */
+const promises = (t) =>
+  [
+    COD_ENABLED && { icon: Wallet, label: t('product.promises.cod') },
+    { icon: RotateCcw, label: t('product.promises.returns', { count: RETURN_DAYS }) },
+    { icon: ShieldCheck, label: t('product.promises.secure') },
+  ].filter(Boolean);
 
 function Accordion({ title, children, defaultOpen = false }) {
   return (
@@ -76,6 +88,7 @@ function ProductSkeleton() {
  * with the product, price and button slides in under the header.
  */
 function StickyBuyBar({ target, product, chosenSize, action }) {
+  const { t } = useTranslation('catalog');
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -106,7 +119,11 @@ function StickyBuyBar({ target, product, chosenSize, action }) {
                 {product.mrp > product.price && (
                   <span className="ml-2 line-through">{formatPrice(product.mrp)}</span>
                 )}
-                {chosenSize && <span className="ml-3">· Size {chosenSize}</span>}
+                {chosenSize && (
+                  <span className="ml-3">
+                    · {t('product.sizeShort', { size: sizeText(chosenSize) })}
+                  </span>
+                )}
               </p>
             </div>
             <div className="w-60">{action}</div>
@@ -118,6 +135,7 @@ function StickyBuyBar({ target, product, chosenSize, action }) {
 }
 
 function ProductView({ slug }) {
+  const { t } = useTranslation('catalog');
   const navigate = useNavigate();
   const { data, isPending, error } = useProduct(slug);
   const cart = useCart();
@@ -161,36 +179,36 @@ function ProductView({ slug }) {
     cart.add({ product, size: chosenSize, color: chosenColor });
     setFlying(false);
     setAdded(true);
-    toast.success('Added to bag', {
-      description: `${product.name} · ${chosenSize}`,
-      action: { label: 'View bag', onClick: () => navigate('/cart') },
+    toast.success(t('product.added'), {
+      description: `${product.name} · ${sizeText(chosenSize)}`,
+      action: { label: t('product.viewBag'), onClick: () => navigate('/cart') },
     });
   };
 
   const bagButton = added ? (
     <Button as={Link} to="/cart" size="lg" fullWidth variant="gold">
-      Go to bag <ArrowRight className="size-4" />
+      {t('product.goToBag')} <ArrowRight className="size-4" />
     </Button>
   ) : soldOut ? (
     <Button size="lg" fullWidth variant="secondary" onClick={() => setNotifySize(null)}>
       <BellRing className="size-4" />
-      Notify me when back
+      {t('product.notifyBack')}
     </Button>
   ) : (
     <Button size="lg" fullWidth onClick={addToBag} aria-busy={flying || undefined}>
       <ShoppingBag className="size-4" />
-      {flying ? 'Adding…' : 'Add to bag'}
+      {flying ? t('product.adding') : t('product.addToBag')}
     </Button>
   );
 
   return (
     <>
       <Container className="pt-4 pb-16 lg:pt-8 lg:pb-24">
-        <nav aria-label="Breadcrumb" className="mb-4 hidden lg:mb-6 lg:block">
+        <nav aria-label={t('product.breadcrumb')} className="mb-4 hidden lg:mb-6 lg:block">
           <ol className="flex items-center gap-1.5 text-[11px] tracking-[0.18em] text-muted uppercase">
             <li>
               <Link to="/" className="hover:text-ink">
-                Home
+                {t('product.home')}
               </Link>
             </li>
             <li aria-hidden="true">
@@ -214,7 +232,7 @@ function ProductView({ slug }) {
           <ProductGallery
             images={product.images}
             name={product.name}
-            badge={product.badge ?? (product.isNew ? 'New' : null)}
+            badge={badgeText(product.badge ?? (product.isNew ? 'New' : null))}
           />
 
           {/* Details: sticky beside the photos on desktop. */}
@@ -234,17 +252,17 @@ function ProductView({ slug }) {
                 <Stars value={product.rating} />
                 <span className="font-medium text-ink">{product.rating.toFixed(1)}</span>
                 <span className="text-muted underline-offset-4 group-hover:underline">
-                  {product.reviewCount} reviews
+                  {t('product.reviews', { count: product.reviewCount })}
                 </span>
               </a>
             )}
 
             <div className="mt-6 border-y border-line py-5">
               <Price price={product.price} mrp={product.mrp} size="lg" />
-              <p className="mt-1 text-xs text-muted">Inclusive of all taxes</p>
+              <p className="mt-1 text-xs text-muted">{t('product.taxes')}</p>
               <p className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-ink">
                 <Clock className="size-4 text-gold-dark" />
-                Ships in less than {product.shipsIn}
+                {t('product.shipsIn', { count: DISPATCH_HOURS })}
               </p>
             </div>
 
@@ -257,7 +275,10 @@ function ProductView({ slug }) {
             <m.div id="size-picker" animate={shake} className="mt-7 scroll-mt-40">
               <div className="mb-3 flex items-center justify-between">
                 <p className="text-xs text-muted">
-                  Size: <span className="font-medium text-ink">{chosenSize ?? 'Select'}</span>
+                  {t('product.size')}{' '}
+                  <span className="font-medium text-ink">
+                    {chosenSize ? sizeText(chosenSize) : t('product.select')}
+                  </span>
                 </p>
                 {product.sizeChart && (
                   <button
@@ -266,7 +287,7 @@ function ProductView({ slug }) {
                     className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wide text-gold-dark underline underline-offset-4"
                   >
                     <Ruler className="size-3.5" />
-                    Size chart
+                    {t('product.sizeChart')}
                   </button>
                 )}
               </div>
@@ -282,24 +303,24 @@ function ProductView({ slug }) {
               />
               {!soldOut && product.sizeOptions.some((o) => !o.available) && (
                 <p className="mt-3 text-xs text-muted">
-                  Size sold out?{' '}
+                  {t('product.sizeSoldOut')}{' '}
                   <button
                     type="button"
                     onClick={() => setNotifySize(null)}
                     className="font-medium text-gold-dark underline underline-offset-4"
                   >
-                    Get notified when it's back
+                    {t('product.getNotified')}
                   </button>
                 </p>
               )}
               {sizeError && (
                 <p role="alert" className="mt-3 text-sm text-danger">
-                  Please select a size.
+                  {t('product.pickSize')}
                 </p>
               )}
               {product.model && (
                 <p className="mt-3 text-xs text-muted">
-                  Model is {product.model.height} and wears size {product.model.size}.
+                  {t('product.model', { height: product.model.height, size: product.model.size })}
                 </p>
               )}
             </m.div>
@@ -315,12 +336,12 @@ function ProductView({ slug }) {
                 className="px-5"
               >
                 <Heart className={cn('size-4', saved && 'fill-rose text-rose')} />
-                {saved ? 'Saved' : 'Wishlist'}
+                {saved ? t('product.saved') : t('product.wishlist')}
               </Button>
             </div>
 
             <ul className="mt-8 grid grid-cols-3 gap-2 text-center">
-              {PROMISES.map(({ icon: Icon, label }) => (
+              {promises(t).map(({ icon: Icon, label }) => (
                 <li
                   key={label}
                   className="flex flex-col items-center gap-2 bg-cream-dark/60 px-2 py-4 text-[11px] leading-tight text-ink"
@@ -336,10 +357,10 @@ function ProductView({ slug }) {
             </div>
 
             <div className="mt-6">
-              <Accordion title="Description" defaultOpen>
+              <Accordion title={t('product.description')} defaultOpen>
                 <p>{product.description}</p>
               </Accordion>
-              <Accordion title="Specifications" defaultOpen>
+              <Accordion title={t('product.specifications')} defaultOpen>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5">
                   {Object.entries(product.specs).map(([label, value]) => (
                     <div key={label} className="contents">
@@ -352,10 +373,13 @@ function ProductView({ slug }) {
                 </dl>
               </Accordion>
               {product.sizeChart && (
-                <Accordion title="Size & fit">
+                <Accordion title={t('product.sizeFit')}>
                   {product.model && (
                     <p>
-                      Model is {product.model.height} and wears size {product.model.size}.
+                      {t('product.model', {
+                        height: product.model.height,
+                        size: product.model.size,
+                      })}
                     </p>
                   )}
                   {product.sizeChart.note && <p>{product.sizeChart.note}</p>}
@@ -364,14 +388,18 @@ function ProductView({ slug }) {
                     onClick={() => setSizeGuideOpen(true)}
                     className="mt-3 font-medium text-gold-dark underline underline-offset-4"
                   >
-                    View size chart
+                    {t('product.viewChart')}
                   </button>
                 </Accordion>
               )}
-              <Accordion title="Shipping & returns">
-                Free shipping on orders above ₹999. Orders ship in less than {product.shipsIn} and
-                arrive in 3–7 days. Easy returns or exchange within 7 days of delivery, as long as
-                tags are intact. Cash on Delivery available on most pincodes.
+              <Accordion title={t('product.shippingReturns')}>
+                {t('product.shippingText', {
+                  freeMin: formatPrice(FREE_SHIPPING_MIN),
+                  hours: DISPATCH_HOURS,
+                  days: DELIVERY_DAYS,
+                  returnDays: RETURN_DAYS,
+                })}
+                {COD_ENABLED && <> {t('product.codText')}</>}
               </Accordion>
             </div>
           </div>
@@ -386,10 +414,10 @@ function ProductView({ slug }) {
             <Reveal className="mb-10 lg:mb-14">
               <p className="mb-3 flex items-center gap-3 text-[11px] font-medium tracking-[0.28em] text-gold-dark uppercase">
                 <span aria-hidden="true" className="h-px w-8 bg-gold" />
-                Complete your wardrobe
+                {t('product.relatedEyebrow')}
               </p>
               <h2 className="text-4xl font-light text-ink lg:text-5xl">
-                You may also <em className="text-gold-dark">love</em>
+                <Emphasis text={t('product.relatedTitle')} />
               </h2>
             </Reveal>
             <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-x-6 lg:gap-y-12 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
@@ -419,12 +447,16 @@ function ProductView({ slug }) {
         action={
           added ? (
             <Button as={Link} to="/cart" fullWidth variant="gold">
-              Go to bag <ArrowRight className="size-4" />
+              {t('product.goToBag')} <ArrowRight className="size-4" />
             </Button>
           ) : (
             <Button fullWidth onClick={addToBag} disabled={soldOut}>
               <ShoppingBag className="size-4" />
-              {soldOut ? 'Sold out' : flying ? 'Adding…' : 'Add to bag'}
+              {soldOut
+                ? t('product.soldOut')
+                : flying
+                  ? t('product.adding')
+                  : t('product.addToBag')}
             </Button>
           )
         }
@@ -437,7 +469,7 @@ function ProductView({ slug }) {
           size="lg"
           onClick={() => wishlist.toggle(product)}
           aria-pressed={saved}
-          aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'}
+          aria-label={saved ? t('product.removeWish') : t('product.addWish')}
           className="px-4"
         >
           <Heart className={cn('size-5', saved && 'fill-rose text-rose')} />

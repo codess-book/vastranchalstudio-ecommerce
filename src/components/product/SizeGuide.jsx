@@ -1,15 +1,18 @@
 import { useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/Modal';
 import { cellText, HOW_TO_MEASURE } from '@/features/catalog/sizeCharts';
+import { sizeText } from '@/i18n/words';
 import { cn } from '@/utils/cn';
 
 /** Dress-form outline with the four measuring lines. */
 function MeasureFigure() {
+  const { t } = useTranslation('catalog');
   const lines = [
-    { y: 44, x1: 36, x2: 124, label: 'Shoulder' },
-    { y: 76, x1: 42, x2: 118, label: 'Bust' },
-    { y: 112, x1: 49, x2: 111, label: 'Waist' },
-    { y: 156, x1: 47, x2: 113, label: 'Hip' },
+    { y: 44, x1: 36, x2: 124, label: t('sizeGuide.parts.shoulder') },
+    { y: 76, x1: 42, x2: 118, label: t('sizeGuide.parts.bust') },
+    { y: 112, x1: 49, x2: 111, label: t('sizeGuide.parts.waist') },
+    { y: 156, x1: 47, x2: 113, label: t('sizeGuide.parts.hip') },
   ];
   return (
     <svg viewBox="0 0 190 230" className="h-56 w-auto shrink-0" aria-hidden="true">
@@ -48,10 +51,11 @@ function MeasureFigure() {
 }
 
 function UnitToggle({ unit, onChange }) {
+  const { t } = useTranslation('catalog');
   return (
     <div
       role="radiogroup"
-      aria-label="Units"
+      aria-label={t('sizeGuide.units')}
       className="inline-flex rounded-full border border-line p-0.5"
     >
       {['in', 'cm'].map((value) => (
@@ -66,7 +70,7 @@ function UnitToggle({ unit, onChange }) {
             unit === value ? 'bg-primary text-cream' : 'text-muted hover:text-ink',
           )}
         >
-          {value === 'in' ? 'Inches' : 'Cm'}
+          {t(`sizeGuide.${value}`)}
         </button>
       ))}
     </div>
@@ -74,6 +78,7 @@ function UnitToggle({ unit, onChange }) {
 }
 
 function ChartTable({ table, unit }) {
+  const { t } = useTranslation('catalog');
   return (
     <div>
       <h3 className="mb-3 font-sans text-xs font-medium tracking-[0.2em] text-ink uppercase">
@@ -84,7 +89,7 @@ function ChartTable({ table, unit }) {
           <thead>
             <tr className="bg-primary text-[11px] tracking-wide text-cream">
               <th scope="col" className="px-3 py-2.5 font-medium">
-                Size
+                {t('sizeGuide.size')}
               </th>
               {table.columns.map((column) => (
                 <th key={column} scope="col" className="px-3 py-2.5 font-medium">
@@ -97,7 +102,7 @@ function ChartTable({ table, unit }) {
             {table.rows.map(([size, ...values]) => (
               <tr key={size} className="border-b border-line even:bg-cream/60">
                 <th scope="row" className="px-3 py-2.5 font-medium text-ink">
-                  {size}
+                  {sizeText(size)}
                 </th>
                 {values.map((value, i) => (
                   <td key={table.columns[i]} className="px-3 py-2.5 text-muted">
@@ -118,6 +123,7 @@ function ChartTable({ table, unit }) {
  * a "how to measure" guide and the model's size for reference.
  */
 export function SizeGuide({ open, onOpenChange, chart, model }) {
+  const { t } = useTranslation('catalog');
   const [unit, setUnit] = useState('in');
   if (!chart) return null;
   const hasTables = chart.tables.length > 0;
@@ -126,10 +132,8 @@ export function SizeGuide({ open, onOpenChange, chart, model }) {
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title="Size guide"
-      description={
-        hasTables ? 'Garment measurements. Compare with a similar piece you own.' : undefined
-      }
+      title={t('sizeGuide.title')}
+      description={hasTables ? t('sizeGuide.text') : undefined}
       className="max-w-2xl"
     >
       <div className="space-y-8">
@@ -141,8 +145,12 @@ export function SizeGuide({ open, onOpenChange, chart, model }) {
               <UnitToggle unit={unit} onChange={setUnit} />
               {model && (
                 <p className="text-xs text-muted">
-                  Model is {model.height}, wearing size{' '}
-                  <span className="font-medium text-ink">{model.size}</span>
+                  <Trans
+                    t={t}
+                    i18nKey="sizeGuide.model"
+                    values={{ height: model.height, size: model.size }}
+                    components={[<span key="s" className="font-medium text-ink" />]}
+                  />
                 </p>
               )}
             </div>
@@ -156,20 +164,17 @@ export function SizeGuide({ open, onOpenChange, chart, model }) {
           <MeasureFigure />
           <div>
             <h3 className="mb-3 font-sans text-xs font-medium tracking-[0.2em] text-ink uppercase">
-              How to measure
+              {t('sizeGuide.how')}
             </h3>
             <dl className="space-y-2.5 text-sm">
-              {HOW_TO_MEASURE.map((item) => (
-                <div key={item.label}>
-                  <dt className="inline font-medium text-ink">{item.label}: </dt>
-                  <dd className="inline text-muted">{item.text}</dd>
+              {HOW_TO_MEASURE.map((part) => (
+                <div key={part}>
+                  <dt className="inline font-medium text-ink">{t(`sizeGuide.parts.${part}`)}: </dt>
+                  <dd className="inline text-muted">{t(`sizeGuide.measure.${part}`)}</dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-4 text-xs leading-relaxed text-muted">
-              Between two sizes? Choose the larger one for a relaxed fit, or message us on WhatsApp
-              and we&apos;ll help you pick.
-            </p>
+            <p className="mt-4 text-xs leading-relaxed text-muted">{t('sizeGuide.between')}</p>
           </div>
         </div>
       </div>

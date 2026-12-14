@@ -1,9 +1,12 @@
 import { CheckCircle2 } from 'lucide-react';
 import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { useSubmitReview } from '@/features/catalog/useProductReviews';
+import { apiErrorText } from '@/i18n';
+import { sizeText } from '@/i18n/words';
 import { StarInput } from './Stars';
 
 const MIN_BODY = 20;
@@ -16,6 +19,7 @@ const EMPTY = { rating: 0, title: '', body: '', name: '', size: '' };
  * only verified buyers can post.
  */
 export function WriteReviewModal({ open, onOpenChange, product }) {
+  const { t } = useTranslation('catalog');
   const bodyId = useId();
   const sizeId = useId();
   const [form, setForm] = useState(EMPTY);
@@ -44,10 +48,9 @@ export function WriteReviewModal({ open, onOpenChange, product }) {
   const onSubmit = (event) => {
     event.preventDefault();
     const found = {};
-    if (!form.rating) found.rating = 'Please choose a star rating.';
-    if (form.body.trim().length < MIN_BODY)
-      found.body = `Please write at least ${MIN_BODY} characters.`;
-    if (!form.name.trim()) found.name = 'Please enter your name.';
+    if (!form.rating) found.rating = t('reviews.needRating');
+    if (form.body.trim().length < MIN_BODY) found.body = t('reviews.needBody', { min: MIN_BODY });
+    if (!form.name.trim()) found.name = t('reviews.needName');
     setErrors(found);
     if (Object.keys(found).length === 0) submit.mutate(form);
   };
@@ -56,32 +59,31 @@ export function WriteReviewModal({ open, onOpenChange, product }) {
     <Modal
       open={open}
       onOpenChange={close}
-      title={submit.isSuccess ? 'Thank you!' : 'Write a review'}
+      title={submit.isSuccess ? t('reviews.thanks') : t('reviews.write')}
       description={submit.isSuccess ? undefined : product.name}
       className="max-w-lg"
     >
       {submit.isSuccess ? (
         <div className="flex flex-col items-center py-4 text-center">
           <CheckCircle2 className="size-12 text-success" />
-          <p className="mt-4 text-sm leading-relaxed text-muted">
-            Your review has been received. It will appear on the product page once our team has
-            checked it, usually within 24 hours.
-          </p>
+          <p className="mt-4 text-sm leading-relaxed text-muted">{t('reviews.received')}</p>
           <Button className="mt-6" onClick={() => close(false)}>
-            Done
+            {t('reviews.done')}
           </Button>
         </div>
       ) : (
         <form noValidate onSubmit={onSubmit} className="space-y-5">
           <div>
-            <p className="mb-2 text-xs font-medium tracking-wide text-ink">Overall rating</p>
+            <p className="mb-2 text-xs font-medium tracking-wide text-ink">
+              {t('reviews.overall')}
+            </p>
             <StarInput value={form.rating} onChange={set('rating')} invalid={!!errors.rating} />
             {errors.rating && <p className="mt-1.5 text-xs text-danger">{errors.rating}</p>}
           </div>
 
           <Input
-            label="Title (optional)"
-            placeholder="Sum it up in a few words"
+            label={t('reviews.titleLabel')}
+            placeholder={t('reviews.titlePlaceholder')}
             maxLength={80}
             value={form.title}
             onChange={set('title')}
@@ -92,13 +94,13 @@ export function WriteReviewModal({ open, onOpenChange, product }) {
               htmlFor={bodyId}
               className="mb-1.5 block text-xs font-medium tracking-wide text-ink"
             >
-              Your review
+              {t('reviews.body')}
             </label>
             <textarea
               id={bodyId}
               rows={4}
               maxLength={MAX_BODY}
-              placeholder="How was the fabric, fit and colour? Where did you wear it?"
+              placeholder={t('reviews.bodyPlaceholder')}
               value={form.body}
               onChange={set('body')}
               aria-invalid={!!errors.body || undefined}
@@ -114,7 +116,7 @@ export function WriteReviewModal({ open, onOpenChange, product }) {
 
           <div className="grid gap-5 sm:grid-cols-2">
             <Input
-              label="Your name"
+              label={t('reviews.name')}
               autoComplete="name"
               value={form.name}
               onChange={set('name')}
@@ -126,7 +128,7 @@ export function WriteReviewModal({ open, onOpenChange, product }) {
                   htmlFor={sizeId}
                   className="mb-1.5 block text-xs font-medium tracking-wide text-ink"
                 >
-                  Size bought (optional)
+                  {t('reviews.sizeLabel')}
                 </label>
                 <select
                   id={sizeId}
@@ -134,9 +136,11 @@ export function WriteReviewModal({ open, onOpenChange, product }) {
                   onChange={set('size')}
                   className="h-12 w-full border border-line bg-white px-3 text-[15px] text-ink outline-none focus:border-primary"
                 >
-                  <option value="">Select</option>
+                  <option value="">{t('reviews.select')}</option>
                   {product.sizes.map((size) => (
-                    <option key={size}>{size}</option>
+                    <option key={size} value={size}>
+                      {sizeText(size)}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -145,16 +149,14 @@ export function WriteReviewModal({ open, onOpenChange, product }) {
 
           {submit.isError && (
             <p role="alert" className="text-sm text-danger">
-              {submit.error.message}
+              {apiErrorText(submit.error)}
             </p>
           )}
 
           <Button type="submit" fullWidth loading={submit.isPending}>
-            Submit review
+            {t('reviews.submit')}
           </Button>
-          <p className="text-center text-xs text-muted">
-            Reviews are checked by our team before they are published.
-          </p>
+          <p className="text-center text-xs text-muted">{t('reviews.moderated')}</p>
         </form>
       )}
     </Modal>

@@ -70,5 +70,17 @@ export const EMPTY_FILTERS = {
 
 /** Search results sort by relevance instead of "Recommended". */
 export const SEARCH_SORT_OPTIONS = SORT_OPTIONS.map((option) =>
-  option.value === DEFAULT_SORT ? { ...option, label: 'Relevance' } : option,
+  option.value === DEFAULT_SORT ? { ...option, label: 'Relevance', key: 'relevance' } : option,
 );
+
+/** The words shown for a filter choice, in the shopper's language. */
+export const sortLabel = (t, option) =>
+  t(`catalog:sorts.${option.key ?? option.value}`, { defaultValue: option.label });
+export const priceLabel = (t, value) =>
+  t(`catalog:prices.${value}`, {
+    defaultValue: PRICE_RANGES.find((range) => range.value === value)?.label,
+  });
+export const discountLabel = (t, value) =>
+  t(`catalog:discounts.${value}`, {
+    defaultValue: DISCOUNT_OPTIONS.find((option) => option.value === value)?.label,
+  });

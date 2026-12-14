@@ -71,7 +71,7 @@ function ReelCard({ reel, index, onOpen }) {
 
       <span className="absolute top-4 left-4 flex items-center gap-1.5 text-[10px] font-medium tracking-[0.2em] text-white/90 uppercase">
         <InstagramIcon className="size-3.5" />
-        Reel
+        {t('reels.tag')}
       </span>
       <span className="absolute top-1/2 left-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 scale-90 place-items-center rounded-full border border-white/50 bg-white/15 text-white opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:scale-100 group-hover:opacity-100">
         <Play className="ml-0.5 size-5 fill-current" />

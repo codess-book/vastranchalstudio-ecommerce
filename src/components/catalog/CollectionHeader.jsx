@@ -1,10 +1,40 @@
 import { ChevronRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Container } from '@/components/ui/Container';
 import { cn } from '@/utils/cn';
 
+const PRESETS = ['all', 'ethnic', 'western', 'new-arrivals', 'bestsellers', 'sale'];
+
+/**
+ * The fixed collections (all, ethnic, sale…) have their words in the locale
+ * files. A category keeps the name the team typed; only its eyebrow is ours.
+ */
+function translated(collection, t) {
+  if (PRESETS.includes(collection.slug)) {
+    const copy = (field) =>
+      t(`collections.${collection.slug}.${field}`, { defaultValue: collection[field] });
+    return {
+      ...collection,
+      title: copy('title'),
+      emphasis: copy('emphasis'),
+      eyebrow: copy('eyebrow'),
+      description: copy('description'),
+    };
+  }
+  if (collection.group) {
+    return {
+      ...collection,
+      eyebrow: t(`collections.group.${collection.group}`, { defaultValue: collection.eyebrow }),
+    };
+  }
+  return collection;
+}
+
 /** Breadcrumb, serif title, description and sibling-category chips. */
-export function CollectionHeader({ collection, total }) {
+export function CollectionHeader({ collection: raw, total }) {
+  const { t } = useTranslation('catalog');
+  const collection = translated(raw, t);
   return (
     <section className="relative overflow-hidden border-b border-line bg-cream">
       {/* Decorative outline arches on the right. */}
@@ -18,11 +48,11 @@ export function CollectionHeader({ collection, total }) {
       />
 
       <Container className="relative pt-6 pb-8 lg:pt-8 lg:pb-10">
-        <nav aria-label="Breadcrumb">
+        <nav aria-label={t('collections.breadcrumb')}>
           <ol className="flex items-center gap-1.5 text-[11px] tracking-[0.18em] text-muted uppercase">
             <li>
               <Link to="/" className="hover:text-ink">
-                Home
+                {t('collections.home')}
               </Link>
             </li>
             <li aria-hidden="true">
@@ -48,9 +78,7 @@ export function CollectionHeader({ collection, total }) {
           <p className="max-w-xl text-sm leading-relaxed text-muted">
             {collection.description && <>{collection.description} </>}
             {typeof total === 'number' && (
-              <span className="text-ink">
-                {total} {total === 1 ? 'style' : 'styles'}
-              </span>
+              <span className="text-ink">{t('collections.styles', { count: total })}</span>
             )}
           </p>
         </div>

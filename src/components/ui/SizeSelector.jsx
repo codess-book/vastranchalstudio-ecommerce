@@ -1,4 +1,6 @@
 import { Bell } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { sizeText } from '@/i18n/words';
 import { cn } from '@/utils/cn';
 
 /**
@@ -6,9 +8,14 @@ import { cn } from '@/utils/cn';
  * Out-of-stock sizes stay visible (crossed out) so shoppers know they exist.
  * With `onUnavailable`, tapping one asks to be notified when it's back.
  */
-export function SizeSelector({ options, value, onChange, onUnavailable, label = 'Select size' }) {
+export function SizeSelector({ options, value, onChange, onUnavailable, label }) {
+  const { t } = useTranslation();
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2.5">
+    <div
+      role="radiogroup"
+      aria-label={label ?? t('ui.selectSize')}
+      className="flex flex-wrap gap-2.5"
+    >
       {options.map((option) => {
         const selected = option.value === value;
         const soldOut = !option.available;
@@ -21,8 +28,10 @@ export function SizeSelector({ options, value, onChange, onUnavailable, label = 
             aria-checked={selected}
             aria-label={
               soldOut
-                ? `${option.value}, out of stock${notifiable ? ', get notified' : ''}`
-                : option.value
+                ? t(notifiable ? 'ui.sizeOutNotify' : 'ui.sizeOut', {
+                    size: sizeText(option.value),
+                  })
+                : sizeText(option.value)
             }
             disabled={soldOut && !notifiable}
             aria-disabled={(soldOut && !notifiable) || undefined}
@@ -37,7 +46,7 @@ export function SizeSelector({ options, value, onChange, onUnavailable, label = 
               notifiable && 'border-dashed hover:border-gold hover:text-muted',
             )}
           >
-            {option.value}
+            {sizeText(option.value)}
             {notifiable && (
               <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full border border-line bg-white text-gold-dark">
                 <Bell className="size-3" />

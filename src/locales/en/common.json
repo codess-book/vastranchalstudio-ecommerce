@@ -134,5 +134,25 @@
     "text": "Please refresh the page or try again in a moment.",
     "refresh": "Refresh",
     "home": "Go home"
+  },
+  "ui": {
+    "close": "Close",
+    "colour": "Colour:",
+    "selectColour": "Select colour",
+    "selectSize": "Select size",
+    "sizeOut": "{{size}}, out of stock",
+    "sizeOutNotify": "{{size}}, out of stock, get notified",
+    "otp": "One-time password",
+    "stars": "{{value}} out of 5 stars",
+    "yourRating": "Your rating",
+    "star_one": "{{count}} star",
+    "star_other": "{{count}} stars",
+    "rating": {
+      "1": "Poor",
+      "2": "Fair",
+      "3": "Good",
+      "4": "Very good",
+      "5": "Excellent"
+    }
   }
 }

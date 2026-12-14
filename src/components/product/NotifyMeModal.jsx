@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { BellRing, CheckCircle2 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FormAlert } from '@/components/auth/FormAlert';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -8,10 +9,13 @@ import { Modal } from '@/components/ui/Modal';
 import { cleanPhone, phoneField } from '@/features/auth/schemas';
 import { useAuth } from '@/features/auth/session';
 import { subscribeStockAlert, useStockAlerts } from '@/features/catalog/stockAlerts';
+import { apiErrorText } from '@/i18n';
+import { sizeText } from '@/i18n/words';
 import { cn } from '@/utils/cn';
 import { sized } from '@/utils/image';
 
 function NotifyForm({ product, initialSize, onClose }) {
+  const { t } = useTranslation('catalog');
   const { user } = useAuth();
   const soldOutSizes = product.sizeOptions.filter((o) => !o.available).map((o) => o.value);
   const [size, setSize] = useState(initialSize ?? soldOutSizes[0]);
@@ -25,13 +29,12 @@ function NotifyForm({ product, initialSize, onClose }) {
     return (
       <div className="flex flex-col items-center py-4 text-center">
         <CheckCircle2 className="size-12 text-gold-dark" />
-        <p className="mt-4 font-serif text-2xl text-ink">You&apos;re on the list</p>
+        <p className="mt-4 font-serif text-2xl text-ink">{t('notify.doneTitle')}</p>
         <p className="mt-2 max-w-xs text-sm text-muted">
-          We&apos;ll WhatsApp you on +91 {phone} as soon as size {size} is back. Restocks sell fast,
-          so keep an eye out!
+          {t('notify.doneText', { phone, size: sizeText(size) })}
         </p>
         <Button variant="outline" className="mt-6" onClick={onClose}>
-          Continue shopping
+          {t('notify.continue')}
         </Button>
       </div>
     );
@@ -62,7 +65,7 @@ function NotifyForm({ product, initialSize, onClose }) {
       {soldOutSizes.length > 1 && (
         <fieldset>
           <legend className="mb-2.5 text-xs font-medium tracking-wide text-ink">
-            Which size do you need?
+            {t('notify.whichSize')}
           </legend>
           <div className="flex flex-wrap gap-2">
             {soldOutSizes.map((value) => (
@@ -78,7 +81,7 @@ function NotifyForm({ product, initialSize, onClose }) {
                     : 'border-line bg-white text-ink hover:border-primary',
                 )}
               >
-                {value}
+                {sizeText(value)}
               </button>
             ))}
           </div>
@@ -88,12 +91,12 @@ function NotifyForm({ product, initialSize, onClose }) {
       {isWatching(size) ? (
         <p className="flex items-center gap-2 bg-cream px-4 py-3 text-sm text-ink">
           <BellRing className="size-4 text-gold-dark" />
-          You&apos;ll already be notified when size {size} is back.
+          {t('notify.already', { size: sizeText(size) })}
         </p>
       ) : (
         <>
           <Input
-            label="WhatsApp number"
+            label={t('notify.phone')}
             type="tel"
             inputMode="numeric"
             autoComplete="tel-national"
@@ -101,12 +104,12 @@ function NotifyForm({ product, initialSize, onClose }) {
             inputClassName="pl-13"
             value={phone}
             onChange={(event) => setPhone(cleanPhone(event.target.value))}
-            error={touched && !valid ? 'Enter a valid 10-digit mobile number.' : undefined}
-            hint="One message when it's back. No spam."
+            error={touched && !valid ? t('notify.badPhone') : undefined}
+            hint={t('notify.hint')}
           />
-          <FormAlert>{subscribe.error?.message}</FormAlert>
+          <FormAlert>{subscribe.error && apiErrorText(subscribe.error)}</FormAlert>
           <Button type="submit" fullWidth size="lg" loading={subscribe.isPending}>
-            <BellRing className="size-4" /> Notify me
+            <BellRing className="size-4" /> {t('notify.submit')}
           </Button>
         </>
       )}
@@ -116,12 +119,13 @@ function NotifyForm({ product, initialSize, onClose }) {
 
 /** "Notify me when back in stock" for sold-out sizes. */
 export function NotifyMeModal({ product, size, open, onOpenChange }) {
+  const { t } = useTranslation('catalog');
   return (
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title="Get notified"
-      description="This size is sold out right now. We'll tell you the moment it's back."
+      title={t('notify.title')}
+      description={t('notify.text')}
     >
       {open && (
         <NotifyForm

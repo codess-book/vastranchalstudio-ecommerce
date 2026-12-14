@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/utils/cn';
 
 /**
@@ -6,6 +7,7 @@ import { cn } from '@/utils/cn';
  * whole code, and SMS autofill on phones (autocomplete="one-time-code").
  */
 export function OtpInput({ length = 6, value = '', onChange, error, autoFocus, disabled }) {
+  const { t } = useTranslation();
   const refs = useRef([]);
   const digits = Array.from({ length }, (_, i) => value[i] ?? '');
 
@@ -45,7 +47,7 @@ export function OtpInput({ length = 6, value = '', onChange, error, autoFocus, d
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex gap-2 sm:gap-3" role="group" aria-label="One-time password">
+      <div className="flex gap-2 sm:gap-3" role="group" aria-label={t('ui.otp')}>
         {digits.map((digit, index) => (
           <input
             key={index}
