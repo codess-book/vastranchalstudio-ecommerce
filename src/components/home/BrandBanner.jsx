@@ -1,6 +1,8 @@
 import { Link } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { Logo } from '@/components/brand/Logo';
 import { Button } from '@/components/ui/Button';
+import { Emphasis } from '@/components/ui/Emphasis';
 
 /**
  * The top of the home page while no banner slide is live (none added yet,
@@ -8,6 +10,7 @@ import { Button } from '@/components/ui/Button';
  * height as the slider, so nothing jumps when they arrive.
  */
 export function BrandBanner({ loading = false }) {
+  const { t } = useTranslation('home');
   return (
     <section className="relative -mt-16 overflow-hidden bg-espresso text-cream lg:-mt-20">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgb(184_134_75/0.16),rgb(28_21_18/0.85)_65%,rgb(28_21_18)_100%)]" />
@@ -16,13 +19,13 @@ export function BrandBanner({ loading = false }) {
           <>
             <Logo tone="light" height={96} />
             <p className="mt-8 text-[11px] font-medium tracking-[0.4em] text-champagne uppercase">
-              Ethnic &amp; western wear
+              {t('banner.eyebrow')}
             </p>
             <h1 className="mt-4 font-serif text-5xl leading-tight font-light sm:text-7xl">
-              A silhouette for <em className="text-champagne">every story</em>
+              <Emphasis text={t('banner.title')} className="text-champagne" />
             </h1>
             <Button as={Link} to="/collections/all" variant="gold" size="lg" className="mt-10">
-              Shop the collection
+              {t('banner.cta')}
             </Button>
           </>
         )}

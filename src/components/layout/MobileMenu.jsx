@@ -1,21 +1,27 @@
 import { ChevronDown, ChevronRight, Heart, Package, User } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { InstagramIcon, WhatsAppIcon } from '@/components/brand/SocialIcons';
 import { Drawer } from '@/components/ui/Drawer';
 import { useMainNav } from '@/config/navigation';
 import { site } from '@/config/site';
 import { cn } from '@/utils/cn';
+import { LanguageToggle } from './LanguageToggle';
 
 const rowClass =
   'flex w-full items-center justify-between px-5 py-4 text-left text-[13px] font-medium tracking-[0.14em] uppercase';
 
 export function MobileMenu({ open, onOpenChange }) {
+  const { t } = useTranslation();
   const mainNav = useMainNav();
   const close = () => onOpenChange(false);
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange} side="left" title="Menu">
-      <nav aria-label="Mobile">
+    <Drawer open={open} onOpenChange={onOpenChange} side="left" title={t('menu.title')}>
+      <div className="border-b border-line px-5 py-3">
+        <LanguageToggle full className="h-10 px-4 text-sm" />
+      </div>
+      <nav aria-label={t('menu.label')}>
         <ul className="divide-y divide-line border-b border-line">
           {mainNav.map((item) =>
             item.groups ? (
@@ -51,7 +57,7 @@ export function MobileMenu({ open, onOpenChange }) {
                         onClick={close}
                         className="block px-8 py-3 text-xs font-medium tracking-[0.12em] text-gold-dark uppercase"
                       >
-                        View all {item.label}
+                        {t('nav.viewAll', { name: item.label })}
                       </Link>
                     </li>
                   </ul>
@@ -74,9 +80,9 @@ export function MobileMenu({ open, onOpenChange }) {
 
         <ul className="flex flex-col py-3">
           {[
-            { to: '/account', label: 'My Account', icon: User },
-            { to: '/account/orders', label: 'My Orders', icon: Package },
-            { to: '/wishlist', label: 'Wishlist', icon: Heart },
+            { to: '/account', label: t('menu.myAccount'), icon: User },
+            { to: '/account/orders', label: t('menu.myOrders'), icon: Package },
+            { to: '/wishlist', label: t('menu.wishlist'), icon: Heart },
           ].map(({ to, label, icon: Icon }) => (
             <li key={to}>
               <Link

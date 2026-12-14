@@ -1,0 +1,138 @@
+{
+  "language": {
+    "label": "भाषा",
+    "switchTo": "{{name}} में देखें"
+  },
+  "nav": {
+    "main": "मुख्य मेन्यू",
+    "ethnic": "एथनिक",
+    "western": "वेस्टर्न",
+    "ethnicWear": "एथनिक कपड़े",
+    "westernWear": "वेस्टर्न कपड़े",
+    "newArrivals": "नए कपड़े",
+    "bestsellers": "सबसे ज़्यादा बिके",
+    "sale": "सेल",
+    "viewAll": "सभी {{name}} देखें"
+  },
+  "header": {
+    "openMenu": "मेन्यू खोलें",
+    "home": "Vastranchal Studio होम",
+    "search": "खोजें",
+    "wishlist": "पसंदीदा",
+    "account": "मेरा खाता",
+    "bag": "बैग"
+  },
+  "bottomNav": {
+    "label": "जल्दी जाएँ",
+    "home": "होम",
+    "shop": "खरीदें",
+    "wishlist": "पसंदीदा",
+    "bag": "बैग",
+    "account": "खाता"
+  },
+  "menu": {
+    "title": "मेन्यू",
+    "label": "मेन्यू",
+    "myAccount": "मेरा खाता",
+    "myOrders": "मेरे ऑर्डर",
+    "wishlist": "पसंदीदा"
+  },
+  "contact": {
+    "whatsapp": "WhatsApp पर बात करें",
+    "instagram": "Instagram",
+    "call": "कॉल करें",
+    "open": "हमसे बात करें",
+    "close": "बंद करें",
+    "followInstagram": "Instagram पर फ़ॉलो करें"
+  },
+  "footer": {
+    "tagline": "साड़ी, कुर्ती, सूट और वेस्टर्न कपड़े, हर मौके के लिए ध्यान से चुने हुए।",
+    "rights": "© {{year}} {{name}}. सभी अधिकार सुरक्षित।",
+    "payments": "कैश ऑन डिलीवरी · Razorpay से सुरक्षित पेमेंट",
+    "sections": {
+      "shop": "खरीदारी",
+      "help": "मदद",
+      "company": "हमारे बारे में"
+    },
+    "links": {
+      "ethnicWear": "एथनिक कपड़े",
+      "westernWear": "वेस्टर्न कपड़े",
+      "newArrivals": "नए कपड़े",
+      "sale": "सेल",
+      "trackOrder": "ऑर्डर कहाँ है",
+      "shipping": "डिलीवरी के नियम",
+      "returns": "वापसी और बदलाव",
+      "cancellation": "कैंसल और पैसे वापसी",
+      "faq": "सवाल-जवाब",
+      "contact": "संपर्क करें",
+      "about": "हमारे बारे में",
+      "privacy": "प्राइवेसी नियम",
+      "terms": "नियम और शर्तें"
+    }
+  },
+  "search": {
+    "title": "खोजें",
+    "placeholder": "साड़ी, कुर्ता सेट, रंग, कपड़ा खोजें…",
+    "label": "कपड़े खोजें",
+    "noQuick": "तुरंत कुछ नहीं मिला। सब में खोजने के लिए Enter दबाएँ।",
+    "seeAll": "“{{query}}” के सभी नतीजे देखें",
+    "recent": "हाल में खोजा",
+    "clear": "हटाएँ",
+    "popular": "लोग ये खोजते हैं",
+    "terms": {
+      "silkSaree": "सिल्क साड़ी",
+      "kurtaSet": "कुर्ता सेट",
+      "coordSet": "को-ऑर्ड सेट",
+      "lehenga": "लहंगा",
+      "dress": "ड्रेस",
+      "cotton": "सूती"
+    }
+  },
+  "price": {
+    "original": "असली दाम ",
+    "off": "{{off}}% छूट"
+  },
+  "quantity": {
+    "less": "एक कम करें",
+    "more": "एक बढ़ाएँ"
+  },
+  "card": {
+    "addWish": "पसंदीदा में जोड़ें",
+    "removeWish": "पसंदीदा से हटाएँ",
+    "colours": "मिलने वाले रंग",
+    "soldOut": "स्टॉक ख़त्म"
+  },
+  "badges": {
+    "New": "नया",
+    "Sale": "सेल",
+    "Limited": "कुछ ही बचे"
+  },
+  "colors": {
+    "Maroon": "मैरून",
+    "Red": "लाल",
+    "Pink": "गुलाबी",
+    "Rose": "हल्का गुलाबी",
+    "Purple": "बैंगनी",
+    "Blue": "नीला",
+    "Teal": "गहरा फ़िरोज़ी",
+    "Green": "हरा",
+    "Mustard": "सरसों पीला",
+    "Beige": "बादामी",
+    "Ivory": "ऑफ़-व्हाइट",
+    "Black": "काला"
+  },
+  "sizes": {
+    "Free Size": "फ़्री साइज़"
+  },
+  "notFound": {
+    "title": "पेज नहीं मिला",
+    "text": "आप जो पेज ढूँढ रहे हैं वह नहीं है या हटा दिया गया है।",
+    "home": "होम पर जाएँ"
+  },
+  "routeError": {
+    "title": "कुछ गड़बड़ हो गई",
+    "text": "पेज रीफ़्रेश करें या थोड़ी देर बाद फिर कोशिश करें।",
+    "refresh": "रीफ़्रेश करें",
+    "home": "होम पर जाएँ"
+  }
+}

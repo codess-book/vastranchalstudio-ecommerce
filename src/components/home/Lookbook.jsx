@@ -1,6 +1,7 @@
 import { ArrowRight, MoveRight } from 'lucide-react';
 import { m, useScroll, useSpring, useTransform } from 'motion/react';
 import { useLayoutEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Reveal } from '@/components/motion/Reveal';
 import { Emphasis } from '@/components/ui/Emphasis';
@@ -80,6 +81,7 @@ function LookCard({ look, index, className, imageClassName }) {
  * so vertical scroll maps exactly onto the horizontal movement.
  */
 function PinnedLookbook({ looks, intro }) {
+  const { t } = useTranslation('home');
   const sectionRef = useRef(null);
   const trackRef = useRef(null);
   const [distance, setDistance] = useState(0);
@@ -107,7 +109,7 @@ function PinnedLookbook({ looks, intro }) {
   return (
     <section
       ref={sectionRef}
-      aria-label="Lookbook"
+      aria-label={t('lookbook.label')}
       style={{ height: `calc(100vh + ${distance}px)` }}
       className="relative bg-espresso"
     >
@@ -144,7 +146,7 @@ function PinnedLookbook({ looks, intro }) {
             className="group flex w-[22vw] shrink-0 flex-col items-start gap-6 text-cream"
           >
             <span className="font-serif text-5xl leading-tight font-light">
-              See every <em className="text-champagne">look</em>
+              <Emphasis text={t('lookbook.seeEvery')} className="text-champagne" />
             </span>
             <span className="flex size-20 items-center justify-center rounded-full border border-champagne/40 text-champagne transition-colors group-hover:bg-champagne group-hover:text-espresso">
               <MoveRight className="size-6" />
@@ -153,7 +155,9 @@ function PinnedLookbook({ looks, intro }) {
         </m.div>
 
         <div className="absolute inset-x-[7vw] bottom-10 flex items-center gap-6">
-          <span className="text-[10px] tracking-[0.3em] text-champagne/70 uppercase">Scroll</span>
+          <span className="text-[10px] tracking-[0.3em] text-champagne/70 uppercase">
+            {t('lookbook.scroll')}
+          </span>
           <div className="h-px flex-1 bg-cream/15">
             <m.div style={{ scaleX: progress }} className="h-full origin-left bg-champagne" />
           </div>
@@ -165,8 +169,9 @@ function PinnedLookbook({ looks, intro }) {
 
 /** Phones and tablets: a native swipe row (pinning feels janky on touch). */
 function SwipeLookbook({ looks, intro }) {
+  const { t } = useTranslation('home');
   return (
-    <section aria-label="Lookbook" className="bg-espresso py-20">
+    <section aria-label={t('lookbook.label')} className="bg-espresso py-20">
       <Reveal className="px-5 sm:px-8">
         <Intro intro={intro} />
       </Reveal>
@@ -182,7 +187,7 @@ function SwipeLookbook({ looks, intro }) {
         ))}
       </div>
       <p className="mt-6 flex items-center gap-2 px-5 text-[10px] tracking-[0.3em] text-champagne/70 uppercase sm:px-8">
-        Swipe <MoveRight className="size-3.5" />
+        {t('lookbook.swipe')} <MoveRight className="size-3.5" />
       </p>
     </section>
   );

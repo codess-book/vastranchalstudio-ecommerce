@@ -1,20 +1,22 @@
 import { MessageCircleMore, Phone, X } from 'lucide-react';
 import { AnimatePresence, m } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { InstagramIcon, WhatsAppIcon } from '@/components/brand/SocialIcons';
 import { site } from '@/config/site';
 import { cn } from '@/utils/cn';
 
-const OPTIONS = [
+/** Read when shown, so they follow the language and the store's settings. */
+const options = (t) => [
   {
-    label: 'Chat on WhatsApp',
+    label: t('contact.whatsapp'),
     href: site.whatsappHref,
     external: true,
     icon: WhatsAppIcon,
     className: 'bg-[#25D366] text-white',
   },
   {
-    label: 'Instagram',
+    label: t('contact.instagram'),
     href: site.instagramHref,
     external: true,
     icon: InstagramIcon,
@@ -22,7 +24,7 @@ const OPTIONS = [
       'bg-[radial-gradient(circle_at_30%_107%,#fdf497_0%,#fd5949_45%,#d6249f_60%,#285aeb_90%)] text-white',
   },
   {
-    label: 'Call us',
+    label: t('contact.call'),
     href: site.phoneHref,
     icon: Phone,
     className: 'bg-cream text-ink ring-1 ring-line',
@@ -43,6 +45,7 @@ const item = {
  * Closes on Esc or a tap outside. Sits above the mobile tab bar.
  */
 export function ContactFab({ raised = false }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
 
@@ -80,7 +83,7 @@ export function ContactFab({ raised = false }) {
             exit="closed"
             className="flex flex-col items-end gap-2.5 lg:gap-3"
           >
-            {OPTIONS.map(({ label, href, external, icon: Icon, className }) => (
+            {options(t).map(({ label, href, external, icon: Icon, className }) => (
               <m.li
                 key={label}
                 variants={item}
@@ -116,7 +119,7 @@ export function ContactFab({ raised = false }) {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-controls="contact-options"
-        aria-label={open ? 'Close contact options' : 'Contact us'}
+        aria-label={open ? t('contact.close') : t('contact.open')}
         className="relative flex size-11 items-center justify-center rounded-full bg-primary lg:size-14 text-champagne shadow-lift ring-1 ring-champagne/40 transition-transform hover:scale-105"
       >
         {!open && (

@@ -4,6 +4,8 @@ import { useRef } from 'react';
 import { Link } from 'react-router';
 import { Reveal } from '@/components/motion/Reveal';
 import { Container } from '@/components/ui/Container';
+import { Emphasis } from '@/components/ui/Emphasis';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/utils/cn';
 import { responsive } from '@/utils/image';
 import { SectionHeading } from './SectionHeading';
@@ -13,6 +15,7 @@ import { SectionHeading } from './SectionHeading';
  * lower (staggered), and each photo drifts slower than the page (parallax).
  */
 function EditPanel({ edit, index }) {
+  const { t } = useTranslation('home');
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const y = useTransform(scrollYProgress, [0, 1], ['-8%', '8%']);
@@ -58,7 +61,7 @@ function EditPanel({ edit, index }) {
           <p className="max-w-sm text-sm leading-relaxed text-muted">{edit.text}</p>
           <span className="inline-flex shrink-0 items-center gap-3 text-xs font-medium tracking-[0.22em] text-primary uppercase">
             <span className="border-b border-primary/30 pb-1 transition-colors group-hover:border-primary">
-              Shop the edit
+              {t('edits.shop')}
             </span>
             <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1.5" />
           </span>
@@ -69,17 +72,14 @@ function EditPanel({ edit, index }) {
 }
 
 export function EditorialSplit({ edits }) {
+  const { t } = useTranslation('home');
   return (
     <section className="bg-cream py-20 lg:py-32">
       <Container>
         <SectionHeading
-          eyebrow="Curated edits"
-          title={
-            <>
-              Two moods, <em className="text-gold-dark">one wardrobe</em>
-            </>
-          }
-          action={{ label: 'Shop all', to: '/collections/all' }}
+          eyebrow={t('edits.eyebrow')}
+          title={<Emphasis text={t('edits.title')} />}
+          action={{ label: t('edits.all'), to: '/collections/all' }}
         />
         <div className="grid gap-14 sm:gap-16 lg:grid-cols-2 lg:gap-12 xl:gap-20">
           {edits.map((edit, index) => (

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/utils/cn';
 import { discountPercent, formatPrice } from '@/utils/format';
 
@@ -9,6 +10,7 @@ const sizes = {
 
 /** Selling price, crossed-out MRP and % off, e.g. ₹1,299 ₹2,499 48% OFF */
 export function Price({ price, mrp, size = 'md', className }) {
+  const { t } = useTranslation();
   const off = discountPercent(price, mrp);
   const s = sizes[size];
 
@@ -18,10 +20,12 @@ export function Price({ price, mrp, size = 'md', className }) {
       {off > 0 && (
         <>
           <span className={cn('text-muted line-through', s.mrp)}>
-            <span className="sr-only">Original price </span>
+            <span className="sr-only">{t('price.original')}</span>
             {formatPrice(mrp)}
           </span>
-          <span className={cn('font-semibold text-gold-dark', s.off)}>{off}% OFF</span>
+          <span className={cn('font-semibold text-gold-dark', s.off)}>
+            {t('price.off', { off })}
+          </span>
         </>
       )}
     </p>

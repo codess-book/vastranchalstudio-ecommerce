@@ -1,7 +1,9 @@
 import { Heart } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
 import { Price } from '@/components/ui/Price';
+import { badgeText, colorName } from '@/i18n/words';
 import { cn } from '@/utils/cn';
 import { responsive } from '@/utils/image';
 
@@ -10,6 +12,7 @@ import { responsive } from '@/utils/image';
  * On desktop, hovering swaps to the second photo (usually the back view).
  */
 export function ProductCard({ product, wishlisted = false, onToggleWishlist, priority = false }) {
+  const { t } = useTranslation();
   const [front, back] = product.images;
   const href = `/products/${product.slug}`;
 
@@ -46,8 +49,13 @@ export function ProductCard({ product, wishlisted = false, onToggleWishlist, pri
             variant={product.badge === 'Sale' ? 'gold' : 'primary'}
             className="absolute top-3 left-3"
           >
-            {product.badge}
+            {badgeText(product.badge)}
           </Badge>
+        )}
+        {product.soldOut && (
+          <span className="absolute inset-x-0 bottom-0 bg-white/85 py-2 text-center text-[11px] font-medium tracking-[0.18em] text-ink uppercase">
+            {t('card.soldOut')}
+          </span>
         )}
       </Link>
 
@@ -55,7 +63,7 @@ export function ProductCard({ product, wishlisted = false, onToggleWishlist, pri
         type="button"
         onClick={() => onToggleWishlist?.(product)}
         aria-pressed={wishlisted}
-        aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+        aria-label={wishlisted ? t('card.removeWish') : t('card.addWish')}
         className="absolute top-2.5 right-2.5 flex size-9 items-center justify-center rounded-full bg-white/90 text-ink shadow-soft backdrop-blur-sm transition-transform hover:scale-110"
       >
         <Heart className={cn('size-4.5', wishlisted && 'fill-rose text-rose')} />
@@ -74,15 +82,15 @@ export function ProductCard({ product, wishlisted = false, onToggleWishlist, pri
         </h3>
         <Price price={product.price} mrp={product.mrp} size="sm" />
         {product.colors?.length > 1 && (
-          <ul className="mt-1 flex items-center gap-1.5" aria-label="Available colours">
+          <ul className="mt-1 flex items-center gap-1.5" aria-label={t('card.colours')}>
             {product.colors.map((color) => (
               <li
                 key={color.name}
-                title={color.name}
+                title={colorName(color.name)}
                 className="size-3 rounded-full ring-1 ring-black/10"
                 style={{ backgroundColor: color.hex }}
               >
-                <span className="sr-only">{color.name}</span>
+                <span className="sr-only">{colorName(color.name)}</span>
               </li>
             ))}
           </ul>

@@ -1,0 +1,138 @@
+{
+  "language": {
+    "label": "Language",
+    "switchTo": "Switch to {{name}}"
+  },
+  "nav": {
+    "main": "Main",
+    "ethnic": "Ethnic",
+    "western": "Western",
+    "ethnicWear": "Ethnic Wear",
+    "westernWear": "Western Wear",
+    "newArrivals": "New Arrivals",
+    "bestsellers": "Bestsellers",
+    "sale": "Sale",
+    "viewAll": "View all {{name}}"
+  },
+  "header": {
+    "openMenu": "Open menu",
+    "home": "Vastranchal Studio home",
+    "search": "Search",
+    "wishlist": "Wishlist",
+    "account": "Account",
+    "bag": "Bag"
+  },
+  "bottomNav": {
+    "label": "Quick links",
+    "home": "Home",
+    "shop": "Shop",
+    "wishlist": "Wishlist",
+    "bag": "Bag",
+    "account": "Account"
+  },
+  "menu": {
+    "title": "Menu",
+    "label": "Mobile",
+    "myAccount": "My Account",
+    "myOrders": "My Orders",
+    "wishlist": "Wishlist"
+  },
+  "contact": {
+    "whatsapp": "Chat on WhatsApp",
+    "instagram": "Instagram",
+    "call": "Call us",
+    "open": "Contact us",
+    "close": "Close contact options",
+    "followInstagram": "Follow us on Instagram"
+  },
+  "footer": {
+    "tagline": "Sarees, kurtis, suits and western wear, chosen with care for every occasion.",
+    "rights": "© {{year}} {{name}}. All rights reserved.",
+    "payments": "Cash on Delivery · Secure payments by Razorpay",
+    "sections": {
+      "shop": "Shop",
+      "help": "Help",
+      "company": "Company"
+    },
+    "links": {
+      "ethnicWear": "Ethnic Wear",
+      "westernWear": "Western Wear",
+      "newArrivals": "New Arrivals",
+      "sale": "Sale",
+      "trackOrder": "Track Order",
+      "shipping": "Shipping Policy",
+      "returns": "Returns & Exchange",
+      "cancellation": "Cancellation & Refunds",
+      "faq": "FAQs",
+      "contact": "Contact Us",
+      "about": "About Us",
+      "privacy": "Privacy Policy",
+      "terms": "Terms & Conditions"
+    }
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search sarees, kurta sets, colours, fabrics…",
+    "label": "Search products",
+    "noQuick": "No quick matches. Press Enter to search everything.",
+    "seeAll": "See all results for “{{query}}”",
+    "recent": "Recent",
+    "clear": "Clear",
+    "popular": "Popular",
+    "terms": {
+      "silkSaree": "Silk saree",
+      "kurtaSet": "Kurta set",
+      "coordSet": "Co-ord set",
+      "lehenga": "Lehenga",
+      "dress": "Dress",
+      "cotton": "Cotton"
+    }
+  },
+  "price": {
+    "original": "Original price ",
+    "off": "{{off}}% OFF"
+  },
+  "quantity": {
+    "less": "Decrease quantity",
+    "more": "Increase quantity"
+  },
+  "card": {
+    "addWish": "Add to wishlist",
+    "removeWish": "Remove from wishlist",
+    "colours": "Available colours",
+    "soldOut": "Sold out"
+  },
+  "badges": {
+    "New": "New",
+    "Sale": "Sale",
+    "Limited": "Limited"
+  },
+  "colors": {
+    "Maroon": "Maroon",
+    "Red": "Red",
+    "Pink": "Pink",
+    "Rose": "Rose",
+    "Purple": "Purple",
+    "Blue": "Blue",
+    "Teal": "Teal",
+    "Green": "Green",
+    "Mustard": "Mustard",
+    "Beige": "Beige",
+    "Ivory": "Ivory",
+    "Black": "Black"
+  },
+  "sizes": {
+    "Free Size": "Free Size"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you are looking for doesn't exist or has been moved.",
+    "home": "Back to home"
+  },
+  "routeError": {
+    "title": "Something went wrong",
+    "text": "Please refresh the page or try again in a moment.",
+    "refresh": "Refresh",
+    "home": "Go home"
+  }
+}

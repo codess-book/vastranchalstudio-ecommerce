@@ -2,6 +2,8 @@ import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { Reveal } from '@/components/motion/Reveal';
 import { Container } from '@/components/ui/Container';
+import { Emphasis } from '@/components/ui/Emphasis';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/utils/cn';
 import { responsive } from '@/utils/image';
 import { SectionHeading } from './SectionHeading';
@@ -12,6 +14,7 @@ import { SectionHeading } from './SectionHeading';
  * Phones: swipeable row.
  */
 export function CategoryArches({ categories }) {
+  const { t } = useTranslation('home');
   return (
     <section className="relative py-16 lg:py-24">
       {/* Sand band behind the lower half of the arches. */}
@@ -22,13 +25,9 @@ export function CategoryArches({ categories }) {
 
       <Container className="relative">
         <SectionHeading
-          eyebrow="Shop by category"
-          title={
-            <>
-              Find your <em className="text-gold-dark">silhouette</em>
-            </>
-          }
-          action={{ label: 'All categories', to: '/collections/all' }}
+          eyebrow={t('categories.eyebrow')}
+          title={<Emphasis text={t('categories.title')} />}
+          action={{ label: t('categories.all'), to: '/collections/all' }}
         />
       </Container>
 

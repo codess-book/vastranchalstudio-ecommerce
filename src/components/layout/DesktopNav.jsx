@@ -1,4 +1,5 @@
 import { ChevronDown } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router';
 import { useMainNav } from '@/config/navigation';
 import { cn } from '@/utils/cn';
@@ -17,9 +18,10 @@ const linkClass = ({ isActive }, light) =>
  * (focus-within), so they work without a mouse too.
  */
 export function DesktopNav({ light = false }) {
+  const { t } = useTranslation();
   const mainNav = useMainNav();
   return (
-    <nav aria-label="Main" className="hidden h-full lg:block">
+    <nav aria-label={t('nav.main')} className="hidden h-full lg:block">
       <ul className="flex h-full items-center gap-8">
         {mainNav.map((item) => (
           <li key={item.label} className="group relative h-full">
@@ -65,7 +67,7 @@ export function DesktopNav({ light = false }) {
                         to={item.to}
                         className="mt-4 inline-block text-xs font-medium tracking-[0.12em] text-gold-dark uppercase hover:underline"
                       >
-                        View all {item.label}
+                        {t('nav.viewAll', { name: item.label })}
                       </NavLink>
                     </div>
                   ))}

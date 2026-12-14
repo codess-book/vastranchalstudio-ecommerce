@@ -1,30 +1,31 @@
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { fetchCategories } from '@/features/catalog/catalogApi';
 
 const GROUPS = [
-  { id: 'ethnic', label: 'Ethnic', title: 'Ethnic Wear' },
-  { id: 'western', label: 'Western', title: 'Western Wear' },
+  { id: 'ethnic', label: 'nav.ethnic', title: 'nav.ethnicWear' },
+  { id: 'western', label: 'nav.western', title: 'nav.westernWear' },
 ];
 
 /**
  * The store menu: Ethnic and Western list the categories the admin made
  * (in the admin's order), then the fixed collection pages.
  */
-export function buildMainNav(categories = []) {
+export function buildMainNav(categories = [], t = (key) => key) {
   return [
     ...GROUPS.map((group) => {
       const links = categories
         .filter((c) => c.group === group.id)
         .map((c) => ({ label: c.label, to: `/collections/${c.slug}` }));
       return {
-        label: group.label,
+        label: t(group.label),
         to: `/collections/${group.id}`,
-        ...(links.length && { groups: [{ title: group.title, links }] }),
+        ...(links.length && { groups: [{ title: t(group.title), links }] }),
       };
     }),
-    { label: 'New Arrivals', to: '/collections/new-arrivals' },
-    { label: 'Bestsellers', to: '/collections/bestsellers' },
-    { label: 'Sale', to: '/collections/sale', highlight: true },
+    { label: t('nav.newArrivals'), to: '/collections/new-arrivals' },
+    { label: t('nav.bestsellers'), to: '/collections/bestsellers' },
+    { label: t('nav.sale'), to: '/collections/sale', highlight: true },
   ];
 }
 
@@ -40,37 +41,39 @@ export function useCategories() {
 
 /** The menu; shows the top links straight away and the categories once loaded. */
 export function useMainNav() {
+  const { t } = useTranslation();
   const { data } = useCategories();
-  return buildMainNav(data);
+  return buildMainNav(data, t);
 }
 
+/** Footer links; their words are in common.json under footer.links.<id>. */
 export const footerNav = [
   {
-    title: 'Shop',
+    id: 'shop',
     links: [
-      { label: 'Ethnic Wear', to: '/collections/ethnic' },
-      { label: 'Western Wear', to: '/collections/western' },
-      { label: 'New Arrivals', to: '/collections/new-arrivals' },
-      { label: 'Sale', to: '/collections/sale' },
+      { id: 'ethnicWear', to: '/collections/ethnic' },
+      { id: 'westernWear', to: '/collections/western' },
+      { id: 'newArrivals', to: '/collections/new-arrivals' },
+      { id: 'sale', to: '/collections/sale' },
     ],
   },
   {
-    title: 'Help',
+    id: 'help',
     links: [
-      { label: 'Track Order', to: '/track' },
-      { label: 'Shipping Policy', to: '/pages/shipping' },
-      { label: 'Returns & Exchange', to: '/pages/returns' },
-      { label: 'Cancellation & Refunds', to: '/pages/cancellation' },
-      { label: 'FAQs', to: '/pages/faq' },
-      { label: 'Contact Us', to: '/pages/contact' },
+      { id: 'trackOrder', to: '/track' },
+      { id: 'shipping', to: '/pages/shipping' },
+      { id: 'returns', to: '/pages/returns' },
+      { id: 'cancellation', to: '/pages/cancellation' },
+      { id: 'faq', to: '/pages/faq' },
+      { id: 'contact', to: '/pages/contact' },
     ],
   },
   {
-    title: 'Company',
+    id: 'company',
     links: [
-      { label: 'About Us', to: '/pages/about' },
-      { label: 'Privacy Policy', to: '/pages/privacy' },
-      { label: 'Terms & Conditions', to: '/pages/terms' },
+      { id: 'about', to: '/pages/about' },
+      { id: 'privacy', to: '/pages/privacy' },
+      { id: 'terms', to: '/pages/terms' },
     ],
   },
 ];

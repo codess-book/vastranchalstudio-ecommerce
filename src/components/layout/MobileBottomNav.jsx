@@ -1,4 +1,5 @@
 import { Heart, Home, LayoutGrid, ShoppingBag, User } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router';
 import { cn } from '@/utils/cn';
 
@@ -10,26 +11,27 @@ const itemClass = (active) =>
 
 /** App-style tab bar on phones; hidden on desktop. */
 export function MobileBottomNav({ onOpenMenu, cartCount = 0 }) {
+  const { t } = useTranslation();
   const tabs = [
-    { to: '/', label: 'Home', icon: Home, end: true },
-    { to: '/wishlist', label: 'Wishlist', icon: Heart },
-    { to: '/cart', label: 'Bag', icon: ShoppingBag, count: cartCount },
-    { to: '/account', label: 'Account', icon: User },
+    { to: '/', label: t('bottomNav.home'), icon: Home, end: true },
+    { to: '/wishlist', label: t('bottomNav.wishlist'), icon: Heart },
+    { to: '/cart', label: t('bottomNav.bag'), icon: ShoppingBag, count: cartCount },
+    { to: '/account', label: t('bottomNav.account'), icon: User },
   ];
 
   return (
     <nav
-      aria-label="Quick links"
+      aria-label={t('bottomNav.label')}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
     >
       <div className="flex h-15">
         <NavLink to={tabs[0].to} end className={({ isActive }) => itemClass(isActive)}>
           <Home className="size-5" />
-          Home
+          {tabs[0].label}
         </NavLink>
         <button type="button" onClick={onOpenMenu} className={itemClass(false)}>
           <LayoutGrid className="size-5" />
-          Shop
+          {t('bottomNav.shop')}
         </button>
         {tabs.slice(1).map(({ to, label, icon: Icon, count }) => (
           <NavLink key={to} to={to} className={({ isActive }) => itemClass(isActive)}>

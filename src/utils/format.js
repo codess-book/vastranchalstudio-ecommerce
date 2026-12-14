@@ -1,3 +1,5 @@
+import { currentLocale } from '@/i18n';
+
 const inr = new Intl.NumberFormat('en-IN', {
   style: 'currency',
   currency: 'INR',
@@ -17,7 +19,7 @@ export function discountPercent(price, mrp) {
 
 /** "Sat, 12 Dec" */
 export function formatDay(iso) {
-  return new Date(iso).toLocaleDateString('en-IN', {
+  return new Date(iso).toLocaleDateString(currentLocale(), {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -26,7 +28,7 @@ export function formatDay(iso) {
 
 /** "12 Dec 2026" */
 export function formatDate(iso) {
-  return new Date(iso).toLocaleDateString('en-IN', {
+  return new Date(iso).toLocaleDateString(currentLocale(), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -35,7 +37,7 @@ export function formatDate(iso) {
 
 /** "12 Dec, 4:05 pm" */
 export function formatDateTime(iso) {
-  return new Date(iso).toLocaleString('en-IN', {
+  return new Date(iso).toLocaleString(currentLocale(), {
     day: 'numeric',
     month: 'short',
     hour: 'numeric',

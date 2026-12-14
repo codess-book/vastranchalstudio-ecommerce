@@ -3,14 +3,23 @@
  * inspect raw axios errors.
  *
  * Backend error contract:
- *   { success: false, error: { code: string, message: string, details?: any } }
+ *   { success: false, error: { code, message, field?, params?, details? } }
  */
 export class ApiError extends Error {
-  constructor({ message, status = 0, code = 'UNKNOWN_ERROR', details = null }) {
+  constructor({
+    message,
+    status = 0,
+    code = 'UNKNOWN_ERROR',
+    field = null,
+    params = null,
+    details = null,
+  }) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
+    this.field = field;
+    this.params = params;
     this.details = details;
   }
 
@@ -32,6 +41,8 @@ export function toApiError(error) {
       status,
       code: data?.error?.code ?? `HTTP_${status}`,
       message: data?.error?.message ?? 'Something went wrong. Please try again.',
+      field: data?.error?.field ?? null,
+      params: data?.error?.params ?? null,
       details: data?.error?.details ?? null,
     });
   }

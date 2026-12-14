@@ -1,5 +1,6 @@
 import { Search, SearchX } from 'lucide-react';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { ProductListing } from '@/components/catalog/ProductListing';
 import { Button } from '@/components/ui/Button';
@@ -17,12 +18,12 @@ function TermChips({ label, terms, onPick }) {
       <div className="flex flex-wrap gap-2">
         {terms.map((term) => (
           <button
-            key={term}
+            key={term.q}
             type="button"
-            onClick={() => onPick(term)}
+            onClick={() => onPick(term.q)}
             className="h-9 rounded-full border border-line bg-white px-4 text-sm text-ink transition-colors hover:border-primary hover:text-primary"
           >
-            {term}
+            {term.label}
           </button>
         ))}
       </div>
@@ -31,12 +32,18 @@ function TermChips({ label, terms, onPick }) {
 }
 
 export default function SearchPage() {
+  const { t } = useTranslation(['catalog', 'common']);
   const [searchParams, setSearchParams] = useSearchParams();
   const q = (searchParams.get('q') ?? '').trim();
   const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
   const query = useSearchResults(q, filters);
   const total = query.data?.pages[0]?.meta.total;
   const recent = useRecentSearches();
+  const popular = POPULAR_SEARCHES.map((term) => ({
+    q: term.q,
+    label: t(`common:search.terms.${term.id}`),
+  }));
+  const recentTerms = recent.terms.map((term) => ({ q: term, label: term }));
 
   // A new term starts over: filters from the last search rarely still apply.
   const search = (term) => {
@@ -56,7 +63,7 @@ export default function SearchPage() {
         <Container className="relative py-10 lg:py-14">
           <p className="flex items-center gap-3 text-[11px] font-medium tracking-[0.3em] text-gold-dark uppercase">
             <span aria-hidden="true" className="h-px w-8 bg-gold" />
-            {q ? 'Search results' : 'Search'}
+            {q ? t('search.results') : t('search.title')}
           </p>
           <h1 className="mt-3 font-serif text-4xl leading-tight font-light text-ink sm:text-5xl lg:text-6xl">
             {q ? (
@@ -66,14 +73,14 @@ export default function SearchPage() {
                 <span className="text-gold-dark">”</span>
               </>
             ) : (
-              'What are you looking for?'
+              t('search.ask')
             )}
           </h1>
           {q && (
             <p className="mt-3 text-sm text-muted" aria-live="polite">
               {typeof total === 'number'
-                ? `${total} ${total === 1 ? 'style' : 'styles'} found`
-                : 'Searching…'}
+                ? t('search.found', { count: total })
+                : t('search.searching')}
             </p>
           )}
           <form
@@ -91,16 +98,16 @@ export default function SearchPage() {
               type="search"
               defaultValue={q}
               autoFocus={!q}
-              placeholder="Search sarees, kurta sets, colours, fabrics…"
-              aria-label="Search products"
+              placeholder={t('common:search.placeholder')}
+              aria-label={t('common:search.label')}
               leftIcon={<Search />}
               enterKeyHint="search"
             />
           </form>
           {!q && (
             <div className="mt-8 space-y-6">
-              <TermChips label="Recent searches" terms={recent.terms} onPick={search} />
-              <TermChips label="Popular" terms={POPULAR_SEARCHES} onPick={search} />
+              <TermChips label={t('search.recent')} terms={recentTerms} onPick={search} />
+              <TermChips label={t('search.popular')} terms={popular} onPick={search} />
             </div>
           )}
         </Container>
@@ -119,16 +126,13 @@ export default function SearchPage() {
               <span className="grid size-16 place-items-center rounded-full bg-cream-dark text-gold-dark">
                 <SearchX className="size-7" />
               </span>
-              <h2 className="mt-5 font-serif text-3xl text-ink">No results for “{q}”</h2>
-              <p className="mt-2 max-w-sm text-sm text-muted">
-                Check the spelling, try a more general word (like “saree” or “kurta”), or search by
-                colour or fabric.
-              </p>
+              <h2 className="mt-5 font-serif text-3xl text-ink">{t('search.none', { q })}</h2>
+              <p className="mt-2 max-w-sm text-sm text-muted">{t('search.noneHelp')}</p>
               <div className="mt-8 w-full max-w-md text-left">
-                <TermChips label="Try these" terms={POPULAR_SEARCHES} onPick={search} />
+                <TermChips label={t('search.tryThese')} terms={popular} onPick={search} />
               </div>
               <Button as={Link} to="/collections/bestsellers" variant="secondary" className="mt-8">
-                Shop bestsellers
+                {t('search.bestsellers')}
               </Button>
             </div>
           }

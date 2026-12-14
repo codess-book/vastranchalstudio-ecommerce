@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { EASE_OUT } from '@/components/motion/easing';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -18,6 +19,9 @@ const SLIDE_MS = 6500;
  * slides: [{ id, eyebrow, lines: [string, string?], cta, to, image, mobileImage?, alt }]
  */
 export function HeroSlider({ slides }) {
+  const { t, i18n } = useTranslation('home');
+  // Stretching letters round the badge breaks Hindi's joined letters.
+  const stretch = i18n.resolvedLanguage === 'en';
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -38,7 +42,7 @@ export function HeroSlider({ slides }) {
   return (
     <section
       aria-roledescription="carousel"
-      aria-label="Featured collections"
+      aria-label={t('hero.label')}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -75,8 +79,8 @@ export function HeroSlider({ slides }) {
         className="pointer-events-none absolute inset-x-0 bottom-[6%] overflow-hidden select-none"
       >
         <div className="flex w-max animate-marquee font-serif text-[26vw] leading-none font-light whitespace-nowrap text-transparent uppercase [-webkit-text-stroke:1px_rgb(220_192_142/0.16)] lg:text-[15rem]">
-          <span className="pr-16">Vastranchal · Festive Edit · New Arrivals ·</span>
-          <span className="pr-16">Vastranchal · Festive Edit · New Arrivals ·</span>
+          <span className="pr-16">{t('hero.marquee')}</span>
+          <span className="pr-16">{t('hero.marquee')}</span>
         </div>
       </div>
 
@@ -156,8 +160,12 @@ export function HeroSlider({ slides }) {
                 />
               </defs>
               <text className="fill-champagne text-[9px] uppercase">
-                <textPath href="#hero-badge-circle" textLength="236" lengthAdjust="spacing">
-                  Shop now ✦ Explore ✦ Shop now ✦ Explore ✦
+                <textPath
+                  href="#hero-badge-circle"
+                  textLength={stretch ? 236 : undefined}
+                  lengthAdjust={stretch ? 'spacing' : undefined}
+                >
+                  {t('hero.badge')}
                 </textPath>
               </text>
             </svg>
@@ -172,7 +180,7 @@ export function HeroSlider({ slides }) {
           <button
             type="button"
             onClick={() => go(-1)}
-            aria-label="Previous slide"
+            aria-label={t('hero.previous')}
             className="flex size-11 items-center justify-center rounded-full border border-champagne/30 text-champagne transition-colors hover:bg-champagne hover:text-espresso"
           >
             <ArrowLeft className="size-4" />
@@ -183,7 +191,7 @@ export function HeroSlider({ slides }) {
                 key={s.id}
                 type="button"
                 onClick={() => setIndex(i)}
-                aria-label={`Go to slide ${i + 1}: ${s.lines.join(' ')}`}
+                aria-label={t('hero.goTo', { n: i + 1, name: s.lines.join(' ') })}
                 aria-current={i === index}
                 className="relative h-0.5 w-10 overflow-hidden bg-champagne/25 sm:w-14"
               >
@@ -201,14 +209,14 @@ export function HeroSlider({ slides }) {
           <button
             type="button"
             onClick={() => go(1)}
-            aria-label="Next slide"
+            aria-label={t('hero.next')}
             className="flex size-11 items-center justify-center rounded-full border border-champagne/30 text-champagne transition-colors hover:bg-champagne hover:text-espresso"
           >
             <ArrowRight className="size-4" />
           </button>
         </div>
         <p className="sr-only" aria-live="polite">
-          Slide {index + 1} of {slides.length}: {slide.lines.join(' ')}
+          {t('hero.status', { n: index + 1, total: slides.length, name: slide.lines.join(' ') })}
         </p>
       </div>
     </section>

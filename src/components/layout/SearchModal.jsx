@@ -1,5 +1,6 @@
 import { ArrowRight, Clock, Search } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
@@ -11,6 +12,7 @@ import { sized } from '@/utils/image';
 
 /** Search box with live product suggestions, recent and popular searches. */
 export function SearchModal({ open, onOpenChange }) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const deferred = useDeferredValue(query);
   const suggestions = useSearchSuggestions(deferred);
@@ -35,7 +37,7 @@ export function SearchModal({ open, onOpenChange }) {
     <Modal
       open={open}
       onOpenChange={(next) => (next ? onOpenChange(true) : close())}
-      title="Search"
+      title={t('search.title')}
       className="max-w-xl"
     >
       <form
@@ -50,8 +52,8 @@ export function SearchModal({ open, onOpenChange }) {
           autoFocus
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search sarees, kurta sets, colours, fabrics…"
-          aria-label="Search products"
+          placeholder={t('search.placeholder')}
+          aria-label={t('search.label')}
           leftIcon={<Search />}
           rightSlot={suggestions.isFetching && typing ? <Spinner className="mr-2 size-4" /> : null}
           enterKeyHint="search"
@@ -90,9 +92,7 @@ export function SearchModal({ open, onOpenChange }) {
             </ul>
           ) : (
             !suggestions.isFetching && (
-              <p className="py-4 text-sm text-muted">
-                No quick matches. Press Enter to search everything.
-              </p>
+              <p className="py-4 text-sm text-muted">{t('search.noQuick')}</p>
             )
           )}
           <button
@@ -100,7 +100,7 @@ export function SearchModal({ open, onOpenChange }) {
             onClick={() => go(query)}
             className="mt-3 flex w-full items-center justify-between border-t border-line pt-4 text-xs font-medium tracking-[0.18em] text-gold-dark uppercase hover:text-ink"
           >
-            See all results for “{query.trim()}”
+            {t('search.seeAll', { query: query.trim() })}
             <ArrowRight className="size-4" />
           </button>
         </div>
@@ -109,13 +109,15 @@ export function SearchModal({ open, onOpenChange }) {
           {recent.terms.length > 0 && (
             <div>
               <div className="mb-3 flex items-center justify-between">
-                <p className="text-[11px] tracking-[0.14em] text-muted uppercase">Recent</p>
+                <p className="text-[11px] tracking-[0.14em] text-muted uppercase">
+                  {t('search.recent')}
+                </p>
                 <button
                   type="button"
                   onClick={recent.clear}
                   className="text-[11px] tracking-[0.14em] text-muted uppercase hover:text-ink"
                 >
-                  Clear
+                  {t('search.clear')}
                 </button>
               </div>
               <ul>
@@ -135,16 +137,18 @@ export function SearchModal({ open, onOpenChange }) {
             </div>
           )}
           <div>
-            <p className="mb-3 text-[11px] tracking-[0.14em] text-muted uppercase">Popular</p>
+            <p className="mb-3 text-[11px] tracking-[0.14em] text-muted uppercase">
+              {t('search.popular')}
+            </p>
             <div className="flex flex-wrap gap-2">
               {POPULAR_SEARCHES.map((term) => (
                 <button
-                  key={term}
+                  key={term.id}
                   type="button"
-                  onClick={() => go(term)}
+                  onClick={() => go(term.q)}
                   className="rounded-full border border-line px-4 py-2 text-sm text-ink transition-colors hover:border-primary hover:text-primary"
                 >
-                  {term}
+                  {t(`search.terms.${term.id}`)}
                 </button>
               ))}
             </div>

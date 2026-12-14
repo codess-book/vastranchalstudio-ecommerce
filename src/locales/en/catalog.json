@@ -1,0 +1,16 @@
+{
+  "search": {
+    "results": "Search results",
+    "title": "Search",
+    "ask": "What are you looking for?",
+    "found_one": "{{count}} style found",
+    "found_other": "{{count}} styles found",
+    "searching": "Searching…",
+    "recent": "Recent searches",
+    "popular": "Popular",
+    "tryThese": "Try these",
+    "none": "No results for “{{q}}”",
+    "noneHelp": "Check the spelling, try a more general word (like “saree” or “kurta”), or search by colour or fabric.",
+    "bestsellers": "Shop bestsellers"
+  }
+}

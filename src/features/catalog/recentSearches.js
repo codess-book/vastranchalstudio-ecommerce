@@ -18,11 +18,12 @@ export function useRecentSearches() {
   return { terms, add, clear };
 }
 
+/** q: what is searched; id: its words in common.json (search.terms). */
 export const POPULAR_SEARCHES = [
-  'Silk saree',
-  'Kurta set',
-  'Co-ord set',
-  'Lehenga',
-  'Dress',
-  'Cotton',
+  { id: 'silkSaree', q: 'Silk saree' },
+  { id: 'kurtaSet', q: 'Kurta set' },
+  { id: 'coordSet', q: 'Co-ord set' },
+  { id: 'lehenga', q: 'Lehenga' },
+  { id: 'dress', q: 'Dress' },
+  { id: 'cotton', q: 'Cotton' },
 ];

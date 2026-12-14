@@ -1,0 +1,64 @@
+{
+  "hero": {
+    "label": "Featured collections",
+    "marquee": "Vastranchal · Festive Edit · New Arrivals ·",
+    "badge": "Shop now ✦ Explore ✦ Shop now ✦ Explore ✦",
+    "previous": "Previous slide",
+    "next": "Next slide",
+    "goTo": "Go to slide {{n}}: {{name}}",
+    "status": "Slide {{n}} of {{total}}: {{name}}"
+  },
+  "banner": {
+    "eyebrow": "Ethnic & western wear",
+    "title": "A silhouette for *every story*",
+    "cta": "Shop the collection"
+  },
+  "categories": {
+    "eyebrow": "Shop by category",
+    "title": "Find your *silhouette*",
+    "all": "All categories"
+  },
+  "newArrivals": {
+    "eyebrow": "Just in",
+    "title": "New *arrivals*",
+    "all": "Shop all new"
+  },
+  "reels": {
+    "eyebrow": "As seen on Instagram",
+    "title": "Watch & *shop*",
+    "text": "See every drape and detail in motion, then shop the exact pieces.",
+    "left": "Scroll videos left",
+    "right": "Scroll videos right",
+    "watch": "Watch: {{caption}}"
+  },
+  "lookbook": {
+    "label": "Lookbook",
+    "seeEvery": "See every *look*",
+    "scroll": "Scroll",
+    "swipe": "Swipe"
+  },
+  "edits": {
+    "eyebrow": "Curated edits",
+    "title": "Two moods, *one wardrobe*",
+    "all": "Shop all",
+    "shop": "Shop the edit"
+  },
+  "promises": {
+    "cod": {
+      "title": "Cash on Delivery",
+      "text": "Pay when your order arrives"
+    },
+    "secure": {
+      "title": "Secure Payments",
+      "text": "UPI, cards & netbanking via Razorpay"
+    },
+    "quality": {
+      "title": "Handpicked Quality",
+      "text": "Every piece checked before it ships"
+    },
+    "help": {
+      "title": "Styling Help",
+      "text": "Chat with us on WhatsApp"
+    }
+  }
+}

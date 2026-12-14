@@ -1,14 +1,16 @@
 import { Heart, Menu, Search, ShoppingBag, User } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Logo } from '@/components/brand/Logo';
 import { Container } from '@/components/ui/Container';
 import { IconButton } from '@/components/ui/IconButton';
 import { cn } from '@/utils/cn';
 import { DesktopNav } from './DesktopNav';
+import { LanguageToggle } from './LanguageToggle';
 
 /**
- * Mobile:  [menu]      [logo]      [search][bag]
- * Desktop: [logo]  [nav ... ]  [search][wishlist][account][bag]
+ * Mobile:  [menu][हिंदी]   [logo]    [search][bag]
+ * Desktop: [logo]  [nav ... ]  [हिंदी][search][wishlist][account][bag]
  *
  * `transparent`: floats over a dark hero with light text and logo; the
  * layout turns it solid as soon as the page scrolls.
@@ -20,6 +22,7 @@ export function Header({
   cartCount = 0,
   wishlistCount = 0,
 }) {
+  const { t } = useTranslation();
   return (
     <header
       className={cn(
@@ -31,14 +34,15 @@ export function Header({
     >
       <Container className="relative flex h-16 items-center justify-between gap-4 lg:h-20">
         <div className="flex items-center gap-1 lg:hidden">
-          <IconButton label="Open menu" onClick={onOpenMenu} className="-ml-2">
+          <IconButton label={t('header.openMenu')} onClick={onOpenMenu} className="-ml-2">
             <Menu className="size-5.5" />
           </IconButton>
+          <LanguageToggle className="h-8 px-2.5" />
         </div>
 
         <Link
           to="/"
-          aria-label="Vastranchal Studio home"
+          aria-label={t('header.home')}
           className="absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0"
         >
           <Logo height={40} tone={transparent ? 'light' : 'color'} className="lg:h-12" />
@@ -47,25 +51,31 @@ export function Header({
         <DesktopNav light={transparent} />
 
         <div className="flex items-center gap-0.5">
-          <IconButton label="Search" onClick={onOpenSearch}>
+          <LanguageToggle className="mr-2 hidden lg:inline-flex" />
+          <IconButton label={t('header.search')} onClick={onOpenSearch}>
             <Search className="size-5" />
           </IconButton>
           <IconButton
             as={Link}
             to="/wishlist"
-            label="Wishlist"
+            label={t('header.wishlist')}
             count={wishlistCount}
             className="hidden lg:inline-flex"
           >
             <Heart className="size-5" />
           </IconButton>
-          <IconButton as={Link} to="/account" label="Account" className="hidden lg:inline-flex">
+          <IconButton
+            as={Link}
+            to="/account"
+            label={t('header.account')}
+            className="hidden lg:inline-flex"
+          >
             <User className="size-5" />
           </IconButton>
           <IconButton
             as={Link}
             to="/cart"
-            label="Bag"
+            label={t('header.bag')}
             count={cartCount}
             data-bag-target=""
             className="-mr-2 lg:mr-0"

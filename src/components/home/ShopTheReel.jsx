@@ -6,7 +6,9 @@ import { ReelViewer } from '@/components/reels/ReelViewer';
 import { Container } from '@/components/ui/Container';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { site } from '@/config/site';
+import { useTranslation } from 'react-i18next';
 import { useReels } from '@/features/reels/reelsApi';
+import { Emphasis } from '@/components/ui/Emphasis';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/cn';
 import { formatPrice } from '@/utils/format';
@@ -19,6 +21,7 @@ const CARD_WIDTH = 'w-[64vw] max-w-64 sm:w-[38vw] lg:w-[calc((100%-5rem)/4.6)] l
  * prefer reduced motion), paused and showing its poster otherwise.
  */
 function ReelCard({ reel, index, onOpen }) {
+  const { t } = useTranslation('home');
   const videoRef = useRef(null);
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const product = reel.products[0];
@@ -41,7 +44,7 @@ function ReelCard({ reel, index, onOpen }) {
     <button
       type="button"
       onClick={() => onOpen(index)}
-      aria-label={`Watch: ${reel.caption}`}
+      aria-label={t('reels.watch', { caption: reel.caption })}
       className={cn(
         'group relative block shrink-0 snap-start overflow-hidden bg-espresso text-left',
         'aspect-[9/16]',
@@ -106,6 +109,7 @@ function ReelCard({ reel, index, onOpen }) {
 
 /** "As seen on Instagram": the client's reels, each one shoppable. */
 export function ShopTheReel() {
+  const { t } = useTranslation('home');
   const { data: reels, isPending, isError } = useReels();
   const [openIndex, setOpenIndex] = useState(null);
   const trackRef = useRef(null);
@@ -124,17 +128,15 @@ export function ShopTheReel() {
           <div>
             <p className="mb-3 flex items-center gap-3 text-[11px] font-medium tracking-[0.28em] text-gold-dark uppercase">
               <span aria-hidden="true" className="h-px w-8 bg-gold" />
-              As seen on Instagram
+              {t('reels.eyebrow')}
             </p>
             <h2
               id="reels-title"
               className="text-4xl leading-[1.05] font-light text-ink sm:text-5xl lg:text-6xl"
             >
-              Watch &amp; <em className="text-gold-dark">shop</em>
+              <Emphasis text={t('reels.title')} />
             </h2>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">
-              See every drape and detail in motion, then shop the exact pieces.
-            </p>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">{t('reels.text')}</p>
           </div>
           <div className="flex items-center gap-3">
             <a
@@ -150,8 +152,8 @@ export function ShopTheReel() {
             </a>
             <span className="ml-3 hidden gap-2 lg:flex">
               {[
-                [-1, ArrowLeft, 'Scroll videos left'],
-                [1, ArrowRight, 'Scroll videos right'],
+                [-1, ArrowLeft, t('reels.left')],
+                [1, ArrowRight, t('reels.right')],
               ].map(([direction, Icon, label]) => (
                 <button
                   key={label}
