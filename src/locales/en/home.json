@@ -61,5 +61,10 @@
       "title": "Styling Help",
       "text": "Chat with us on WhatsApp"
     }
+  },
+  "intro": {
+    "label": "Vastranchal Studio",
+    "studio": "Studio",
+    "skip": "Tap to enter"
   }
 }

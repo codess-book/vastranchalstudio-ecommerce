@@ -19,5 +19,21 @@ export default defineConfig({
   },
   build: {
     sourcemap: false,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            // React must exist exactly once. Left to itself the bundler
+            // sometimes split it across two files, and the site then opened
+            // blank ("Cannot read properties of null (reading 'useEffect')").
+            {
+              name: 'react',
+              test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              priority: 20,
+            },
+          ],
+        },
+      },
+    },
   },
 });
