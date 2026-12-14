@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react';
 import { NavLink } from 'react-router';
-import { mainNav } from '@/config/navigation';
+import { useMainNav } from '@/config/navigation';
 import { cn } from '@/utils/cn';
 
 const linkClass = ({ isActive }, light) =>
@@ -17,6 +17,7 @@ const linkClass = ({ isActive }, light) =>
  * (focus-within), so they work without a mouse too.
  */
 export function DesktopNav({ light = false }) {
+  const mainNav = useMainNav();
   return (
     <nav aria-label="Main" className="hidden h-full lg:block">
       <ul className="flex h-full items-center gap-8">

@@ -2,7 +2,7 @@ import { ChevronDown, ChevronRight, Heart, Package, User } from 'lucide-react';
 import { Link } from 'react-router';
 import { InstagramIcon, WhatsAppIcon } from '@/components/brand/SocialIcons';
 import { Drawer } from '@/components/ui/Drawer';
-import { mainNav } from '@/config/navigation';
+import { useMainNav } from '@/config/navigation';
 import { site } from '@/config/site';
 import { cn } from '@/utils/cn';
 
@@ -10,6 +10,7 @@ const rowClass =
   'flex w-full items-center justify-between px-5 py-4 text-left text-[13px] font-medium tracking-[0.14em] uppercase';
 
 export function MobileMenu({ open, onOpenChange }) {
+  const mainNav = useMainNav();
   const close = () => onOpenChange(false);
 
   return (

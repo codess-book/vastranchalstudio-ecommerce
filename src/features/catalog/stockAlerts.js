@@ -1,22 +1,27 @@
 import { useCallback } from 'react';
 import { createPersistentStore } from '@/lib/createPersistentStore';
+import { apiClient } from '@/services/api/apiClient';
 
 /**
- * "Notify me when back in stock". DEMO: kept on this device.
- * Real API: POST /products/:slug/stock-alerts { size, phone } stores the
- * request; when the admin restocks that size the server sends a WhatsApp /
- * SMS to everyone waiting (and the admin sees demand per size).
+ * "Notify me when back in stock". The request is saved on the server (the
+ * admin sees who is waiting for each size); this device also remembers it,
+ * so the button says "You're on the list" next time.
  */
 const store = createPersistentStore('vs:stock-alerts', []);
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function subscribeStockAlert({ slug, size, phone }) {
-  await wait(700);
+  const response = await apiClient.post(
+    `/store/products/${encodeURIComponent(slug)}/stock-alerts`,
+    {
+      size,
+      phone,
+    },
+  );
   store.set((alerts) => [
     ...alerts.filter((a) => !(a.slug === slug && a.size === size)),
-    { slug, size, phone, createdAt: new Date().toISOString() },
+    { slug, size, createdAt: new Date().toISOString() },
   ]);
-  return { data: { subscribed: true } };
+  return response;
 }
 
 export function useStockAlerts(slug) {

@@ -9,6 +9,7 @@ import { cleanPhone, phoneField } from '@/features/auth/schemas';
 import { useAuth } from '@/features/auth/session';
 import { subscribeStockAlert, useStockAlerts } from '@/features/catalog/stockAlerts';
 import { cn } from '@/utils/cn';
+import { sized } from '@/utils/image';
 
 function NotifyForm({ product, initialSize, onClose }) {
   const { user } = useAuth();
@@ -48,7 +49,7 @@ function NotifyForm({ product, initialSize, onClose }) {
     >
       <div className="flex gap-4">
         <img
-          src={product.images[0]}
+          src={sized(product.images[0], 160)}
           alt=""
           className="aspect-[3/4] w-16 shrink-0 bg-cream-dark object-cover"
         />

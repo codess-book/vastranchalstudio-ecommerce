@@ -11,6 +11,7 @@ import { useCart } from '@/features/cart/useCart';
 import { flyToBag } from '@/lib/flyToBag';
 import { useProduct } from '@/features/catalog/useProduct';
 import { useWishlist } from '@/features/wishlist/useWishlist';
+import { sized } from '@/utils/image';
 
 /** Loads the product's live sizes and stock, then moves it from wishlist to bag. */
 function Picker({ slug, onDone }) {
@@ -64,7 +65,7 @@ function Picker({ slug, onDone }) {
     <div className="space-y-6">
       <div className="flex gap-4">
         <img
-          src={product.images[0]}
+          src={sized(product.images[0], 160)}
           alt=""
           className="aspect-[3/4] w-24 shrink-0 bg-cream-dark object-cover"
         />

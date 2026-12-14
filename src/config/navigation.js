@@ -1,44 +1,48 @@
-/**
- * Store navigation. Static for now; in the catalog step it will be built
- * from the categories the admin manages, keeping this same shape.
- */
-export const mainNav = [
-  {
-    label: 'Ethnic',
-    to: '/collections/ethnic',
-    groups: [
-      {
-        title: 'Ethnic Wear',
-        links: [
-          { label: 'Sarees', to: '/collections/sarees' },
-          { label: 'Kurtis & Kurta Sets', to: '/collections/kurtis' },
-          { label: 'Suits & Salwar', to: '/collections/suits' },
-          { label: 'Lehengas', to: '/collections/lehengas' },
-          { label: 'Dupattas', to: '/collections/dupattas' },
-        ],
-      },
-    ],
-  },
-  {
-    label: 'Western',
-    to: '/collections/western',
-    groups: [
-      {
-        title: 'Western Wear',
-        links: [
-          { label: 'Tops & Shirts', to: '/collections/tops' },
-          { label: 'Dresses', to: '/collections/dresses' },
-          { label: 'Co-ord Sets', to: '/collections/co-ords' },
-          { label: 'Jeans & Trousers', to: '/collections/bottoms' },
-          { label: 'Skirts', to: '/collections/skirts' },
-        ],
-      },
-    ],
-  },
-  { label: 'New Arrivals', to: '/collections/new-arrivals' },
-  { label: 'Bestsellers', to: '/collections/bestsellers' },
-  { label: 'Sale', to: '/collections/sale', highlight: true },
+import { useQuery } from '@tanstack/react-query';
+import { fetchCategories } from '@/features/catalog/catalogApi';
+
+const GROUPS = [
+  { id: 'ethnic', label: 'Ethnic', title: 'Ethnic Wear' },
+  { id: 'western', label: 'Western', title: 'Western Wear' },
 ];
+
+/**
+ * The store menu: Ethnic and Western list the categories the admin made
+ * (in the admin's order), then the fixed collection pages.
+ */
+export function buildMainNav(categories = []) {
+  return [
+    ...GROUPS.map((group) => {
+      const links = categories
+        .filter((c) => c.group === group.id)
+        .map((c) => ({ label: c.label, to: `/collections/${c.slug}` }));
+      return {
+        label: group.label,
+        to: `/collections/${group.id}`,
+        ...(links.length && { groups: [{ title: group.title, links }] }),
+      };
+    }),
+    { label: 'New Arrivals', to: '/collections/new-arrivals' },
+    { label: 'Bestsellers', to: '/collections/bestsellers' },
+    { label: 'Sale', to: '/collections/sale', highlight: true },
+  ];
+}
+
+/** Store categories in menu order; shared by the menu and the home page. */
+export function useCategories() {
+  return useQuery({
+    queryKey: ['store', 'categories'],
+    queryFn: fetchCategories,
+    select: (response) => response.data,
+    staleTime: 5 * 60_000,
+  });
+}
+
+/** The menu; shows the top links straight away and the categories once loaded. */
+export function useMainNav() {
+  const { data } = useCategories();
+  return buildMainNav(data);
+}
 
 export const footerNav = [
   {

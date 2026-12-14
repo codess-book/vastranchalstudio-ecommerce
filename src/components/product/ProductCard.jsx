@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
 import { Price } from '@/components/ui/Price';
 import { cn } from '@/utils/cn';
+import { responsive } from '@/utils/image';
 
 /**
  * product: { slug, name, categoryLabel | category, images: [url, url?], price, mrp, badge?, colors? }
@@ -16,7 +17,7 @@ export function ProductCard({ product, wishlisted = false, onToggleWishlist, pri
     <article className="group relative flex flex-col">
       <Link to={href} className="relative block aspect-[3/4] overflow-hidden bg-cream-dark">
         <img
-          src={front}
+          {...responsive(front, { width: 360, sizes: '(min-width: 1024px) 25vw, 50vw' })}
           alt={product.name}
           width={600}
           height={800}
@@ -30,7 +31,7 @@ export function ProductCard({ product, wishlisted = false, onToggleWishlist, pri
         />
         {back && (
           <img
-            src={back}
+            {...responsive(back, { width: 360, sizes: '(min-width: 1024px) 25vw, 50vw' })}
             alt=""
             aria-hidden="true"
             width={600}

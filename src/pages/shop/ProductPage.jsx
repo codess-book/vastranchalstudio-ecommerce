@@ -35,6 +35,7 @@ import { useProduct } from '@/features/catalog/useProduct';
 import { useWishlist } from '@/features/wishlist/useWishlist';
 import NotFoundPage from '@/pages/NotFoundPage';
 import { cn } from '@/utils/cn';
+import { sized } from '@/utils/image';
 import { formatPrice } from '@/utils/format';
 
 const PROMISES = [
@@ -97,7 +98,7 @@ function StickyBuyBar({ target, product, chosenSize, action }) {
           className="fixed inset-x-0 top-20 z-30 hidden border-b border-line bg-white/95 shadow-soft backdrop-blur-md lg:block"
         >
           <Container className="flex h-18 items-center gap-5">
-            <img src={product.images[0]} alt="" className="h-14 w-11 object-cover" />
+            <img src={sized(product.images[0], 120)} alt="" className="h-14 w-11 object-cover" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-ink">{product.name}</p>
               <p className="text-sm text-muted">

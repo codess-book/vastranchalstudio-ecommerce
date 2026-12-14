@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Modal } from '@/components/ui/Modal';
-import { HOW_TO_MEASURE, toCm } from '@/features/catalog/sizeCharts';
+import { cellText, HOW_TO_MEASURE } from '@/features/catalog/sizeCharts';
 import { cn } from '@/utils/cn';
 
 /** Dress-form outline with the four measuring lines. */
@@ -101,7 +101,7 @@ function ChartTable({ table, unit }) {
                 </th>
                 {values.map((value, i) => (
                   <td key={table.columns[i]} className="px-3 py-2.5 text-muted">
-                    {unit === 'in' ? value : toCm(value)}
+                    {cellText(value, unit)}
                   </td>
                 ))}
               </tr>

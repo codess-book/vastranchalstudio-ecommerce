@@ -7,6 +7,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { POPULAR_SEARCHES, useRecentSearches } from '@/features/catalog/recentSearches';
 import { useSearchSuggestions } from '@/features/catalog/useCollectionProducts';
 import { formatPrice } from '@/utils/format';
+import { sized } from '@/utils/image';
 
 /** Search box with live product suggestions, recent and popular searches. */
 export function SearchModal({ open, onOpenChange }) {
@@ -72,7 +73,7 @@ export function SearchModal({ open, onOpenChange }) {
                     className="flex items-center gap-4 p-2 transition-colors hover:bg-cream"
                   >
                     <img
-                      src={product.images[0]}
+                      src={sized(product.images[0], 160)}
                       alt=""
                       className="aspect-[3/4] w-12 shrink-0 bg-cream-dark object-cover"
                     />

@@ -1,7 +1,9 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/cn';
+import { responsive, sized } from '@/utils/image';
 
 /** Full-screen view: every photo stacked, opened at the one that was tapped. */
 function Lightbox({ images, name, startIndex, open, onOpenChange }) {
@@ -29,7 +31,7 @@ function Lightbox({ images, name, startIndex, open, onOpenChange }) {
                 ref={(el) => {
                   refs.current[index] = el;
                 }}
-                src={src}
+                {...responsive(src, { width: 768, sizes: 'min(100vw, 48rem)', quality: 'best' })}
                 alt={`${name}, photo ${index + 1} of ${images.length}`}
                 decoding="async"
                 className="w-full"
@@ -71,6 +73,8 @@ export function ProductGallery({ images, name, badge }) {
   const [picked, setActive] = useState(0);
   const [zoomAt, setZoomAt] = useState(null);
   const trackRef = useRef(null);
+  // Only the layout on screen loads its first photo straight away (the other is hidden).
+  const desktop = useMediaQuery('(min-width: 1024px)');
   // A product with fewer photos (e.g. after a colour change) never points past the end.
   const active = Math.min(picked, images.length - 1);
 
@@ -87,10 +91,10 @@ export function ProductGallery({ images, name, badge }) {
 
   const photo = (src, index, className) => (
     <img
-      src={src}
+      {...responsive(src, { width: 480, sizes: '100vw', quality: 'best' })}
       alt={index === 0 ? name : `${name}, view ${index + 1}`}
-      loading={index === 0 ? 'eager' : 'lazy'}
-      fetchPriority={index === 0 ? 'high' : undefined}
+      loading={index === 0 && !desktop ? 'eager' : 'lazy'}
+      fetchPriority={index === 0 && !desktop ? 'high' : undefined}
       decoding="async"
       data-fly-source=""
       className={className}
@@ -155,7 +159,12 @@ export function ProductGallery({ images, name, badge }) {
                     : 'opacity-55 hover:opacity-100',
                 )}
               >
-                <img src={src} alt="" loading="lazy" className="size-full object-cover" />
+                <img
+                  src={sized(src, 160)}
+                  alt=""
+                  loading="lazy"
+                  className="size-full object-cover"
+                />
               </button>
             </li>
           ))}
@@ -172,11 +181,15 @@ export function ProductGallery({ images, name, badge }) {
             {images.map((src, index) => (
               <img
                 key={src}
-                src={src}
+                {...responsive(src, {
+                  width: 640,
+                  sizes: '(min-width: 1280px) 40vw, 50vw',
+                  quality: 'best',
+                })}
                 alt={index === active ? `${name}, photo ${index + 1} of ${images.length}` : ''}
                 aria-hidden={index === active ? undefined : 'true'}
-                loading={index === 0 ? 'eager' : 'lazy'}
-                fetchPriority={index === 0 ? 'high' : undefined}
+                loading={index === 0 && desktop ? 'eager' : 'lazy'}
+                fetchPriority={index === 0 && desktop ? 'high' : undefined}
                 decoding="async"
                 // Only the photo on show is where the add-to-bag flight starts.
                 data-fly-source={index === active ? '' : undefined}
