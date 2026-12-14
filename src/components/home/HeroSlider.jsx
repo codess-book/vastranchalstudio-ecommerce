@@ -3,7 +3,9 @@ import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { EASE_OUT } from '@/components/motion/easing';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/cn';
+import { sized } from '@/utils/image';
 
 const SLIDE_MS = 6500;
 
@@ -13,14 +15,17 @@ const SLIDE_MS = 6500;
  * "shop" badge. Auto-plays (paused on hover/focus, off for reduced motion),
  * swipeable on phones, keyboard and screen-reader friendly.
  *
- * slides: [{ eyebrow, lines: [string, string], cta, to, image, alt }]
+ * slides: [{ id, eyebrow, lines: [string, string?], cta, to, image, mobileImage?, alt }]
  */
 export function HeroSlider({ slides }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const reduceMotion = useReducedMotion();
   const touchX = useRef(null);
-  const slide = slides[index];
+  const slide = slides[index] ?? slides[0];
+  // Phones show the slide's phone photo when the team added one.
+  const phone = useMediaQuery('(max-width: 639px)');
+  const photo = (phone && slide.mobileImage) || slide.image;
 
   const go = (step) => setIndex((i) => (i + step + slides.length) % slides.length);
 
@@ -51,8 +56,8 @@ export function HeroSlider({ slides }) {
       {/* Ambient backdrop: the slide photo, heavily blurred, tinted plum. */}
       <AnimatePresence initial={false}>
         <m.img
-          key={slide.image}
-          src={slide.image}
+          key={photo}
+          src={sized(photo, 240)}
           alt=""
           aria-hidden="true"
           initial={{ opacity: 0 }}
@@ -83,8 +88,10 @@ export function HeroSlider({ slides }) {
           <div className="relative size-full overflow-hidden rounded-t-full bg-espresso-soft">
             <AnimatePresence initial={false}>
               <m.img
-                key={slide.image}
-                src={slide.image}
+                key={photo}
+                src={sized(photo, 420, { quality: 'best' })}
+                srcSet={`${sized(photo, 420, { quality: 'best' })} 480w, ${sized(photo, 840, { quality: 'best' })} 960w`}
+                sizes="(min-width: 1024px) 420px, 66vw"
                 alt={slide.alt}
                 initial={{ opacity: 0, scale: 1.15 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -173,7 +180,7 @@ export function HeroSlider({ slides }) {
           <div className="flex gap-2">
             {slides.map((s, i) => (
               <button
-                key={s.image}
+                key={s.id}
                 type="button"
                 onClick={() => setIndex(i)}
                 aria-label={`Go to slide ${i + 1}: ${s.lines.join(' ')}`}

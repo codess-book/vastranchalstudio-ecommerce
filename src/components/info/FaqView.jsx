@@ -1,19 +1,19 @@
 import { Plus } from 'lucide-react';
 import { HelpCta } from '@/components/info/InfoHeader';
 import { Container } from '@/components/ui/Container';
-import { FAQS } from '@/content/policies';
 
-export function FaqView() {
+/** faq: [{ topic, items: [{ q, a }] }] from the admin (Website → Pages → FAQs). */
+export function FaqView({ faq }) {
   return (
     <Container className="max-w-4xl py-10 lg:py-16">
       <div className="space-y-12">
-        {FAQS.map((group) => (
+        {faq.map((group) => (
           <section key={group.topic}>
             <h2 className="mb-4 text-[11px] font-medium tracking-[0.25em] text-gold-dark uppercase">
               {group.topic}
             </h2>
             <div className="divide-y divide-line border-y border-line bg-white">
-              {group.items.map(([question, answer]) => (
+              {group.items.map(({ q: question, a: answer }) => (
                 <details key={question} className="group">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-6 px-5 py-5 font-serif text-lg text-ink transition-colors hover:text-gold-dark sm:px-6 [&::-webkit-details-marker]:hidden">
                     {question}

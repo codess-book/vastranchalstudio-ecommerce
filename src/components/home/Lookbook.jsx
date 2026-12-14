@@ -3,24 +3,34 @@ import { m, useScroll, useSpring, useTransform } from 'motion/react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Reveal } from '@/components/motion/Reveal';
+import { Emphasis } from '@/components/ui/Emphasis';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/cn';
+import { responsive } from '@/utils/image';
 
-function Intro({ className }) {
+/** intro: { eyebrow, heading: [line, line], text } from the admin (Website → Lookbook). */
+function Intro({ intro, className }) {
+  const [first, second] = intro.heading;
   return (
     <div className={className}>
-      <p className="mb-5 flex items-center gap-3 text-[11px] font-medium tracking-[0.3em] text-champagne uppercase">
-        <span aria-hidden="true" className="h-px w-8 bg-champagne" />
-        The Lookbook · Festive &apos;26
-      </p>
+      {intro.eyebrow && (
+        <p className="mb-5 flex items-center gap-3 text-[11px] font-medium tracking-[0.3em] text-champagne uppercase">
+          <span aria-hidden="true" className="h-px w-8 bg-champagne" />
+          {intro.eyebrow}
+        </p>
+      )}
       <h2 className="font-serif text-6xl leading-[0.95] font-light text-cream lg:text-8xl">
-        The art <br />
-        of <em className="text-champagne">drape</em>
+        <Emphasis text={first} className="text-champagne" />
+        {second && (
+          <>
+            <br />
+            <Emphasis text={second} className="text-champagne" />
+          </>
+        )}
       </h2>
-      <p className="mt-6 max-w-sm text-sm leading-relaxed text-cream/65">
-        Six looks, from bridal blush to easy weekend linen. Each one styled head to toe and ready to
-        shop.
-      </p>
+      {intro.text && (
+        <p className="mt-6 max-w-sm text-sm leading-relaxed text-cream/65">{intro.text}</p>
+      )}
     </div>
   );
 }
@@ -38,7 +48,7 @@ function LookCard({ look, index, className, imageClassName }) {
         )}
       >
         <img
-          src={look.image}
+          {...responsive(look.image, { width: 384, sizes: '(min-width: 1024px) 24vw, 75vw' })}
           alt={look.alt}
           loading="lazy"
           decoding="async"
@@ -69,7 +79,7 @@ function LookCard({ look, index, className, imageClassName }) {
  * the visitor scrolls down. Section height = travel distance + one screen,
  * so vertical scroll maps exactly onto the horizontal movement.
  */
-function PinnedLookbook({ looks }) {
+function PinnedLookbook({ looks, intro }) {
   const sectionRef = useRef(null);
   const trackRef = useRef(null);
   const [distance, setDistance] = useState(0);
@@ -116,10 +126,10 @@ function PinnedLookbook({ looks }) {
           style={{ x }}
           className="relative flex w-max items-center gap-12 px-[7vw] pt-16"
         >
-          <Intro className="w-[30vw] max-w-md shrink-0" />
+          <Intro intro={intro} className="w-[30vw] max-w-md shrink-0" />
           {looks.map((look, index) => (
             <LookCard
-              key={look.title}
+              key={look.id}
               look={look}
               index={index}
               className={cn(
@@ -154,16 +164,16 @@ function PinnedLookbook({ looks }) {
 }
 
 /** Phones and tablets: a native swipe row (pinning feels janky on touch). */
-function SwipeLookbook({ looks }) {
+function SwipeLookbook({ looks, intro }) {
   return (
     <section aria-label="Lookbook" className="bg-espresso py-20">
       <Reveal className="px-5 sm:px-8">
-        <Intro />
+        <Intro intro={intro} />
       </Reveal>
       <div className="mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:px-8 [&::-webkit-scrollbar]:hidden">
         {looks.map((look, index) => (
           <LookCard
-            key={look.title}
+            key={look.id}
             look={look}
             index={index}
             className="w-[72vw] max-w-xs snap-start"
@@ -178,7 +188,13 @@ function SwipeLookbook({ looks }) {
   );
 }
 
-export function Lookbook({ looks }) {
+/** lookbook: { eyebrow, heading, text, looks } (the store sends it only with 3+ looks). */
+export function Lookbook({ lookbook }) {
+  const { looks, ...intro } = lookbook;
   const desktop = useMediaQuery('(min-width: 1024px)');
-  return desktop ? <PinnedLookbook looks={looks} /> : <SwipeLookbook looks={looks} />;
+  return desktop ? (
+    <PinnedLookbook looks={looks} intro={intro} />
+  ) : (
+    <SwipeLookbook looks={looks} intro={intro} />
+  );
 }

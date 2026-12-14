@@ -1,3 +1,4 @@
+import { BrandBanner } from '@/components/home/BrandBanner';
 import { BrandStory } from '@/components/home/BrandStory';
 import { CategoryArches } from '@/components/home/CategoryArches';
 import { EditorialSplit } from '@/components/home/EditorialSplit';
@@ -8,29 +9,38 @@ import { NewArrivals } from '@/components/home/NewArrivals';
 import { PromiseStrip } from '@/components/home/PromiseStrip';
 import { ShopTheReel } from '@/components/home/ShopTheReel';
 import { Ticker } from '@/components/home/Ticker';
-import {
-  categories,
-  edits,
-  heroSlides,
-  looks,
-  manifesto,
-  newArrivals,
-  storyImage,
-  tickerItems,
-} from './homeContent';
+import { useCategories } from '@/config/navigation';
+import { useHomeContent } from '@/features/content/contentApi';
 
+/**
+ * Everything here is edited in the admin: banners, brand line, edits, story
+ * and lookbook (Website), categories on the home page (Categories), reels.
+ * A part with nothing to show yet is left out.
+ */
 export default function HomePage() {
+  const { data: home, isPending } = useHomeContent();
+  const { data: categories = [] } = useCategories();
+  const arches = categories
+    .filter((c) => c.onHome && c.image)
+    .map((c) => ({ label: c.label, to: `/collections/${c.slug}`, image: c.image }));
+
   return (
     <>
-      <HeroSlider slides={heroSlides} />
-      <Ticker items={tickerItems} />
-      <Manifesto eyebrow={manifesto.eyebrow} text={manifesto.text} />
-      <CategoryArches categories={categories} />
-      <NewArrivals products={newArrivals} />
+      {home?.slides.length ? (
+        <HeroSlider slides={home.slides} />
+      ) : (
+        <BrandBanner loading={isPending} />
+      )}
+      {categories.length > 0 && <Ticker items={categories.map((c) => c.label)} />}
+      {home?.brandLine.text && (
+        <Manifesto eyebrow={home.brandLine.eyebrow} text={home.brandLine.text} />
+      )}
+      {arches.length > 0 && <CategoryArches categories={arches} />}
+      {home?.newArrivals.length > 0 && <NewArrivals products={home.newArrivals} />}
       <ShopTheReel />
-      <Lookbook looks={looks} />
-      <EditorialSplit edits={edits} />
-      <BrandStory image={storyImage} />
+      {home?.lookbook && <Lookbook lookbook={home.lookbook} />}
+      {home?.edits.length > 0 && <EditorialSplit edits={home.edits} />}
+      {home?.story && <BrandStory story={home.story} />}
       <PromiseStrip />
     </>
   );

@@ -6,6 +6,7 @@ import { InstagramIcon } from '@/components/brand/SocialIcons';
 import { site } from '@/config/site';
 import { cn } from '@/utils/cn';
 import { discountPercent, formatPrice } from '@/utils/format';
+import { sized } from '@/utils/image';
 
 /** Used when the browser can't read a clip's length (some recorded MP4s). */
 const FALLBACK_SECONDS = 9;
@@ -39,7 +40,7 @@ function ProductRow({ product, onNavigate, dark }) {
       )}
     >
       <img
-        src={product.image}
+        src={sized(product.image, 160)}
         alt=""
         className="aspect-[3/4] w-12 shrink-0 bg-cream-dark object-cover"
       />
@@ -166,7 +167,7 @@ export function ReelViewer({ reels, index, onIndexChange, onClose }) {
                   key={reel.id}
                   ref={videoRef}
                   src={reel.video}
-                  poster={reel.poster}
+                  poster={sized(reel.poster, 720)}
                   muted={muted}
                   playsInline
                   preload="auto"

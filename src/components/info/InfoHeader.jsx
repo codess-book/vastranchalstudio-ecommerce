@@ -1,9 +1,19 @@
 import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { Container } from '@/components/ui/Container';
-import { HELP_PAGES } from '@/content/policies';
 import { cn } from '@/utils/cn';
 import { formatDate } from '@/utils/format';
+
+const HELP_PAGES = [
+  { slug: 'faq', label: 'FAQs' },
+  { slug: 'shipping', label: 'Shipping' },
+  { slug: 'returns', label: 'Returns & Exchange' },
+  { slug: 'cancellation', label: 'Cancellation & Refunds' },
+  { slug: 'contact', label: 'Contact us' },
+  { slug: 'about', label: 'About us' },
+  { slug: 'privacy', label: 'Privacy' },
+  { slug: 'terms', label: 'Terms' },
+];
 
 /** Breadcrumb, title, intro and a switcher between the help pages. */
 export function InfoHeader({ slug, eyebrow = 'Help centre', title, emphasis, intro, updated }) {

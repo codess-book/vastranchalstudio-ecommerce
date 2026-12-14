@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { Reveal } from '@/components/motion/Reveal';
 import { Container } from '@/components/ui/Container';
 import { cn } from '@/utils/cn';
+import { responsive } from '@/utils/image';
 import { SectionHeading } from './SectionHeading';
 
 /**
@@ -27,7 +28,7 @@ function EditPanel({ edit, index }) {
           )}
         >
           <m.img
-            src={edit.image}
+            {...responsive(edit.image, { width: 720, sizes: '(min-width: 1024px) 50vw, 100vw' })}
             alt=""
             loading="lazy"
             decoding="async"
@@ -82,7 +83,7 @@ export function EditorialSplit({ edits }) {
         />
         <div className="grid gap-14 sm:gap-16 lg:grid-cols-2 lg:gap-12 xl:gap-20">
           {edits.map((edit, index) => (
-            <EditPanel key={edit.to} edit={edit} index={index} />
+            <EditPanel key={edit.id ?? edit.to} edit={edit} index={index} />
           ))}
         </div>
       </Container>

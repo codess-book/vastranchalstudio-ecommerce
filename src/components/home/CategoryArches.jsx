@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { Reveal } from '@/components/motion/Reveal';
 import { Container } from '@/components/ui/Container';
 import { cn } from '@/utils/cn';
+import { responsive } from '@/utils/image';
 import { SectionHeading } from './SectionHeading';
 
 /**
@@ -51,7 +52,10 @@ export function CategoryArches({ categories }) {
                 />
                 <div className="relative aspect-[3/4.3] overflow-hidden rounded-t-full bg-cream-dark shadow-soft">
                   <img
-                    src={category.image}
+                    {...responsive(category.image, {
+                      width: 280,
+                      sizes: '(min-width: 1024px) 15vw, 44vw',
+                    })}
                     alt=""
                     width={640}
                     height={960}

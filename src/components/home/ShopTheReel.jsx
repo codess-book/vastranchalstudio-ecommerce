@@ -10,6 +10,7 @@ import { useReels } from '@/features/reels/reelsApi';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/cn';
 import { formatPrice } from '@/utils/format';
+import { sized } from '@/utils/image';
 
 const CARD_WIDTH = 'w-[64vw] max-w-64 sm:w-[38vw] lg:w-[calc((100%-5rem)/4.6)] lg:max-w-none';
 
@@ -51,7 +52,7 @@ function ReelCard({ reel, index, onOpen }) {
       <video
         ref={videoRef}
         src={reel.video}
-        poster={reel.poster}
+        poster={sized(reel.poster, 480)}
         muted
         loop
         playsInline
