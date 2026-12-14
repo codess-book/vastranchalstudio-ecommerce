@@ -1,63 +1,20 @@
 import { useCallback, useState } from 'react';
 import { createPersistentStore } from '@/lib/createPersistentStore';
-import { formatPrice } from '@/utils/format';
+import { apiClient } from '@/services/api/apiClient';
 
 /**
- * DEMO COUPONS until the coupons API exists (created in the admin panel).
- * The server validates the code again when the order is placed.
+ * Coupons made in the admin. The server checks the code again when the
+ * order is placed (dates, use limits, first order only).
+ * Coupon: { code, type: 'percent' | 'flat' | 'shipping', value, maxDiscount,
+ *           minOrder, firstOrderOnly, title, detail }
  */
-const COUPONS = [
-  {
-    code: 'WELCOME10',
-    type: 'percent',
-    value: 10,
-    maxDiscount: 500,
-    minOrder: 1499,
-    title: '10% off your first order',
-    detail: 'Up to ₹500 off on orders above ₹1,499.',
-  },
-  {
-    code: 'FESTIVE500',
-    type: 'flat',
-    value: 500,
-    minOrder: 4999,
-    title: 'Flat ₹500 off',
-    detail: 'On orders above ₹4,999.',
-  },
-  {
-    code: 'FREESHIP',
-    type: 'shipping',
-    value: 0,
-    minOrder: 0,
-    title: 'Free shipping',
-    detail: 'Free delivery on any order.',
-  },
-];
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+/** Codes the team chose to show in the bag. */
+export const fetchAvailableCoupons = () => apiClient.get('/store/coupons');
 
-/** GET /coupons/available -> coupons the shopper can see. */
-export async function fetchAvailableCoupons() {
-  await wait(200);
-  return { data: COUPONS };
-}
-
-/** POST /cart/coupon { code, subtotal } -> { data: coupon } or 422. */
-export async function validateCoupon(code, subtotal) {
-  await wait(500);
-  const coupon = COUPONS.find((c) => c.code === code.trim().toUpperCase());
-  const fail = (message) => {
-    const error = new Error(message);
-    error.status = 422;
-    error.isClientError = true;
-    return error;
-  };
-  if (!coupon) throw fail('This coupon code is not valid.');
-  if (subtotal < coupon.minOrder) {
-    throw fail(`Add ${formatPrice(coupon.minOrder - subtotal)} more to use ${coupon.code}.`);
-  }
-  return { data: coupon };
-}
+/** -> { data: coupon }, or a 422 whose message tells the shopper why. */
+export const validateCoupon = (code, subtotal) =>
+  apiClient.post('/store/coupons/check', { code, subtotal });
 
 const store = createPersistentStore('vs:coupon', null);
 

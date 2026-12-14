@@ -1,19 +1,35 @@
 /**
- * Store rules in one place. The cart, checkout, order pages AND the policy
- * pages all read these, so the policies always match how the store behaves.
- * (The API enforces the same values on the server.)
+ * Store rules in one place. The cart, checkout, order pages and policy pages
+ * all read these. The values come from the admin's Settings (applied before
+ * the app renders, see features/settings/storeSettings.js); the numbers
+ * below are only the fallback. The API checks the same values on the server.
  */
-export const FREE_SHIPPING_MIN = 999;
-export const SHIPPING_FEE = 79;
-/** Cash on Delivery is allowed up to this order value (a common courier limit). */
-export const COD_LIMIT = 10_000;
+export let FREE_SHIPPING_MIN = 999;
+export let SHIPPING_FEE = 79;
+/** Cash on Delivery: offered at all, and up to this order value. */
+export let COD_ENABLED = true;
+export let COD_LIMIT = 10_000;
 /** Days after delivery to ask for a return or exchange. */
-export const RETURN_DAYS = 7;
+export let RETURN_DAYS = 7;
+export let EXCHANGES = true;
 /** Working days to refund after the returned item passes quality check. */
-export const REFUND_DAYS = '5–7';
+export let REFUND_DAYS = '5–7';
 /** Orders leave the warehouse within this many hours. */
-export const DISPATCH_HOURS = 24;
-export const DELIVERY_DAYS = '3–7';
+export let DISPATCH_HOURS = 24;
+export let DELIVERY_DAYS = '3–7';
+
+/** Puts the store's saved shipping and return settings in place. */
+export function applyCommerceSettings({ shipping, returns }) {
+  FREE_SHIPPING_MIN = shipping.freeShippingMin;
+  SHIPPING_FEE = shipping.shippingFee;
+  COD_ENABLED = shipping.codEnabled;
+  COD_LIMIT = shipping.codLimit;
+  DISPATCH_HOURS = shipping.dispatchHours;
+  DELIVERY_DAYS = shipping.deliveryDays;
+  RETURN_DAYS = returns.returnDays;
+  EXCHANGES = returns.exchanges;
+  REFUND_DAYS = returns.refundDays;
+}
 
 /**
  * GST on apparel (rates from 22 Sep 2025): 5% when the selling price of a
