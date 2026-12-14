@@ -44,13 +44,3 @@ export function responsive(url, { width, sizes, quality } = {}) {
     sizes: sizes ?? `${width}px`,
   };
 }
-
-/**
- * A tiny, already-blurred copy (a couple of KB) for soft backdrops. Blurring
- * in the browser with CSS costs a lot on phones; Cloudinary does it once.
- * Returns null for photos not on Cloudinary (the caller blurs with CSS then).
- */
-export function blurred(url) {
-  if (!isCloudinary(url)) return null;
-  return url.replace(UPLOAD, `${UPLOAD}f_auto,q_auto:low,c_limit,w_64,e_blur:600/`);
-}
