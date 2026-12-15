@@ -1,39 +1,37 @@
+/* eslint-disable i18next/no-literal-string -- the tax invoice is kept in English. */
 import { ArrowLeft, Printer } from 'lucide-react';
 import { Link, Navigate, useParams } from 'react-router';
 import { Logo } from '@/components/brand/Logo';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { site } from '@/config/site';
-import { useAuth } from '@/features/auth/session';
 import { formatAddress } from '@/features/checkout/addresses';
 import { useOrder } from '@/features/checkout/checkoutApi';
 import { buildInvoice } from '@/features/checkout/invoice';
-import { PAYMENT_LABELS } from '@/features/checkout/orderStatus';
 import { amountInWords, formatDate } from '@/utils/format';
 
 const money = (n) =>
   n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const pct = (rate) => `${Math.round(rate * 100)}%`;
 
+/** A tax invoice is kept in English (the legal document), whatever the shop language. */
+const PAYMENT = { cod: 'Cash on Delivery', online: 'Paid online' };
+
 /** Printable tax invoice ("Save as PDF" from the print dialog). */
 export default function InvoicePage() {
   const { orderId } = useParams();
-  const { user } = useAuth();
   const { data: order, isPending, error } = useOrder(orderId);
   const { legal } = site;
 
   if (isPending) return <Skeleton className="mx-auto my-10 h-[80vh] max-w-[210mm]" />;
-  if (
-    error ||
-    order.userId !== user.id ||
-    !['shipped', 'out_for_delivery', 'delivered'].includes(order.status)
-  ) {
+  if (error || !order || !['shipped', 'out_for_delivery', 'delivered'].includes(order.status)) {
     return <Navigate to={`/account/orders/${orderId}`} replace />;
   }
 
   const invoice = buildInvoice(order, legal.state);
-  // Invoice date = dispatch (shown on the tracking timeline as "Shipped").
-  const issued = new Date(new Date(order.createdAt).getTime() + 1.5 * 86_400_000).toISOString();
+  // Invoice date = dispatch (the "Shipped" step in the order's history).
+  const issued =
+    [...order.history].reverse().find((h) => h.status === 'shipped')?.at ?? order.createdAt;
   const taxInvoice = Boolean(legal.gstin);
   const { address } = order;
 
@@ -89,7 +87,7 @@ export default function InvoicePage() {
               <dt className="text-muted">Order date</dt>
               <dd>{formatDate(order.createdAt)}</dd>
               <dt className="text-muted">Payment</dt>
-              <dd>{PAYMENT_LABELS[order.paymentMethod]}</dd>
+              <dd>{PAYMENT[order.paymentMethod]}</dd>
             </dl>
           </div>
         </header>

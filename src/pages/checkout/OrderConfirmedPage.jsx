@@ -1,6 +1,7 @@
 import { MessageCircle, Package, Truck } from 'lucide-react';
 import { m } from 'motion/react';
 import { useEffect } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router';
 import { PriceSummary } from '@/components/cart/PriceSummary';
 import { Button } from '@/components/ui/Button';
@@ -11,19 +12,9 @@ import { useAppliedCoupon } from '@/features/cart/coupons';
 import { useCart } from '@/features/cart/useCart';
 import { formatAddress } from '@/features/checkout/addresses';
 import { useOrder } from '@/features/checkout/checkoutApi';
+import { colorName, sizeLine } from '@/i18n/words';
 import NotFoundPage from '@/pages/NotFoundPage';
-import { formatPrice } from '@/utils/format';
-
-const PAYMENT_LABELS = {
-  upi: 'UPI',
-  card: 'Card',
-  netbanking: 'Net banking',
-  wallet: 'Wallet',
-  cod: 'Cash on Delivery',
-};
-
-const day = (iso) =>
-  new Date(iso).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+import { formatDay as day, formatPrice } from '@/utils/format';
 
 /** Gold circle that draws itself, then a tick. */
 function AnimatedCheck() {
@@ -56,6 +47,7 @@ function AnimatedCheck() {
 }
 
 export default function OrderConfirmedPage() {
+  const { t } = useTranslation('orders');
   const { orderId } = useParams();
   const { state } = useLocation();
   const { data: order, isPending, error } = useOrder(orderId);
@@ -73,7 +65,7 @@ export default function OrderConfirmedPage() {
   }, [state, clear, removeCoupon]);
 
   if (error?.status === 404) return <NotFoundPage />;
-  if (isPending) {
+  if (isPending || !order) {
     return (
       <Container className="max-w-3xl space-y-5 py-16">
         <Skeleton className="mx-auto size-20 rounded-full" />
@@ -95,18 +87,23 @@ export default function OrderConfirmedPage() {
           transition={{ delay: 0.9, duration: 0.5 }}
         >
           <p className="mt-6 text-[11px] font-medium tracking-[0.3em] text-gold-dark uppercase">
-            Order confirmed
+            {t('confirmed.eyebrow')}
           </p>
           <h1 className="mt-3 font-serif text-4xl font-light text-ink lg:text-5xl">
-            Thank you, <em className="text-gold-dark">{firstName}</em>!
+            <Trans
+              t={t}
+              i18nKey="confirmed.thanks"
+              values={{ name: firstName }}
+              components={[<em className="text-gold-dark" />]}
+            />
           </h1>
           <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-muted">
-            We&apos;ve received your order and are getting it ready.
-            {order.address.email && ` A confirmation has been sent to ${order.address.email}.`}{' '}
-            You&apos;ll get updates on WhatsApp and SMS.
+            {t('confirmed.received')}
+            {order.address.email && ` ${t('confirmed.emailSent', { email: order.address.email })}`}
           </p>
           <p className="mt-5 inline-flex items-center gap-2 border border-line bg-white px-4 py-2 text-sm">
-            Order number <span className="font-semibold tracking-wide text-ink">#{order.id}</span>
+            {t('confirmed.number')}{' '}
+            <span className="font-semibold tracking-wide text-ink">#{order.id}</span>
           </p>
         </m.div>
       </div>
@@ -117,41 +114,45 @@ export default function OrderConfirmedPage() {
             <div className="bg-white p-5">
               <p className="flex items-center gap-2 text-xs font-medium tracking-[0.2em] text-ink uppercase">
                 <Truck className="size-4 text-gold-dark" />
-                Estimated delivery
+                {t('confirmed.estimate')}
               </p>
               <p className="mt-2 text-sm font-medium text-ink">
-                {day(order.estimatedDelivery.from)} – {day(order.estimatedDelivery.to)}
+                {order.estimatedDelivery
+                  ? `${day(order.estimatedDelivery.from)} – ${day(order.estimatedDelivery.to)}`
+                  : '—'}
               </p>
             </div>
             <div className="bg-white p-5">
               <p className="flex items-center gap-2 text-xs font-medium tracking-[0.2em] text-ink uppercase">
                 <Package className="size-4 text-gold-dark" />
-                Payment
+                {t('detail.payment')}
               </p>
               <p className="mt-2 text-sm text-ink">
-                {PAYMENT_LABELS[order.paymentMethod]}{' '}
+                {t(`paidBy.${order.paymentMethod}`)}{' '}
                 <span className="text-muted">
                   ·{' '}
                   {order.paymentStatus === 'paid'
-                    ? 'Paid'
-                    : `Pay ${formatPrice(order.summary.total)} on delivery`}
+                    ? t('payState.paid')
+                    : t('payState.payOnDelivery', { amount: formatPrice(order.summary.total) })}
                 </span>
               </p>
             </div>
             <div className="bg-white p-5 sm:col-span-2">
               <p className="text-xs font-medium tracking-[0.2em] text-ink uppercase">
-                Delivering to
+                {t('confirmed.deliveringTo')}
               </p>
               <p className="mt-2 text-sm font-medium text-ink">
                 {order.address.name} · +91 {order.address.phone}
               </p>
-              <p className="mt-1 text-sm text-muted">{formatAddress(order.address)}</p>
+              <p className="mt-1 text-sm text-muted">
+                {formatAddress(order.address, t('payment.near'))}
+              </p>
             </div>
           </section>
 
           <section className="border border-line bg-white p-5 sm:p-6">
             <h2 className="font-sans text-xs font-medium tracking-[0.2em] text-ink uppercase">
-              Items in this order
+              {t('confirmed.items')}
             </h2>
             <ul className="mt-5 space-y-4">
               {order.items.map((line) => (
@@ -166,8 +167,9 @@ export default function OrderConfirmedPage() {
                       {line.name}
                     </Link>
                     <p className="mt-1 text-xs text-muted">
-                      Size {line.size}
-                      {line.color && ` · ${line.color}`} · Qty {line.quantity}
+                      {sizeLine(line.size)}
+                      {line.color && ` · ${colorName(line.color)}`} ·{' '}
+                      {t('line.qty', { count: line.quantity })}
                     </p>
                   </div>
                   <p className="text-sm font-medium text-ink">
@@ -182,10 +184,10 @@ export default function OrderConfirmedPage() {
         <div className="space-y-4">
           <PriceSummary summary={order.summary} />
           <Button as={Link} to="/collections/new-arrivals" fullWidth>
-            Continue shopping
+            {t('bag.continue')}
           </Button>
           <Button as={Link} to={`/account/orders/${order.id}`} variant="secondary" fullWidth>
-            Track this order
+            {t('confirmed.track')}
           </Button>
           <Button
             as="a"
@@ -196,7 +198,7 @@ export default function OrderConfirmedPage() {
             fullWidth
           >
             <MessageCircle className="size-4" />
-            Questions? WhatsApp us
+            {t('confirmed.whatsapp')}
           </Button>
         </div>
       </div>

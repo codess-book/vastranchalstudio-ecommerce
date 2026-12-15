@@ -9,9 +9,8 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { REFUND_DAYS } from '@/config/commerce';
-import { useAuth } from '@/features/auth/session';
 import { formatAddress } from '@/features/checkout/addresses';
-import { useOrder, useRequestReturn } from '@/features/checkout/checkoutApi';
+import { RETURNS_ONLINE, useOrder, useRequestReturn } from '@/features/checkout/checkoutApi';
 import { RETURN_REASONS, returnDaysLeft } from '@/features/checkout/orderStatus';
 import { cn } from '@/utils/cn';
 import { formatPrice } from '@/utils/format';
@@ -271,7 +270,6 @@ function PhotoPicker({ photos, setPhotos, required, showErrors }) {
 
 export default function ReturnRequestPage() {
   const { orderId } = useParams();
-  const { user } = useAuth();
   const navigate = useNavigate();
   const { data: order, isPending, error } = useOrder(orderId);
   const submit = useRequestReturn();
@@ -282,7 +280,7 @@ export default function ReturnRequestPage() {
   const [showErrors, setShowErrors] = useState(false);
 
   if (isPending) return <Skeleton className="h-96 w-full" />;
-  if (error || order.userId !== user.id || order.returnRequest || returnDaysLeft(order) <= 0) {
+  if (!RETURNS_ONLINE || error || !order || order.returnRequest || returnDaysLeft(order) <= 0) {
     return <Navigate to={`/account/orders/${orderId}`} replace />;
   }
 

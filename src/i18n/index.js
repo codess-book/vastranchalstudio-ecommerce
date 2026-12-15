@@ -51,7 +51,16 @@ export const i18nReady = i18n
     saveMissing: import.meta.env.DEV,
     missingKeyHandler: (lngs, ns, key) => console.error(`Missing text: ${ns}:${key} (${lngs})`),
   })
-  .then(() => applyToDocument(initial));
+  .then(() => {
+    // "{{amount, inr}}" in a text: rupees the Indian way (₹1,29,999).
+    const inr = new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      maximumFractionDigits: 0,
+    });
+    i18n.services.formatter.add('inr', (value) => inr.format(value));
+    applyToDocument(initial);
+  });
 
 export default i18n;
 

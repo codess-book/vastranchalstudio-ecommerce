@@ -1,79 +1,67 @@
 /**
- * How each order status is shown, and the tracking timeline built from it.
- * The real API returns the event history (with times) from the courier;
- * until then the demo fills in plausible times.
+ * How each order status is shown, and the tracking timeline built from the
+ * order's history (each status change, with its time, from the server).
+ * Words are in the orders text file: t(`orders:status.${status}`).
  */
 
 export const STATUS = {
-  confirmed: { label: 'Confirmed', tone: 'gold' },
-  packed: { label: 'Packed', tone: 'gold' },
-  shipped: { label: 'Shipped', tone: 'gold' },
-  out_for_delivery: { label: 'Out for delivery', tone: 'gold' },
-  delivered: { label: 'Delivered', tone: 'success' },
-  cancelled: { label: 'Cancelled', tone: 'danger' },
+  pending_payment: { tone: 'gold' },
+  placed: { tone: 'gold' },
+  confirmed: { tone: 'gold' },
+  packed: { tone: 'gold' },
+  shipped: { tone: 'gold' },
+  out_for_delivery: { tone: 'gold' },
+  delivered: { tone: 'success' },
+  cancelled: { tone: 'danger' },
+  expired: { tone: 'danger' },
 };
 
-export const PAYMENT_LABELS = {
-  upi: 'UPI',
-  card: 'Card',
-  netbanking: 'Net banking',
-  wallet: 'Wallet',
-  cod: 'Cash on Delivery',
-};
-
-const STEPS = [
-  { key: 'placed', label: 'Order placed', note: 'We have received your order.', after: 0 },
-  {
-    key: 'confirmed',
-    label: 'Confirmed',
-    note: 'Payment checked and order confirmed.',
-    after: 0.004,
-  },
-  { key: 'packed', label: 'Packed', note: 'Quality-checked and packed with care.', after: 0.8 },
-  { key: 'shipped', label: 'Shipped', note: 'Handed over to our courier partner.', after: 1.5 },
-  { key: 'out_for_delivery', label: 'Out for delivery', note: 'Arriving today.', after: 3.6 },
-  { key: 'delivered', label: 'Delivered', note: 'Enjoy your new piece!', after: 4 },
-];
-const ORDER = STEPS.map((step) => step.key);
+/** The steps an order goes through, in order. */
+const STEPS = ['placed', 'confirmed', 'packed', 'shipped', 'out_for_delivery', 'delivered'];
 
 /** "In progress" = not delivered and not cancelled. */
-export const isActive = (order) => !['delivered', 'cancelled'].includes(order.status);
+export const isActive = (order) => !['delivered', 'cancelled', 'expired'].includes(order.status);
 
 export const ORDER_FILTERS = [
-  { value: 'all', label: 'All', test: () => true },
-  { value: 'active', label: 'In progress', test: isActive },
-  { value: 'delivered', label: 'Delivered', test: (o) => o.status === 'delivered' },
-  { value: 'cancelled', label: 'Cancelled', test: (o) => o.status === 'cancelled' },
+  { value: 'all', test: () => true },
+  { value: 'active', test: isActive },
+  { value: 'delivered', test: (o) => o.status === 'delivered' },
+  { value: 'cancelled', test: (o) => o.status === 'cancelled' },
 ];
 
-/** Steps with state 'done' | 'current' | 'upcoming' and a time when known. */
-export function orderTimeline(order) {
-  const placed = new Date(order.createdAt).getTime();
-  const at = (days) => new Date(placed + days * 86_400_000).toISOString();
+/** When the order last reached `status`, from its history. */
+const reachedAt = (order, status) =>
+  [...(order.history ?? [])].reverse().find((h) => h.status === status)?.at ?? null;
 
+/**
+ * Steps with state 'done' | 'current' | 'upcoming' and a time when known.
+ * Step words: t(`orders:timeline.${key}`) and t(`orders:timeline.${key}Note`).
+ */
+export function orderTimeline(order) {
   if (order.status === 'cancelled') {
     return [
-      { ...STEPS[0], state: 'done', time: order.createdAt },
+      { key: 'placed', state: 'done', time: order.createdAt },
       {
         key: 'cancelled',
-        label: 'Cancelled',
-        note: order.cancelReason ? `Reason: ${order.cancelReason}` : 'This order was cancelled.',
+        reason: order.cancelReason,
         state: 'current',
-        time: order.cancelledAt,
+        time: order.cancelledAt ?? reachedAt(order, 'cancelled'),
       },
     ];
   }
 
-  const reached = ORDER.indexOf(order.status);
-  return STEPS.map((step, index) => ({
-    ...step,
+  const reached = STEPS.indexOf(order.status);
+  return STEPS.map((key, index) => ({
+    key,
     state: index < reached ? 'done' : index === reached ? 'current' : 'upcoming',
     time:
       index > reached
         ? null
-        : step.key === 'delivered' && order.deliveredAt
-          ? order.deliveredAt
-          : at(step.after),
+        : key === 'placed'
+          ? order.createdAt
+          : key === 'delivered' && order.deliveredAt
+            ? order.deliveredAt
+            : reachedAt(order, key),
   }));
 }
 
@@ -86,17 +74,23 @@ export function returnDaysLeft(order) {
   return Math.max(0, Math.ceil(RETURN_DAYS - elapsed));
 }
 
-/** One-line headline for an order card. */
-export function orderHeadline(order, day) {
+/** One-line headline for an order card, in the shopper's language. */
+export function orderHeadline(order, day, t) {
   switch (order.status) {
     case 'delivered':
-      return `Delivered on ${day(order.deliveredAt)}`;
+      return order.deliveredAt
+        ? t('orders:headline.delivered', { day: day(order.deliveredAt) })
+        : t('orders:status.delivered');
     case 'cancelled':
-      return `Cancelled on ${day(order.cancelledAt)}`;
+      return order.cancelledAt
+        ? t('orders:headline.cancelled', { day: day(order.cancelledAt) })
+        : t('orders:status.cancelled');
     case 'out_for_delivery':
-      return 'Out for delivery: arriving today';
+      return t('orders:headline.outForDelivery');
     default:
-      return `Arriving by ${day(order.estimatedDelivery.to)}`;
+      return order.estimatedDelivery?.to
+        ? t('orders:headline.arriving', { day: day(order.estimatedDelivery.to) })
+        : t(`orders:status.${order.status}`);
   }
 }
 

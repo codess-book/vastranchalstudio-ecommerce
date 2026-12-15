@@ -1,0 +1,266 @@
+{
+  "items_one": "{{count}} item",
+  "items_other": "{{count}} items",
+  "price": {
+    "title": "Price details",
+    "mrp": "Total MRP",
+    "discount": "Discount on MRP",
+    "coupon": "Coupon ({{code}})",
+    "delivery": "Delivery",
+    "free": "FREE",
+    "total": "Total amount",
+    "youSave": "You save {{amount}} on this order"
+  },
+  "bag": {
+    "shipsFree": "Yay! Your order ships <0>free</0>.",
+    "addForFree": "Add <0>{{amount}}</0> more for <1>free delivery</1>.",
+    "mostLoved": "Most loved",
+    "alsoLike": "You may also <0>like</0>",
+    "removed": "{{name}} removed",
+    "undo": "Undo",
+    "moved": "Moved to wishlist",
+    "emptyTitle": "Your bag is empty",
+    "emptyText": "Looks like you haven't added anything yet. Explore the collection and find something you love.",
+    "shopNew": "Shop new arrivals",
+    "viewWishlist": "View wishlist ({{count}})",
+    "title": "Shopping <0>bag</0>",
+    "continue": "Continue shopping",
+    "couponShort": "Add {{amount}} more to use {{code}}.",
+    "fixLines": "Some pieces in your bag have changed. Remove them or change the size or quantity to continue.",
+    "placeOrder": "Place order",
+    "trust": {
+      "secure": "Secure payments",
+      "returns": "Easy returns",
+      "cod": "Cash on Delivery"
+    },
+    "methods": "UPI · Cards · Net banking · Wallets · Cash on Delivery",
+    "viewPrice": "View price details"
+  },
+  "steps": {
+    "label": "Checkout progress",
+    "bag": "Bag",
+    "address": "Address",
+    "payment": "Payment"
+  },
+  "line": {
+    "colour": "Colour: {{color}}",
+    "remove": "Remove {{name}} from bag",
+    "size": "Size",
+    "sizeIs": "Size {{size}}",
+    "qty": "Qty {{count}}",
+    "toWishlist": "Move to wishlist",
+    "problem": {
+      "unavailable": "No longer available in this size or colour. Please remove it.",
+      "out_of_stock": "Sold out in this size. Try another size or remove it.",
+      "short_one": "Only {{count}} left. Lower the quantity to continue.",
+      "short_other": "Only {{count}} left. Lower the quantity to continue."
+    }
+  },
+  "coupon": {
+    "applied": "{{code}} applied",
+    "youSave": "You save {{amount}}",
+    "remove": "Remove",
+    "apply": "Apply coupon",
+    "seeOffers": "See offers and save more",
+    "enter": "Enter coupon code",
+    "code": "Coupon code",
+    "clear": "Clear",
+    "applyButton": "Apply",
+    "offers": "Available offers",
+    "addToUnlock": "Add {{amount}} more to unlock"
+  },
+  "checkout": {
+    "yourOrder_one": "Your order · {{count}} item",
+    "yourOrder_other": "Your order · {{count}} items",
+    "home": "Vastranchal Studio home",
+    "secure": "<0>100% </0>Secure",
+    "help": "Need help with your order? Call or WhatsApp",
+    "bagChanged": "Some pieces in your bag have changed since you added them.",
+    "backToBag": "Review your bag",
+    "viewOrder": "View order"
+  },
+  "address": {
+    "updated": "Address updated",
+    "saved": "Address saved",
+    "removed": "Address removed",
+    "edit": "Edit address",
+    "title": "Delivery address",
+    "select": "Select delivery address",
+    "save": "Save address",
+    "saveContinue": "Save and continue",
+    "savedList": "Saved addresses",
+    "add": "Add a new address",
+    "estimate": "Estimated delivery to {{pincode}}:",
+    "toPayment": "Continue to payment",
+    "continue": "Continue"
+  },
+  "payment": {
+    "title": "Payment method",
+    "deliverTo": "Deliver to",
+    "near": "near",
+    "change": "Change",
+    "priceChanged": "Prices changed since you opened checkout. Your new total is {{total}}. Please check it and place the order again.",
+    "payNow": "Pay now",
+    "pay": "Pay {{amount}}",
+    "place": "Place order",
+    "retry": "Try again",
+    "noMethod": "No payment method is available for this order right now. Please WhatsApp us and we will help you order.",
+    "secure": "Online payments are processed securely by Razorpay. We never see or store your card or UPI details.",
+    "method": {
+      "cod": "Cash on Delivery",
+      "codDetail": "Pay by cash or UPI when your order arrives",
+      "online": "UPI, cards, net banking & wallets",
+      "onlineDetail": "Google Pay, PhonePe, Paytm, any card or bank",
+      "onlineSoon": "Coming soon"
+    }
+  },
+  "paidBy": {
+    "cod": "Cash on Delivery",
+    "online": "Paid online"
+  },
+  "payState": {
+    "paid": "Paid",
+    "refund_due": "Refund on its way · 5–7 business days",
+    "refunded": "Refunded",
+    "not_charged": "Not charged",
+    "payOnDelivery": "Pay {{amount}} on delivery"
+  },
+  "status": {
+    "pending_payment": "Awaiting payment",
+    "placed": "Placed",
+    "confirmed": "Confirmed",
+    "packed": "Packed",
+    "shipped": "Shipped",
+    "out_for_delivery": "Out for delivery",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled",
+    "expired": "Not completed"
+  },
+  "timeline": {
+    "placed": "Order placed",
+    "placedNote": "We have received your order.",
+    "confirmed": "Confirmed",
+    "confirmedNote": "Your order is confirmed.",
+    "packed": "Packed",
+    "packedNote": "Quality-checked and packed with care.",
+    "shipped": "Shipped",
+    "shippedNote": "Handed over to our courier partner.",
+    "out_for_delivery": "Out for delivery",
+    "out_for_deliveryNote": "Arriving today.",
+    "delivered": "Delivered",
+    "deliveredNote": "Enjoy your new piece!",
+    "cancelled": "Cancelled",
+    "cancelledNote": "This order was cancelled.",
+    "cancelledReason": "Reason: {{reason}}"
+  },
+  "headline": {
+    "delivered": "Delivered on {{day}}",
+    "cancelled": "Cancelled on {{day}}",
+    "outForDelivery": "Out for delivery: arriving today",
+    "arriving": "Arriving by {{day}}"
+  },
+  "card": {
+    "order": "Order",
+    "placed": "Placed",
+    "total": "Total",
+    "more": "and {{count}} more",
+    "details": "Details",
+    "track": "Track"
+  },
+  "list": {
+    "title": "My orders",
+    "count_one": "{{count}} order",
+    "count_other": "{{count}} orders",
+    "loading": "Loading…",
+    "filter": "Filter orders",
+    "filters": {
+      "all": "All",
+      "active": "In progress",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "none": {
+      "all": "No orders",
+      "active": "No orders in progress",
+      "delivered": "No delivered orders",
+      "cancelled": "No cancelled orders"
+    },
+    "emptyTitle": "No orders yet",
+    "emptyText": "When you place an order, you can track it here.",
+    "otherFilter": "Try another filter to see the rest of your orders.",
+    "start": "Start shopping"
+  },
+  "cancel": {
+    "title": "Cancel this order?",
+    "order": "Order #{{number}}",
+    "why": "Tell us why (it helps us improve)",
+    "reasons": {
+      "ordered_by_mistake": "Ordered by mistake",
+      "change_address": "Want to change the address, size or colour",
+      "delivery_too_late": "Delivery is taking too long",
+      "found_cheaper": "Found a better price elsewhere",
+      "changed_mind": "Changed my mind",
+      "other": "Other"
+    },
+    "note": "Tell us more",
+    "notePlaceholder": "Tell us more (optional)",
+    "refundNote": "{{amount}} will be refunded to your original payment method within 5–7 business days.",
+    "codNote": "This was a Cash on Delivery order, so there is nothing to refund.",
+    "keep": "Keep order",
+    "confirm": "Cancel order",
+    "done": "Order cancelled.",
+    "doneRefund": "Order cancelled. Your refund has been started."
+  },
+  "detail": {
+    "all": "All orders",
+    "notFound": "Order not found",
+    "notFoundText": "We couldn't find this order in your account.",
+    "order": "Order",
+    "placedOn": "Placed on {{when}}",
+    "invoice": "Invoice",
+    "help": "Need help?",
+    "returnWithin_one": "Not the right fit? Return or exchange within {{count}} day.",
+    "returnWithin_other": "Not the right fit? Return or exchange within {{count}} days.",
+    "returnNote": "Free pickup from your address. Tags must be intact ({{days}}-day policy).",
+    "requestReturn": "Request return",
+    "returnOnWhatsApp": "Return on WhatsApp",
+    "status": "Order status",
+    "track": "Track your order",
+    "arrivingBy": "Arriving by <0>{{day}}</0>",
+    "trackingId": "Tracking ID",
+    "items": "Items ({{count}})",
+    "review": "Rate & review",
+    "buyAgain": "Buy again",
+    "address": "Delivery address",
+    "payment": "Payment",
+    "cancelUntil": "Possible until your order ships."
+  },
+  "confirmed": {
+    "eyebrow": "Order placed",
+    "thanks": "Thank you, <0>{{name}}</0>!",
+    "received": "We've received your order and are getting it ready.",
+    "emailSent": "A confirmation has been sent to {{email}}.",
+    "number": "Order number",
+    "estimate": "Estimated delivery",
+    "deliveringTo": "Delivering to",
+    "items": "Items in this order",
+    "track": "Track this order",
+    "whatsapp": "Questions? WhatsApp us"
+  },
+  "track": {
+    "title": "Track your <0>order</0>",
+    "text": "Enter your order number (from the confirmation email) and the mobile number used for the order.",
+    "number": "Order number",
+    "numberFormat": "Order numbers look like VS2612091234.",
+    "phone": "Mobile number",
+    "button": "Track",
+    "order": "Order #{{number}}",
+    "placed": "Placed {{date}}",
+    "shipTo": "Delivering to {{name}}, {{city}} {{pincode}}",
+    "manage": "Want to cancel, return or download the invoice?",
+    "manageLink": "Log in to manage this order",
+    "seeAll": "See all your orders",
+    "haveAccount": "Have an account?",
+    "login": "Log in to see all your orders"
+  }
+}

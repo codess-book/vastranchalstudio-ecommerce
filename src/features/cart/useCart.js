@@ -14,7 +14,7 @@ export const MAX_QTY_PER_LINE = 5;
 
 const store = createPersistentStore('vs:cart', []);
 
-const lineId = (slug, size, color) => [slug, size, color].filter(Boolean).join('__');
+export const lineId = (slug, size, color) => [slug, size, color].filter(Boolean).join('__');
 const clampQty = (quantity) => Math.max(1, Math.min(quantity, MAX_QTY_PER_LINE));
 
 /** Puts `line` into `lines`, merging quantities with an identical line. */
@@ -81,6 +81,28 @@ export function useCart() {
 
   const clear = useCallback(() => store.set([]), []);
 
+  /**
+   * Keeps the prices saved with each line in step with the server's quote,
+   * so the bag never shows an old price. Changes nothing when they match.
+   */
+  const syncPrices = useCallback((priced) => {
+    const byKey = new Map(
+      priced
+        .filter((l) => typeof l.price === 'number')
+        .map((l) => [lineId(l.slug, l.size, l.color), l]),
+    );
+    store.set((lines) => {
+      let changed = false;
+      const next = lines.map((line) => {
+        const fresh = byKey.get(line.id);
+        if (!fresh || (fresh.price === line.price && fresh.mrp === line.mrp)) return line;
+        changed = true;
+        return { ...line, price: fresh.price, mrp: fresh.mrp };
+      });
+      return changed ? next : lines;
+    });
+  }, []);
+
   const totals = useMemo(() => {
     const count = items.reduce((sum, line) => sum + line.quantity, 0);
     const mrp = items.reduce((sum, line) => sum + (line.mrp || line.price) * line.quantity, 0);
@@ -88,5 +110,5 @@ export function useCart() {
     return { count, mrp, subtotal, savings: mrp - subtotal };
   }, [items]);
 
-  return { items, ...totals, add, setQuantity, changeSize, remove, restore, clear };
+  return { items, ...totals, add, setQuantity, changeSize, remove, restore, clear, syncPrices };
 }

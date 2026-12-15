@@ -1,26 +1,28 @@
 import { ArrowRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ItemThumbs, StatusBadge, StatusIcon } from '@/components/account/OrderBits';
-import { orderHeadline, PAYMENT_LABELS } from '@/features/checkout/orderStatus';
+import { orderHeadline } from '@/features/checkout/orderStatus';
 import { formatDate, formatDay, formatPrice } from '@/utils/format';
 
 /** One order in a list: number, date, total, status headline, thumbnails. */
 export function OrderCard({ order }) {
+  const { t } = useTranslation('orders');
   const count = order.items.reduce((sum, line) => sum + line.quantity, 0);
   return (
     <article className="group border border-line bg-white transition-shadow hover:shadow-soft">
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line bg-cream/50 px-5 py-3 text-xs text-muted sm:px-6">
         <dl className="flex flex-wrap gap-x-6 gap-y-1">
           <div className="flex gap-1.5">
-            <dt>Order</dt>
+            <dt>{t('card.order')}</dt>
             <dd className="font-medium tracking-wide text-ink">#{order.id}</dd>
           </div>
           <div className="flex gap-1.5">
-            <dt>Placed</dt>
+            <dt>{t('card.placed')}</dt>
             <dd className="text-ink">{formatDate(order.createdAt)}</dd>
           </div>
           <div className="flex gap-1.5">
-            <dt>Total</dt>
+            <dt>{t('card.total')}</dt>
             <dd className="font-medium text-ink">{formatPrice(order.summary.total)}</dd>
           </div>
         </dl>
@@ -30,13 +32,13 @@ export function OrderCard({ order }) {
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <StatusIcon status={order.status} className="mt-0.5" />
           <div className="min-w-0">
-            <p className="text-[15px] font-medium text-ink">{orderHeadline(order, formatDay)}</p>
+            <p className="text-[15px] font-medium text-ink">{orderHeadline(order, formatDay, t)}</p>
             <p className="mt-1 truncate text-sm text-muted">
               {order.items[0].name}
-              {order.items.length > 1 && ` and ${order.items.length - 1} more`}
+              {order.items.length > 1 && ` ${t('card.more', { count: order.items.length - 1 })}`}
             </p>
             <p className="mt-0.5 text-xs text-muted">
-              {count} {count === 1 ? 'item' : 'items'} · {PAYMENT_LABELS[order.paymentMethod]}
+              {t('items', { count })} · {t(`paidBy.${order.paymentMethod}`)}
             </p>
           </div>
         </div>
@@ -46,7 +48,11 @@ export function OrderCard({ order }) {
             to={`/account/orders/${order.id}`}
             className="inline-flex h-10 shrink-0 items-center gap-2 border border-ink px-4 text-[11px] font-medium tracking-[0.18em] text-ink uppercase transition-colors hover:bg-primary hover:text-cream"
           >
-            {order.status === 'delivered' || order.status === 'cancelled' ? 'Details' : 'Track'}
+            {t(
+              order.status === 'delivered' || order.status === 'cancelled'
+                ? 'card.details'
+                : 'card.track',
+            )}
             <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>

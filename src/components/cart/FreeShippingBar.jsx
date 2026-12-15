@@ -1,11 +1,17 @@
 import { PartyPopper, Truck } from 'lucide-react';
+import { Trans, useTranslation } from 'react-i18next';
 import { FREE_SHIPPING_MIN } from '@/features/cart/pricing';
 import { formatPrice } from '@/utils/format';
 
 /** "Add ₹X more for free delivery" with a progress line. */
-export function FreeShippingBar({ shortfall, freeByCoupon = false }) {
+export function FreeShippingBar({
+  shortfall,
+  freeByCoupon = false,
+  threshold = FREE_SHIPPING_MIN,
+}) {
+  const { t } = useTranslation('orders');
   const reached = shortfall === 0 || freeByCoupon;
-  const progress = reached ? 100 : ((FREE_SHIPPING_MIN - shortfall) / FREE_SHIPPING_MIN) * 100;
+  const progress = reached ? 100 : ((threshold - shortfall) / threshold) * 100;
 
   return (
     <div className="border border-line bg-white px-4 py-3.5 sm:px-5">
@@ -14,15 +20,26 @@ export function FreeShippingBar({ shortfall, freeByCoupon = false }) {
           <>
             <PartyPopper className="size-4 shrink-0 text-gold-dark" />
             <span>
-              Yay! Your order ships <span className="font-semibold">free</span>.
+              <Trans
+                t={t}
+                i18nKey="bag.shipsFree"
+                components={[<span className="font-semibold" />]}
+              />
             </span>
           </>
         ) : (
           <>
             <Truck className="size-4 shrink-0 text-gold-dark" />
             <span>
-              Add <span className="font-semibold">{formatPrice(shortfall)}</span> more for{' '}
-              <span className="font-semibold">free delivery</span>.
+              <Trans
+                t={t}
+                i18nKey="bag.addForFree"
+                values={{ amount: formatPrice(shortfall) }}
+                components={[
+                  <span className="font-semibold" />,
+                  <span className="font-semibold" />,
+                ]}
+              />
             </span>
           </>
         )}

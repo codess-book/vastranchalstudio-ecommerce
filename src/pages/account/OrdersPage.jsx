@@ -1,4 +1,5 @@
 import { Package } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { PageTitle } from '@/components/account/OrderBits';
 import { OrderCard, OrderCardSkeleton } from '@/components/account/OrderCard';
@@ -10,6 +11,7 @@ import { ORDER_FILTERS } from '@/features/checkout/orderStatus';
 import { cn } from '@/utils/cn';
 
 export default function OrdersPage() {
+  const { t } = useTranslation('orders');
   const { user } = useAuth();
   const { data: orders, isPending } = useOrders(user);
   const [params, setParams] = useSearchParams();
@@ -18,11 +20,11 @@ export default function OrdersPage() {
 
   return (
     <div>
-      <PageTitle title="My orders">
-        {orders ? `${orders.length} ${orders.length === 1 ? 'order' : 'orders'}` : 'Loading…'}
+      <PageTitle title={t('list.title')}>
+        {orders ? t('list.count', { count: orders.length }) : t('list.loading')}
       </PageTitle>
 
-      <div role="tablist" aria-label="Filter orders" className="mb-6 flex flex-wrap gap-2">
+      <div role="tablist" aria-label={t('list.filter')} className="mb-6 flex flex-wrap gap-2">
         {ORDER_FILTERS.map((filter) => {
           const count = orders?.filter(filter.test).length;
           const selected = filter.value === active.value;
@@ -42,7 +44,7 @@ export default function OrdersPage() {
                   : 'border-line bg-white text-ink hover:border-ink',
               )}
             >
-              {filter.label}
+              {t(`list.filters.${filter.value}`)}
               {count > 0 && (
                 <span className={cn('text-[10px]', selected ? 'text-gold' : 'text-muted')}>
                   {count}
@@ -70,16 +72,12 @@ export default function OrdersPage() {
         <EmptyState
           className="border border-line bg-white"
           icon={<Package />}
-          title={orders.length ? `No ${active.label.toLowerCase()} orders` : 'No orders yet'}
-          description={
-            orders.length
-              ? 'Try another filter to see the rest of your orders.'
-              : 'When you place an order, you can track it here.'
-          }
+          title={orders?.length ? t(`list.none.${active.value}`) : t('list.emptyTitle')}
+          description={orders?.length ? t('list.otherFilter') : t('list.emptyText')}
           action={
-            !orders.length && (
+            !orders?.length && (
               <Button as={Link} to="/collections/new-arrivals">
-                Start shopping
+                {t('list.start')}
               </Button>
             )
           }

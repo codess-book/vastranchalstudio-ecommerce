@@ -1,13 +1,15 @@
 import { Check } from 'lucide-react';
 import { Fragment } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/utils/cn';
 
-const STEPS = ['Bag', 'Address', 'Payment'];
+const STEPS = ['bag', 'address', 'payment'];
 
 /** Bag → Address → Payment progress, shown on the bag and checkout pages. */
 export function CheckoutSteps({ current = 0 }) {
+  const { t } = useTranslation('orders');
   return (
-    <ol aria-label="Checkout progress" className="flex items-center justify-center gap-3 sm:gap-4">
+    <ol aria-label={t('steps.label')} className="flex items-center justify-center gap-3 sm:gap-4">
       {STEPS.map((step, index) => {
         const done = index < current;
         const active = index === current;
@@ -36,7 +38,7 @@ export function CheckoutSteps({ current = 0 }) {
               >
                 {done ? <Check className="size-3.5" /> : index + 1}
               </span>
-              {step}
+              {t(`steps.${step}`)}
             </li>
           </Fragment>
         );

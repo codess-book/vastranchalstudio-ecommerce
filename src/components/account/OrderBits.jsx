@@ -1,4 +1,5 @@
 import { CheckCircle2, CircleX, Truck } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { STATUS } from '@/features/checkout/orderStatus';
 import { cn } from '@/utils/cn';
 
@@ -9,7 +10,8 @@ const TONES = {
 };
 
 export function StatusBadge({ status, className }) {
-  const meta = STATUS[status];
+  const { t } = useTranslation('orders');
+  const meta = STATUS[status] ?? STATUS.placed;
   return (
     <span
       className={cn(
@@ -18,19 +20,15 @@ export function StatusBadge({ status, className }) {
         className,
       )}
     >
-      {meta.label}
+      {t(`status.${status}`)}
     </span>
   );
 }
 
 export function StatusIcon({ status, className }) {
-  const Icon = status === 'delivered' ? CheckCircle2 : status === 'cancelled' ? CircleX : Truck;
-  const tone =
-    status === 'delivered'
-      ? 'text-success'
-      : status === 'cancelled'
-        ? 'text-danger'
-        : 'text-gold-dark';
+  const stopped = status === 'cancelled' || status === 'expired';
+  const Icon = status === 'delivered' ? CheckCircle2 : stopped ? CircleX : Truck;
+  const tone = status === 'delivered' ? 'text-success' : stopped ? 'text-danger' : 'text-gold-dark';
   return <Icon className={cn('size-5 shrink-0', tone, className)} />;
 }
 

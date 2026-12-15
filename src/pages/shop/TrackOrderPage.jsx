@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { MapPin, PackageSearch, Truck } from 'lucide-react';
 import { m } from 'motion/react';
 import { useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { z } from 'zod';
 import { ItemThumbs, StatusBadge } from '@/components/account/OrderBits';
@@ -16,18 +16,19 @@ import { cleanPhone, phoneField } from '@/features/auth/schemas';
 import { useAuth } from '@/features/auth/session';
 import { trackOrder } from '@/features/checkout/checkoutApi';
 import { orderHeadline } from '@/features/checkout/orderStatus';
-import { errorText } from '@/i18n';
+import { apiErrorText, errorText } from '@/i18n';
 import { formatDate, formatDay, formatPrice } from '@/utils/format';
 
 const schema = z.object({
   orderId: z
     .string()
     .trim()
-    .regex(/^#?VS\d{10}$/i, 'Order numbers look like VS2612091234.'),
+    .regex(/^#?\s*VS\d{10}$/i, 'orders:track.numberFormat'),
   phone: phoneField,
 });
 
 function Result({ order }) {
+  const { t } = useTranslation('orders');
   return (
     <m.div
       initial={{ opacity: 0, y: 16 }}
@@ -36,23 +37,30 @@ function Result({ order }) {
     >
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-cream/50 px-5 py-4 sm:px-6">
         <div>
-          <p className="text-sm font-medium tracking-wide text-ink">Order #{order.id}</p>
+          <p className="text-sm font-medium tracking-wide text-ink">
+            {t('track.order', { number: order.id })}
+          </p>
           <p className="text-xs text-muted">
-            Placed {formatDate(order.createdAt)} · {formatPrice(order.summary.total)}
+            {t('track.placed', { date: formatDate(order.createdAt) })} ·{' '}
+            {formatPrice(order.summary.total)}
           </p>
         </div>
         <StatusBadge status={order.status} />
       </header>
       <div className="grid gap-8 p-5 sm:p-6 md:grid-cols-[minmax(0,1fr)_14rem]">
         <div>
-          <p className="mb-5 text-lg font-medium text-ink">{orderHeadline(order, formatDay)}</p>
+          <p className="mb-5 text-lg font-medium text-ink">{orderHeadline(order, formatDay, t)}</p>
           <OrderTimeline order={order} />
         </div>
         <div className="space-y-5 text-sm">
           <ItemThumbs items={order.items} max={4} />
           <p className="flex items-start gap-2 text-muted">
             <MapPin className="mt-0.5 size-4 shrink-0 text-gold-dark" />
-            Delivering to {order.shipTo.name}, {order.shipTo.city} {order.shipTo.pincode}
+            {t('track.shipTo', {
+              name: order.shipTo.name,
+              city: order.shipTo.city,
+              pincode: order.shipTo.pincode,
+            })}
           </p>
           {order.courier && order.status !== 'cancelled' && (
             <p className="flex items-start gap-2 text-muted">
@@ -63,12 +71,12 @@ function Result({ order }) {
         </div>
       </div>
       <footer className="border-t border-line px-5 py-4 text-xs text-muted sm:px-6">
-        Want to cancel, return or download the invoice?{' '}
+        {t('track.manage')}{' '}
         <Link
           to={`/account/orders/${order.id}`}
           className="font-medium text-gold-dark underline-offset-4 hover:underline"
         >
-          Log in to manage this order
+          {t('track.manageLink')}
         </Link>
       </footer>
     </m.div>
@@ -77,7 +85,7 @@ function Result({ order }) {
 
 export default function TrackOrderPage() {
   // Field messages are account text keys (features/auth/schemas.js).
-  useTranslation('account');
+  const { t } = useTranslation(['orders', 'account']);
   const { isLoggedIn } = useAuth();
   const {
     register,
@@ -99,12 +107,9 @@ export default function TrackOrderPage() {
             <PackageSearch className="size-6" />
           </span>
           <h1 className="mt-5 font-serif text-4xl font-light text-ink sm:text-5xl">
-            Track your <em className="text-gold-dark">order</em>
+            <Trans t={t} i18nKey="track.title" components={[<em className="text-gold-dark" />]} />
           </h1>
-          <p className="mx-auto mt-3 max-w-md text-sm text-muted">
-            Enter your order number (from the confirmation SMS or email) and the mobile number used
-            for the order.
-          </p>
+          <p className="mx-auto mt-3 max-w-md text-sm text-muted">{t('track.text')}</p>
         </div>
 
         <form
@@ -113,14 +118,14 @@ export default function TrackOrderPage() {
           className="mx-auto mt-10 grid max-w-2xl gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-start"
         >
           <Input
-            label="Order number"
+            label={t('track.number')}
             placeholder="VS2612091234"
             autoCapitalize="characters"
-            error={errors.orderId?.message}
+            error={errorText(errors.orderId)}
             {...register('orderId')}
           />
           <Input
-            label="Mobile number"
+            label={t('track.phone')}
             type="tel"
             inputMode="numeric"
             autoComplete="tel-national"
@@ -134,17 +139,17 @@ export default function TrackOrderPage() {
             }}
           />
           <Button type="submit" size="lg" loading={track.isPending} className="sm:mt-[1.6rem]">
-            Track
+            {t('track.button')}
           </Button>
         </form>
 
         <div className="mx-auto mt-8 max-w-2xl">
-          <FormAlert>{track.error?.message}</FormAlert>
+          <FormAlert>{track.error && apiErrorText(track.error)}</FormAlert>
         </div>
 
         {track.data && (
           <div className="mt-8">
-            <Result order={track.data.data} />
+            <Result order={track.data} />
           </div>
         )}
 
@@ -154,17 +159,17 @@ export default function TrackOrderPage() {
               to="/account/orders"
               className="font-medium text-gold-dark underline-offset-4 hover:underline"
             >
-              See all your orders
+              {t('track.seeAll')}
             </Link>
           ) : (
             <>
-              Have an account?{' '}
+              {t('track.haveAccount')}{' '}
               <Link
                 to="/login"
                 state={{ from: '/account/orders' }}
                 className="font-medium text-gold-dark underline-offset-4 hover:underline"
               >
-                Log in to see all your orders
+                {t('track.login')}
               </Link>
             </>
           )}

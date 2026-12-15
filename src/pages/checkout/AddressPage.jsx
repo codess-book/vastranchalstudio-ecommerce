@@ -1,6 +1,7 @@
-import { ArrowRight, Plus, Truck } from 'lucide-react';
+import { AlertCircle, ArrowRight, Plus, Truck } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { AddressCard } from '@/components/checkout/AddressCard';
 import { AddressForm } from '@/components/checkout/AddressForm';
@@ -8,29 +9,24 @@ import { OrderSummaryPanel } from '@/components/checkout/OrderSummaryPanel';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { Spinner } from '@/components/ui/Spinner';
-import { useAppliedCoupon } from '@/features/cart/coupons';
-import { priceCart } from '@/features/cart/pricing';
-import { useCart } from '@/features/cart/useCart';
+import { DELIVERY_DAYS } from '@/config/commerce';
 import { useAddresses } from '@/features/checkout/addresses';
+import { useCheckout } from '@/features/checkout/useCheckout';
 import { useAuth } from '@/features/auth/session';
 import { apiErrorText } from '@/i18n';
-import { formatPrice } from '@/utils/format';
+import { formatDay, formatPrice } from '@/utils/format';
 
+/** "Fri, 18 Dec – Tue, 22 Dec" from the store's delivery days ("3–7"). */
 const deliveryWindow = () => {
-  const fmt = (days) =>
-    new Date(Date.now() + days * 86_400_000).toLocaleDateString('en-IN', {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-    });
-  return `${fmt(3)} – ${fmt(6)}`;
+  const [from, to = from] = String(DELIVERY_DAYS).split(/[–-]/).map(Number);
+  const at = (days) => formatDay(new Date(Date.now() + days * 86_400_000).toISOString());
+  return `${at(from)} – ${at(to)}`;
 };
 
 export default function AddressPage() {
+  const { t } = useTranslation('orders');
   const navigate = useNavigate();
-  const cart = useCart();
-  const { coupon } = useAppliedCoupon();
-  const summary = priceCart(cart.items, coupon);
+  const { cart, summary, blocked } = useCheckout();
   const { addresses, isLoading, selected, save, remove, select } = useAddresses();
   const { user } = useAuth();
   // A new address starts with the account's contact details.
@@ -46,7 +42,7 @@ export default function AddressPage() {
     try {
       await save(values, editingAddress?.id);
       setEditing(null);
-      toast.success(editingAddress ? 'Address updated' : 'Address saved');
+      toast.success(t(editingAddress ? 'address.updated' : 'address.saved'));
     } catch (error) {
       toast.error(apiErrorText(error));
     }
@@ -54,7 +50,7 @@ export default function AddressPage() {
 
   const onDelete = (address) =>
     remove(address.id).then(
-      () => toast('Address removed'),
+      () => toast(t('address.removed')),
       (error) => toast.error(apiErrorText(error)),
     );
 
@@ -69,13 +65,24 @@ export default function AddressPage() {
         <section aria-labelledby="address-title">
           <div className="mb-6 flex items-end justify-between gap-4">
             <h1 id="address-title" className="font-serif text-3xl font-light text-ink lg:text-4xl">
-              {showForm
-                ? editingAddress
-                  ? 'Edit address'
-                  : 'Delivery address'
-                : 'Select delivery address'}
+              {t(showForm ? (editingAddress ? 'address.edit' : 'address.title') : 'address.select')}
             </h1>
           </div>
+
+          {blocked && (
+            <p
+              role="alert"
+              className="mb-6 flex items-start gap-3 border border-danger/30 bg-danger/5 p-4 text-sm text-danger"
+            >
+              <AlertCircle className="mt-0.5 size-4 shrink-0" />
+              <span>
+                {t('checkout.bagChanged')}{' '}
+                <Link to="/cart" className="font-medium underline underline-offset-4">
+                  {t('checkout.backToBag')}
+                </Link>
+              </span>
+            </p>
+          )}
 
           {isLoading ? (
             <div className="grid min-h-60 place-items-center border border-line bg-white">
@@ -88,12 +95,12 @@ export default function AddressPage() {
                 initial={editingAddress ?? contact}
                 onSave={onSave}
                 onCancel={addresses.length ? () => setEditing(null) : undefined}
-                submitLabel={addresses.length ? 'Save address' : 'Save and continue'}
+                submitLabel={t(addresses.length ? 'address.save' : 'address.saveContinue')}
               />
             </div>
           ) : (
             <div className="space-y-4">
-              <div role="radiogroup" aria-label="Saved addresses" className="space-y-4">
+              <div role="radiogroup" aria-label={t('address.savedList')} className="space-y-4">
                 {addresses.map((address) => (
                   <AddressCard
                     key={address.id}
@@ -111,12 +118,12 @@ export default function AddressPage() {
                 className="flex w-full items-center justify-center gap-2 border border-dashed border-muted/50 bg-white/60 py-5 text-xs font-medium tracking-[0.2em] text-ink uppercase transition-colors hover:border-primary"
               >
                 <Plus className="size-4" />
-                Add a new address
+                {t('address.add')}
               </button>
               {selected && (
                 <p className="flex items-center gap-2.5 bg-cream-dark/60 px-4 py-3.5 text-sm text-ink">
                   <Truck className="size-4 shrink-0 text-gold-dark" />
-                  Estimated delivery to {selected.pincode}:{' '}
+                  {t('address.estimate', { pincode: selected.pincode })}{' '}
                   <span className="font-medium">{deliveryWindow()}</span>
                 </p>
               )}
@@ -129,10 +136,10 @@ export default function AddressPage() {
             size="lg"
             fullWidth
             onClick={proceed}
-            disabled={!selected || showForm}
+            disabled={!selected || showForm || blocked}
             className="hidden lg:inline-flex"
           >
-            Continue to payment <ArrowRight className="size-4" />
+            {t('address.toPayment')} <ArrowRight className="size-4" />
           </Button>
         </OrderSummaryPanel>
       </div>
@@ -144,11 +151,11 @@ export default function AddressPage() {
               {formatPrice(summary.total)}
             </p>
             <a href="#order-summary" className="text-xs font-medium text-gold-dark">
-              View order
+              {t('checkout.viewOrder')}
             </a>
           </div>
-          <Button size="lg" onClick={proceed} className="flex-1">
-            Continue
+          <Button size="lg" onClick={proceed} disabled={blocked} className="flex-1">
+            {t('address.continue')}
           </Button>
         </div>
       )}

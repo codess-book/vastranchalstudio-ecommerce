@@ -1,11 +1,13 @@
 import { Check } from 'lucide-react';
 import { m } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 import { orderTimeline } from '@/features/checkout/orderStatus';
 import { cn } from '@/utils/cn';
 import { formatDateTime } from '@/utils/format';
 
 /** Vertical tracking timeline: done steps in gold, the current one pulses. */
 export function OrderTimeline({ order }) {
+  const { t } = useTranslation('orders');
   const steps = orderTimeline(order);
   const cancelled = order.status === 'cancelled';
 
@@ -61,11 +63,13 @@ export function OrderTimeline({ order }) {
                   step.state === 'upcoming' ? 'text-muted' : 'text-ink',
                 )}
               >
-                {step.label}
+                {t(`timeline.${step.key}`)}
               </p>
               {step.state !== 'upcoming' && (
                 <p className="mt-0.5 text-xs text-muted">
-                  {step.note}
+                  {step.key === 'cancelled' && step.reason
+                    ? t('timeline.cancelledReason', { reason: t(`cancel.reasons.${step.reason}`) })
+                    : t(`timeline.${step.key}Note`)}
                   {step.time && <span className="text-ink/70"> · {formatDateTime(step.time)}</span>}
                 </p>
               )}

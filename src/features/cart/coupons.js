@@ -12,7 +12,7 @@ import { apiClient } from '@/services/api/apiClient';
 /** Codes the team chose to show in the bag. */
 export const fetchAvailableCoupons = () => apiClient.get('/store/coupons');
 
-/** -> { data: coupon }, or a 422 whose message tells the shopper why. */
+/** -> { data: coupon }, or a 422 whose code says why (shown with apiErrorText). */
 export const validateCoupon = (code, subtotal) =>
   apiClient.post('/store/coupons/check', { code, subtotal });
 
@@ -32,7 +32,7 @@ export function useAppliedCoupon() {
       store.set(data);
       return data;
     } catch (err) {
-      setError(err.message);
+      setError(err);
       return null;
     } finally {
       setPending(false);

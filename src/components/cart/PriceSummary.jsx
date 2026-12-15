@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/utils/cn';
 import { formatPrice } from '@/utils/format';
 
@@ -17,52 +18,56 @@ function Row({ label, value, tone, strong }) {
   );
 }
 
-/** Price details block (bag and checkout). `summary` comes from priceCart(). */
+/**
+ * Price details block (bag, checkout and orders). `summary` comes from
+ * priceCart() or the server's quote (quoteSummary) or order.
+ */
 export function PriceSummary({ summary }) {
+  const { t } = useTranslation('orders');
   return (
     <section aria-labelledby="price-details" className="border border-line bg-white p-5 sm:p-6">
       <h2
         id="price-details"
         className="font-sans text-xs font-medium tracking-[0.2em] text-ink uppercase"
       >
-        Price details{' '}
+        {t('price.title')}{' '}
         <span className="text-muted normal-case tracking-normal">
-          ({summary.count} {summary.count === 1 ? 'item' : 'items'})
+          ({t('items', { count: summary.count })})
         </span>
       </h2>
       <dl className="mt-5 space-y-3 text-sm">
-        <Row label="Total MRP" value={formatPrice(summary.mrp)} />
+        <Row label={t('price.mrp')} value={formatPrice(summary.mrp)} />
         {summary.productDiscount > 0 && (
           <Row
-            label="Discount on MRP"
+            label={t('price.discount')}
             value={`− ${formatPrice(summary.productDiscount)}`}
             tone="save"
           />
         )}
         {summary.couponDiscount > 0 && (
           <Row
-            label={`Coupon (${summary.coupon.code})`}
+            label={t('price.coupon', { code: summary.coupon.code })}
             value={`− ${formatPrice(summary.couponDiscount)}`}
             tone="save"
           />
         )}
         <Row
-          label="Delivery"
+          label={t('price.delivery')}
           value={
             summary.shipping === 0 ? (
-              <span className="text-success">FREE</span>
+              <span className="text-success">{t('price.free')}</span>
             ) : (
               formatPrice(summary.shipping)
             )
           }
         />
         <div className="border-t border-line pt-4">
-          <Row label="Total amount" value={formatPrice(summary.total)} strong />
+          <Row label={t('price.total')} value={formatPrice(summary.total)} strong />
         </div>
       </dl>
       {summary.savings > 0 && (
         <p className="mt-4 bg-success/10 px-3 py-2.5 text-center text-sm font-medium text-success">
-          You save {formatPrice(summary.savings)} on this order
+          {t('price.youSave', { amount: formatPrice(summary.savings) })}
         </p>
       )}
     </section>

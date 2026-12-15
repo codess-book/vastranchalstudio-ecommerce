@@ -1,16 +1,23 @@
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, Tag, TicketPercent, X } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { couponDiscount } from '@/features/cart/pricing';
 import { fetchAvailableCoupons, useAppliedCoupon } from '@/features/cart/coupons';
+import { apiErrorText } from '@/i18n';
 import { cn } from '@/utils/cn';
 import { formatPrice } from '@/utils/format';
 
-/** Apply / remove a coupon, with a list of available coupons. */
-export function CouponBox({ subtotal }) {
+/**
+ * Apply / remove a coupon, with a list of available coupons. `problem` is
+ * the server's reason the applied coupon can't be used on this bag now.
+ * Coupon titles and details are typed in the admin and show as typed.
+ */
+export function CouponBox({ subtotal, discount, problem }) {
+  const { t } = useTranslation('orders');
   const { coupon, apply, remove, pending, error, clearError } = useAppliedCoupon();
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState('');
@@ -26,28 +33,46 @@ export function CouponBox({ subtotal }) {
     if (applied) {
       setOpen(false);
       setCode('');
-      toast.success(`${applied.code} applied`, { description: applied.title });
+      toast.success(t('coupon.applied', { code: applied.code }), { description: applied.title });
     }
   };
 
   if (coupon) {
-    const saving = couponDiscount(coupon, subtotal);
+    const saving = discount ?? couponDiscount(coupon, subtotal);
     return (
-      <div className="flex items-center gap-3 border border-dashed border-gold bg-gold-light/30 px-4 py-3.5">
-        <TicketPercent className="size-5 shrink-0 text-gold-dark" />
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold tracking-wide text-ink">{coupon.code} applied</p>
-          <p className="text-xs text-muted">
-            {saving > 0 ? `You save ${formatPrice(saving)}` : coupon.title}
-          </p>
+      <div
+        className={cn(
+          'border border-dashed px-4 py-3.5',
+          problem ? 'border-danger/50 bg-danger/5' : 'border-gold bg-gold-light/30',
+        )}
+      >
+        <div className="flex items-center gap-3">
+          <TicketPercent
+            className={cn('size-5 shrink-0', problem ? 'text-danger' : 'text-gold-dark')}
+          />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold tracking-wide text-ink">
+              {t('coupon.applied', { code: coupon.code })}
+            </p>
+            {!problem && (
+              <p className="text-xs text-muted">
+                {saving > 0 ? t('coupon.youSave', { amount: formatPrice(saving) }) : coupon.title}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={remove}
+            className="text-xs font-semibold tracking-[0.15em] text-danger uppercase hover:underline"
+          >
+            {t('coupon.remove')}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={remove}
-          className="text-xs font-semibold tracking-[0.15em] text-danger uppercase hover:underline"
-        >
-          Remove
-        </button>
+        {problem && (
+          <p role="alert" className="mt-2 text-xs text-danger">
+            {apiErrorText(problem)}
+          </p>
+        )}
       </div>
     );
   }
@@ -64,13 +89,13 @@ export function CouponBox({ subtotal }) {
       >
         <Tag className="size-5 shrink-0 text-gold-dark" />
         <span className="flex-1">
-          <span className="block text-sm font-medium text-ink">Apply coupon</span>
-          <span className="block text-xs text-muted">See offers and save more</span>
+          <span className="block text-sm font-medium text-ink">{t('coupon.apply')}</span>
+          <span className="block text-xs text-muted">{t('coupon.seeOffers')}</span>
         </span>
         <ChevronRight className="size-4 text-muted" />
       </button>
 
-      <Modal open={open} onOpenChange={setOpen} title="Apply coupon">
+      <Modal open={open} onOpenChange={setOpen} title={t('coupon.apply')}>
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -85,8 +110,8 @@ export function CouponBox({ subtotal }) {
                 setCode(event.target.value.toUpperCase());
                 clearError();
               }}
-              placeholder="Enter coupon code"
-              aria-label="Coupon code"
+              placeholder={t('coupon.enter')}
+              aria-label={t('coupon.code')}
               aria-invalid={!!error || undefined}
               autoCapitalize="characters"
               className="h-12 w-full border border-line bg-white px-4 text-sm tracking-[0.15em] text-ink uppercase outline-none placeholder:tracking-normal placeholder:normal-case focus:border-primary aria-invalid:border-danger"
@@ -94,7 +119,7 @@ export function CouponBox({ subtotal }) {
             {code && (
               <button
                 type="button"
-                aria-label="Clear"
+                aria-label={t('coupon.clear')}
                 onClick={() => setCode('')}
                 className="absolute top-1/2 right-3 -translate-y-1/2 text-muted"
               >
@@ -109,17 +134,17 @@ export function CouponBox({ subtotal }) {
             disabled={!code.trim()}
             className="h-12"
           >
-            Apply
+            {t('coupon.applyButton')}
           </Button>
         </form>
         {error && (
           <p role="alert" className="mt-2 text-sm text-danger">
-            {error}
+            {apiErrorText(error)}
           </p>
         )}
 
         <p className="mt-7 mb-3 text-xs font-medium tracking-[0.2em] text-ink uppercase">
-          Available offers
+          {t('coupon.offers')}
         </p>
         <ul className="space-y-3">
           {(available.data ?? []).map((offer) => {
@@ -138,7 +163,9 @@ export function CouponBox({ subtotal }) {
                     <p className="mt-0.5 text-xs text-muted">{offer.detail}</p>
                     {!eligible && (
                       <p className="mt-1.5 text-xs text-gold-dark">
-                        Add {formatPrice(offer.minOrder - subtotal)} more to unlock
+                        {t('coupon.addToUnlock', {
+                          amount: formatPrice(offer.minOrder - subtotal),
+                        })}
                       </p>
                     )}
                   </div>
@@ -148,7 +175,7 @@ export function CouponBox({ subtotal }) {
                     disabled={!eligible || pending}
                     onClick={() => submit(offer.code)}
                   >
-                    Apply
+                    {t('coupon.applyButton')}
                   </Button>
                 </div>
               </li>
