@@ -47,6 +47,12 @@ export const router = createBrowserRouter([
           Component: (await import('@/pages/auth/ResetPasswordPage')).default,
         }),
       },
+      {
+        path: 'verify-email',
+        lazy: async () => ({
+          Component: (await import('@/pages/auth/VerifyEmailPage')).default,
+        }),
+      },
     ],
   },
   {

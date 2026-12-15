@@ -24,5 +24,8 @@
   "ADDRESS_LIMIT": "You can save up to {{count}} addresses. Remove one to add another.",
   "ADDRESS_NOT_FOUND": "This address is no longer saved. Please refresh the page.",
   "WISHLIST_FULL": "Your wishlist is full ({{count}} pieces). Remove some to save more.",
-  "PRODUCT_NOT_FOUND": "This product is no longer available."
+  "PRODUCT_NOT_FOUND": "This product is no longer available.",
+  "VERIFY_LINK_INVALID": "This link has been used or has expired.",
+  "VERIFY_EMAIL_TOO_SOON_one": "Please wait {{count}} second before asking again.",
+  "VERIFY_EMAIL_TOO_SOON_other": "Please wait {{count}} seconds before asking again."
 }

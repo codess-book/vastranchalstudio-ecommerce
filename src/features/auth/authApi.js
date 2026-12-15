@@ -38,3 +38,11 @@ export const updateProfile = (values) => apiClient.patch('/account/me', values).
 
 /** POST /account/me/password { current?, password }: signs out other devices. */
 export const changePassword = (values) => apiClient.post('/account/me/password', values).then(user);
+
+/** POST /account/email/verify { token }: the link from the "confirm your email" email. */
+export const verifyEmail = (token) =>
+  apiClient.post('/account/email/verify', { token }).then((r) => r.data);
+
+/** POST /account/me/email/verify: sends the link again (once a minute). */
+export const resendVerification = () =>
+  apiClient.post('/account/me/email/verify').then((r) => r.data);

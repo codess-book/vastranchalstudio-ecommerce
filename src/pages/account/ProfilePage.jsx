@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { KeyRound, Mail } from 'lucide-react';
+import { BadgeCheck, KeyRound, Mail } from 'lucide-react';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -220,7 +220,14 @@ export default function ProfilePage() {
       <SectionCard title={t('profile.security')}>
         <div className="space-y-6">
           <Row icon={Mail} title={t('fields.email')}>
-            <span className="text-ink">{user.email}</span>
+            <span className="inline-flex flex-wrap items-center gap-2 text-ink">
+              {user.email}
+              {user.emailVerified && (
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-success">
+                  <BadgeCheck className="size-3.5" /> {t('verify.confirmed')}
+                </span>
+              )}
+            </span>
             <span className="mt-0.5 block text-xs">
               {user.hasGoogle ? t('profile.emailGoogle') : t('profile.emailFixed')}
             </span>

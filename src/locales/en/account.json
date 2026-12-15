@@ -129,12 +129,30 @@
     "quick": "Quick links",
     "member": "Member since {{date}} · Thank you for being part of the Vastranchal circle.",
     "tiles": {
-      "orders": { "title": "My orders", "text": "Track, cancel or return your orders" },
-      "wishlist": { "title": "Wishlist", "text": "Pieces you saved for later" },
-      "addresses": { "title": "Addresses", "text": "Manage where we deliver" },
-      "profile": { "title": "Profile & security", "text": "Name, mobile and password" },
-      "bag": { "title": "My bag", "text": "Pick up where you left off" },
-      "help": { "title": "Help & support", "text": "Chat with us on WhatsApp" }
+      "orders": {
+        "title": "My orders",
+        "text": "Track, cancel or return your orders"
+      },
+      "wishlist": {
+        "title": "Wishlist",
+        "text": "Pieces you saved for later"
+      },
+      "addresses": {
+        "title": "Addresses",
+        "text": "Manage where we deliver"
+      },
+      "profile": {
+        "title": "Profile & security",
+        "text": "Name, mobile and password"
+      },
+      "bag": {
+        "title": "My bag",
+        "text": "Pick up where you left off"
+      },
+      "help": {
+        "title": "Help & support",
+        "text": "Chat with us on WhatsApp"
+      }
     }
   },
   "profile": {
@@ -142,7 +160,11 @@
     "text": "Keep your details up to date.",
     "details": "Personal details",
     "gender": "Gender (optional)",
-    "genders": { "female": "Woman", "male": "Man", "other": "Prefer not to say" },
+    "genders": {
+      "female": "Woman",
+      "male": "Man",
+      "other": "Prefer not to say"
+    },
     "birthday": "Birthday (optional)",
     "birthdayHint": "We’ll send you a little something on your birthday.",
     "save": "Save changes",
@@ -181,7 +203,11 @@
     "edit": "Edit",
     "remove": "Remove",
     "near": "near",
-    "types": { "home": "Home", "work": "Work", "other": "Other" },
+    "types": {
+      "home": "Home",
+      "work": "Work",
+      "other": "Other"
+    },
     "contact": "Contact details",
     "phoneHint": "For delivery updates and the courier.",
     "emailHint": "We’ll send your order confirmation here.",
@@ -199,5 +225,17 @@
     "type": "Address type",
     "makeDefault": "Make this my default address",
     "save": "Save address"
+  },
+  "verify": {
+    "checking": "Confirming your email",
+    "doneTitle": "Email confirmed",
+    "doneText": "Thank you! Your account is safe, and your order updates will reach this inbox.",
+    "expiredTitle": "This link has expired",
+    "expiredText": "Confirm links work once and for 24 hours. Log in and tap “Send link again” on your account page.",
+    "toAccount": "Go to my account",
+    "notice": "Please confirm your email. We sent a link to",
+    "resend": "Send link again",
+    "sent": "Link sent to {{email}}. Do check your spam folder too.",
+    "confirmed": "Confirmed"
   }
 }

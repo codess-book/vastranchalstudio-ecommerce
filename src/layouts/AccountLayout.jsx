@@ -12,6 +12,7 @@ import { m } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet } from 'react-router';
 import { toast } from 'sonner';
+import { VerifyEmailNotice } from '@/components/account/VerifyEmailNotice';
 import { Container } from '@/components/ui/Container';
 import { site } from '@/config/site';
 import { useAuth } from '@/features/auth/session';
@@ -189,6 +190,7 @@ export function AccountLayout() {
         </nav>
 
         <div className="min-w-0">
+          <VerifyEmailNotice user={user} className="mb-8" />
           <Outlet />
         </div>
       </Container>

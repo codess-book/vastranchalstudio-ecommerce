@@ -24,7 +24,9 @@ export function AuthLayout() {
   const { isLoggedIn } = useAuth();
   const { t } = useTranslation('account');
 
-  if (isLoggedIn && !pathname.startsWith('/reset-password')) {
+  // Links from emails open here whether or not the shopper is signed in.
+  const fromEmail = ['/reset-password', '/verify-email'].some((p) => pathname.startsWith(p));
+  if (isLoggedIn && !fromEmail) {
     return <Navigate to={safeRedirect(state?.from)} replace />;
   }
 
