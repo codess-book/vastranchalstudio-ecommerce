@@ -1,4 +1,5 @@
 import { m } from 'motion/react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 export function AuthHeading({ eyebrow, title, children }) {
@@ -20,24 +21,20 @@ export function AuthHeading({ eyebrow, title, children }) {
   );
 }
 
+const legalLink = 'text-ink underline underline-offset-2 hover:text-gold-dark';
+
 export function LegalNote() {
+  const { t } = useTranslation('account');
   return (
     <p className="text-center text-xs leading-relaxed text-muted">
-      By continuing, you agree to our{' '}
-      <Link
-        to="/pages/terms"
-        className="text-ink underline underline-offset-2 hover:text-gold-dark"
-      >
-        Terms of Use
-      </Link>{' '}
-      and{' '}
-      <Link
-        to="/pages/privacy"
-        className="text-ink underline underline-offset-2 hover:text-gold-dark"
-      >
-        Privacy Policy
-      </Link>
-      .
+      <Trans
+        t={t}
+        i18nKey="legal"
+        components={[
+          <Link key="terms" to="/pages/terms" className={legalLink} />,
+          <Link key="privacy" to="/pages/privacy" className={legalLink} />,
+        ]}
+      />
     </p>
   );
 }

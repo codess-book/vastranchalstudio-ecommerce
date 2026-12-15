@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { CheckCircle2, Clock, Mail, MapPin, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
 import { m } from 'motion/react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { InstagramIcon } from '@/components/brand/SocialIcons';
 import { FormAlert } from '@/components/auth/FormAlert';
@@ -13,6 +14,7 @@ import { site } from '@/config/site';
 import { cleanPhone } from '@/features/auth/schemas';
 import { useAuth } from '@/features/auth/session';
 import { CONTACT_TOPICS, contactSchema, sendContactMessage } from '@/features/support/contactApi';
+import { errorText } from '@/i18n';
 import { cn } from '@/utils/cn';
 
 function Channel({ icon: Icon, title, detail, href, external, cta }) {
@@ -51,6 +53,8 @@ function Channel({ icon: Icon, title, detail, href, external, cta }) {
 }
 
 function ContactForm() {
+  // Field messages are account text keys (features/auth/schemas.js).
+  useTranslation('account');
   const { user } = useAuth();
   const {
     register,
@@ -101,7 +105,7 @@ function ContactForm() {
       <Input
         label="Full name"
         autoComplete="name"
-        error={errors.name?.message}
+        error={errorText(errors.name)}
         {...register('name')}
       />
       <Input
@@ -111,7 +115,7 @@ function ContactForm() {
         autoComplete="tel-national"
         leftIcon={<span className="text-[15px] text-ink">+91</span>}
         inputClassName="pl-13"
-        error={errors.phone?.message}
+        error={errorText(errors.phone)}
         {...phone}
         onChange={(event) => {
           event.target.value = cleanPhone(event.target.value);
@@ -122,7 +126,7 @@ function ContactForm() {
         label="Email (optional)"
         type="email"
         autoComplete="email"
-        error={errors.email?.message}
+        error={errorText(errors.email)}
         {...register('email')}
       />
       <Input

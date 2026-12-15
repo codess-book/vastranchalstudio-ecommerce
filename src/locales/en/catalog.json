@@ -260,7 +260,9 @@
     "device": "Saved on this device. <0>Log in</0> to keep it on all your devices.",
     "empty": "Your wishlist is empty",
     "emptyText": "Tap the heart on any piece to save it here and come back to it later.",
-    "explore": "Explore the collection"
+    "explore": "Explore the collection",
+    "saved": "Saved to wishlist",
+    "unsaved": "Removed from wishlist"
   },
   "reel": {
     "off": "{{off}}% off",

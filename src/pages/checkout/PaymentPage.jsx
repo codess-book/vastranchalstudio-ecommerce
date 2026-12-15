@@ -52,7 +52,7 @@ export default function PaymentPage() {
   const cart = useCart();
   const { user } = useAuth();
   const { coupon } = useAppliedCoupon();
-  const { selected: address } = useAddresses();
+  const { selected: address, isLoading: addressLoading } = useAddresses();
   const summary = priceCart(cart.items, coupon);
   const [method, setMethod] = useState('upi');
   const [paying, setPaying] = useState(false);
@@ -64,6 +64,7 @@ export default function PaymentPage() {
       navigate(`/order/${data.id}`, { replace: true, state: { placed: true } }),
   });
 
+  if (addressLoading) return null;
   if (!address) return <Navigate to="/checkout/address" replace />;
 
   const codBlocked = summary.total > COD_LIMIT;

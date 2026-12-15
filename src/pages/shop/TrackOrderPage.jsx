@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { MapPin, PackageSearch, Truck } from 'lucide-react';
 import { m } from 'motion/react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { z } from 'zod';
 import { ItemThumbs, StatusBadge } from '@/components/account/OrderBits';
@@ -15,6 +16,7 @@ import { cleanPhone, phoneField } from '@/features/auth/schemas';
 import { useAuth } from '@/features/auth/session';
 import { trackOrder } from '@/features/checkout/checkoutApi';
 import { orderHeadline } from '@/features/checkout/orderStatus';
+import { errorText } from '@/i18n';
 import { formatDate, formatDay, formatPrice } from '@/utils/format';
 
 const schema = z.object({
@@ -74,6 +76,8 @@ function Result({ order }) {
 }
 
 export default function TrackOrderPage() {
+  // Field messages are account text keys (features/auth/schemas.js).
+  useTranslation('account');
   const { isLoggedIn } = useAuth();
   const {
     register,
@@ -122,7 +126,7 @@ export default function TrackOrderPage() {
             autoComplete="tel-national"
             leftIcon={<span className="text-[15px] text-ink">+91</span>}
             inputClassName="pl-13"
-            error={errors.phone?.message}
+            error={errorText(errors.phone)}
             {...phone}
             onChange={(event) => {
               event.target.value = cleanPhone(event.target.value);

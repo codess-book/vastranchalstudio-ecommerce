@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 import { useEffect, useId } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Input } from '@/components/ui/Input';
@@ -10,13 +11,15 @@ import { Spinner } from '@/components/ui/Spinner';
 import { cleanPhone } from '@/features/auth/schemas';
 import { ADDRESS_TYPES, EMPTY_ADDRESS, addressSchema } from '@/features/checkout/addresses';
 import { lookupPincode, STATES } from '@/features/checkout/pincode';
+import { errorText } from '@/i18n';
 import { cn } from '@/utils/cn';
 
 /**
  * Add / edit a delivery address. Typing a 6-digit pincode looks up the
  * city and state (and whether we deliver there) and fills them in.
  */
-export function AddressForm({ initial, onSave, onCancel, submitLabel = 'Save address' }) {
+export function AddressForm({ initial, onSave, onCancel, submitLabel }) {
+  const { t } = useTranslation('account');
   const stateId = useId();
   const {
     register,
@@ -77,46 +80,46 @@ export function AddressForm({ initial, onSave, onCancel, submitLabel = 'Save add
     <form noValidate onSubmit={handleSubmit(onSave)} className="space-y-5">
       <fieldset className="grid gap-5 sm:grid-cols-2">
         <legend className="mb-4 text-xs font-medium tracking-[0.2em] text-ink uppercase">
-          Contact details
+          {t('address.contact')}
         </legend>
         <Input
-          label="Full name"
+          label={t('fields.name')}
           autoComplete="name"
           {...register('name')}
-          error={errors.name?.message}
+          error={errorText(errors.name)}
         />
         <Input
-          label="Mobile number"
+          label={t('fields.phone')}
           type="tel"
           autoComplete="tel-national"
           leftIcon={<span className="text-sm text-ink">+91</span>}
           inputClassName="pl-12"
           {...digitsOnly('phone', 10)}
-          error={errors.phone?.message}
-          hint="For delivery updates and the courier."
+          error={errorText(errors.phone)}
+          hint={t('address.phoneHint')}
         />
         <Input
-          label="Email (optional)"
+          label={t('fields.emailOptional')}
           type="email"
           autoComplete="email"
           className="sm:col-span-2"
           {...register('email')}
-          error={errors.email?.message}
-          hint="We'll send your order confirmation here."
+          error={errorText(errors.email)}
+          hint={t('address.emailHint')}
         />
       </fieldset>
 
       <div className="border-t border-line pt-6">
         <fieldset className="grid gap-5 sm:grid-cols-2">
           <legend className="mb-4 text-xs font-medium tracking-[0.2em] text-ink uppercase">
-            Address
+            {t('address.address')}
           </legend>
           <div>
             <Input
-              label="Pincode"
+              label={t('address.pincode')}
               autoComplete="postal-code"
               {...digitsOnly('pincode', 6)}
-              error={errors.pincode?.message}
+              error={errorText(errors.pincode)}
               rightSlot={
                 pin.status === 'loading' ? (
                   <Spinner className="mr-2 size-4" />
@@ -128,48 +131,48 @@ export function AddressForm({ initial, onSave, onCancel, submitLabel = 'Save add
             <p aria-live="polite" className="mt-1.5 text-xs">
               {pin.status === 'ok' && (
                 <span className="text-success">
-                  We deliver to {pin.data.city || pin.data.state}
-                  {pin.data.cod && ' · Cash on Delivery available'}
+                  {t('address.weDeliver', { place: pin.data.city || pin.data.state })}
+                  {pin.data.cod && ` · ${t('address.cod')}`}
                 </span>
               )}
               {pin.status === 'unserviceable' && (
                 <span className="inline-flex items-center gap-1 text-danger">
                   <AlertCircle className="size-3.5" />
-                  Sorry, we don&apos;t deliver to this pincode yet.
+                  {t('address.noDelivery')}
                 </span>
               )}
             </p>
           </div>
           <div className="hidden sm:block" />
           <Input
-            label="House / flat no., building"
+            label={t('address.line1')}
             autoComplete="address-line1"
             className="sm:col-span-2"
             {...register('line1')}
-            error={errors.line1?.message}
+            error={errorText(errors.line1)}
           />
           <Input
-            label="Street, area, locality"
+            label={t('address.line2')}
             autoComplete="address-line2"
             className="sm:col-span-2"
             {...register('line2')}
-            error={errors.line2?.message}
+            error={errorText(errors.line2)}
           />
           <Input
-            label="Landmark (optional)"
+            label={t('address.landmark')}
             className="sm:col-span-2"
             {...register('landmark')}
-            error={errors.landmark?.message}
+            error={errorText(errors.landmark)}
           />
           <Input
-            label="City / district"
+            label={t('address.city')}
             autoComplete="address-level2"
             {...register('city')}
-            error={errors.city?.message}
+            error={errorText(errors.city)}
           />
           <div className="flex flex-col gap-1.5">
             <label htmlFor={stateId} className="text-xs font-medium tracking-wide text-ink">
-              State
+              {t('address.state')}
             </label>
             <select
               id={stateId}
@@ -181,14 +184,14 @@ export function AddressForm({ initial, onSave, onCancel, submitLabel = 'Save add
                 errors.state ? 'border-danger' : 'border-line',
               )}
             >
-              <option value="">Select state</option>
+              <option value="">{t('address.selectState')}</option>
               {STATES.map((state) => (
                 <option key={state}>{state}</option>
               ))}
             </select>
             {errors.state && (
               <p role="alert" className="text-xs text-danger">
-                {errors.state.message}
+                {errorText(errors.state)}
               </p>
             )}
           </div>
@@ -196,35 +199,30 @@ export function AddressForm({ initial, onSave, onCancel, submitLabel = 'Save add
       </div>
 
       <div className="flex flex-col gap-4 border-t border-line pt-6">
-        <div role="radiogroup" aria-label="Address type" className="flex gap-2">
-          {ADDRESS_TYPES.map((option) => (
-            <label key={option.value} className="cursor-pointer">
-              <input
-                type="radio"
-                value={option.value}
-                {...register('type')}
-                className="peer sr-only"
-              />
+        <div role="radiogroup" aria-label={t('address.type')} className="flex gap-2">
+          {ADDRESS_TYPES.map((value) => (
+            <label key={value} className="cursor-pointer">
+              <input type="radio" value={value} {...register('type')} className="peer sr-only" />
               <span
                 className={cn(
                   'inline-flex h-9 items-center rounded-full border px-4 text-xs font-medium tracking-wide transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-gold',
-                  type === option.value
+                  type === value
                     ? 'border-primary bg-primary text-cream'
                     : 'border-line bg-white text-ink hover:border-primary',
                 )}
               >
-                {option.label}
+                {t(`address.types.${value}`)}
               </span>
             </label>
           ))}
         </div>
-        <Checkbox label="Make this my default address" {...register('isDefault')} />
+        <Checkbox label={t('address.makeDefault')} {...register('isDefault')} />
       </div>
 
       <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
         {onCancel && (
           <Button variant="outline" onClick={onCancel}>
-            Cancel
+            {t('profile.cancel')}
           </Button>
         )}
         <Button
@@ -233,7 +231,7 @@ export function AddressForm({ initial, onSave, onCancel, submitLabel = 'Save add
           disabled={pin.status === 'unserviceable'}
           className="sm:min-w-48"
         >
-          {submitLabel}
+          {submitLabel ?? t('address.save')}
         </Button>
       </div>
     </form>

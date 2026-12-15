@@ -1,15 +1,17 @@
 import { ArrowLeft, Heart, Package, Sparkles } from 'lucide-react';
 import { m } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 import { Link, Navigate, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import heroImage from '@/assets/demo/hero-saree.webp';
 import { Logo } from '@/components/brand/Logo';
 import { site } from '@/config/site';
+import { Emphasis } from '@/components/ui/Emphasis';
 import { safeRedirect, useAuth } from '@/features/auth/session';
 
 const PERKS = [
-  { icon: Package, text: 'Track every order, start to doorstep' },
-  { icon: Heart, text: 'Your wishlist and bag on every device' },
-  { icon: Sparkles, text: 'First look at new drops and member offers' },
+  { icon: Package, key: 'orders' },
+  { icon: Heart, key: 'devices' },
+  { icon: Sparkles, key: 'drops' },
 ];
 
 /**
@@ -20,6 +22,7 @@ const PERKS = [
 export function AuthLayout() {
   const { pathname, state } = useLocation();
   const { isLoggedIn } = useAuth();
+  const { t } = useTranslation('account');
 
   if (isLoggedIn && !pathname.startsWith('/reset-password')) {
     return <Navigate to={safeRedirect(state?.from)} replace />;
@@ -38,7 +41,7 @@ export function AuthLayout() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-primary via-primary/45 to-primary/20" />
         <div className="relative flex h-full flex-col justify-between p-12 xl:p-16">
-          <Link to="/" aria-label="Vastranchal Studio home" className="w-fit">
+          <Link to="/" aria-label={t('layout.home')} className="w-fit">
             <Logo variant="full" tone="light" height={72} />
           </Link>
           <m.div
@@ -48,18 +51,18 @@ export function AuthLayout() {
             className="max-w-md text-cream"
           >
             <p className="text-[11px] font-medium tracking-[0.3em] text-gold uppercase">
-              The Vastranchal circle
+              {t('layout.eyebrow')}
             </p>
             <h2 className="mt-4 font-serif text-5xl leading-[1.05] font-light">
-              Dressed for every <em className="text-gold">chapter.</em>
+              <Emphasis text={t('layout.title')} className="text-gold" />
             </h2>
             <ul className="mt-8 space-y-4">
-              {PERKS.map(({ icon: Icon, text }) => (
-                <li key={text} className="flex items-center gap-3 text-sm text-cream/85">
+              {PERKS.map(({ icon: Icon, key }) => (
+                <li key={key} className="flex items-center gap-3 text-sm text-cream/85">
                   <span className="grid size-9 shrink-0 place-items-center rounded-full border border-gold/40">
                     <Icon className="size-4 text-gold" />
                   </span>
-                  {text}
+                  {t(`layout.perks.${key}`)}
                 </li>
               ))}
             </ul>
@@ -69,14 +72,14 @@ export function AuthLayout() {
 
       <div className="flex min-h-screen flex-col">
         <header className="flex h-16 items-center justify-between px-5 sm:px-8 lg:h-20 lg:px-12">
-          <Link to="/" aria-label="Vastranchal Studio home" className="lg:invisible">
+          <Link to="/" aria-label={t('layout.home')} className="lg:invisible">
             <Logo height={38} />
           </Link>
           <Link
             to="/"
             className="inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.2em] text-muted uppercase transition-colors hover:text-ink"
           >
-            <ArrowLeft className="size-4" /> Back to store
+            <ArrowLeft className="size-4" /> {t('layout.back')}
           </Link>
         </header>
 
@@ -90,7 +93,7 @@ export function AuthLayout() {
         </main>
 
         <footer className="px-5 py-6 text-center text-xs text-muted">
-          Trouble logging in? Call or WhatsApp{' '}
+          {t('layout.trouble')}{' '}
           <a href={site.phoneHref} className="font-medium text-ink hover:text-gold-dark">
             {site.phoneDisplay}
           </a>

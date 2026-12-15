@@ -1,37 +1,42 @@
+import { useQuery } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { z } from 'zod';
+import { useAuth } from '@/features/auth/session';
 import { createPersistentStore } from '@/lib/createPersistentStore';
+import { queryClient } from '@/lib/queryClient';
+import { apiClient } from '@/services/api/apiClient';
 import { STATES } from './pincode';
 
 /**
- * Delivery addresses. Saved on this device for guests; after the auth step
- * they live in the account (/me/addresses) and this hook calls the API.
- * The backend validates with the same rules.
+ * Delivery addresses, saved to the shopper's account (/account/addresses),
+ * so they show on every device. Checkout needs a signed-in shopper, so
+ * there is no device-only copy. The server checks the same rules again
+ * and keeps exactly one default; every change answers with the whole list.
+ *
+ * Schema messages are text keys, shown with errorText() in the shopper's language.
  */
 
-export const ADDRESS_TYPES = [
-  { value: 'home', label: 'Home' },
-  { value: 'work', label: 'Work' },
-  { value: 'other', label: 'Other' },
-];
+export const ADDRESS_TYPES = ['home', 'work', 'other'];
+
+const TOO_LONG = 'account:form.tooLong';
 
 export const addressSchema = z.object({
-  name: z.string().trim().min(2, 'Please enter the full name.').max(60),
+  name: z.string().trim().min(2, 'account:form.fullName').max(60, TOO_LONG),
   phone: z
     .string()
     .trim()
-    .regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit mobile number.'),
-  email: z.union([z.literal(''), z.email('Enter a valid email address.')]),
+    .regex(/^[6-9]\d{9}$/, 'account:form.phone'),
+  email: z.union([z.literal(''), z.email('account:form.email').max(254, TOO_LONG)]),
   pincode: z
     .string()
     .trim()
-    .regex(/^[1-9]\d{5}$/, 'Enter a valid 6-digit pincode.'),
-  line1: z.string().trim().min(3, 'Enter house / flat number and building.').max(120),
-  line2: z.string().trim().min(3, 'Enter the street, area or locality.').max(120),
-  landmark: z.string().trim().max(80),
-  city: z.string().trim().min(2, 'Enter the city.').max(60),
-  state: z.enum(STATES, { error: 'Select the state.' }),
-  type: z.enum(['home', 'work', 'other']),
+    .regex(/^[1-9]\d{5}$/, 'account:form.pincode'),
+  line1: z.string().trim().min(3, 'account:form.line1').max(120, TOO_LONG),
+  line2: z.string().trim().min(3, 'account:form.line2').max(120, TOO_LONG),
+  landmark: z.string().trim().max(80, TOO_LONG),
+  city: z.string().trim().min(2, 'account:form.city').max(60, TOO_LONG),
+  state: z.enum(STATES, { error: 'account:form.state' }),
+  type: z.enum(ADDRESS_TYPES),
   isDefault: z.boolean(),
 });
 
@@ -49,14 +54,28 @@ export const EMPTY_ADDRESS = {
   isDefault: false,
 };
 
-const addressStore = createPersistentStore('vs:addresses', []);
+/** Which saved address checkout uses (just its id, on this device). */
 const selectedStore = createPersistentStore('vs:address-selected', null);
 
-const newId = () =>
-  globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+const queryKey = (userId) => ['account', userId, 'addresses'];
+const fetchAddresses = () => apiClient.get('/account/addresses').then((r) => r.data);
+
+/** Only the fields the server takes. */
+const body = (values) => {
+  const { id: _id, ...rest } = values;
+  return Object.fromEntries(Object.keys(EMPTY_ADDRESS).map((key) => [key, rest[key]]));
+};
 
 export function useAddresses() {
-  const addresses = addressStore.useValue();
+  const { user } = useAuth();
+  const userId = user?.id;
+  const query = useQuery({
+    queryKey: queryKey(userId),
+    queryFn: fetchAddresses,
+    enabled: Boolean(userId),
+    staleTime: 5 * 60_000,
+  });
+  const addresses = query.data ?? [];
   const selectedId = selectedStore.useValue();
   const selected =
     addresses.find((a) => a.id === selectedId) ??
@@ -64,42 +83,52 @@ export function useAddresses() {
     addresses[0] ??
     null;
 
-  const save = useCallback((values, id) => {
-    const address = { ...values, id: id ?? newId() };
-    addressStore.set((list) => {
-      const next = id ? list.map((a) => (a.id === id ? address : a)) : [address, ...list];
-      // Exactly one default: this one if asked (or if it is the only address).
-      if (address.isDefault || next.length === 1) {
-        return next.map((a) => ({ ...a, isDefault: a.id === address.id }));
-      }
-      return next.some((a) => a.isDefault)
-        ? next
-        : next.map((a, i) => ({ ...a, isDefault: i === 0 }));
-    });
-    selectedStore.set(address.id);
-    return address;
-  }, []);
+  const apply = useCallback((list) => queryClient.setQueryData(queryKey(userId), list), [userId]);
 
-  const remove = useCallback((id) => {
-    addressStore.set((list) => {
-      const rest = list.filter((a) => a.id !== id);
-      if (rest.length && !rest.some((a) => a.isDefault)) rest[0] = { ...rest[0], isDefault: true };
-      return rest;
-    });
-    if (selectedStore.get() === id) selectedStore.set(null);
-  }, []);
+  /** Adds (no id) or edits an address; resolves to the saved one. Throws ApiError. */
+  const save = useCallback(
+    async (values, id) => {
+      const { data } = id
+        ? await apiClient.put(`/account/addresses/${id}`, body(values))
+        : await apiClient.post('/account/addresses', body(values));
+      apply(data);
+      // A new address is first in the list (newest first).
+      const address = id ? data.find((a) => a.id === id) : data[0];
+      selectedStore.set(address.id);
+      return address;
+    },
+    [apply],
+  );
+
+  const remove = useCallback(
+    async (id) => {
+      apply((await apiClient.delete(`/account/addresses/${id}`)).data);
+      if (selectedStore.get() === id) selectedStore.set(null);
+    },
+    [apply],
+  );
+
+  const setDefault = useCallback(
+    async (id) => apply((await apiClient.post(`/account/addresses/${id}/default`)).data),
+    [apply],
+  );
 
   const select = useCallback((id) => selectedStore.set(id), []);
 
-  const setDefault = useCallback((id) => {
-    addressStore.set((list) => list.map((a) => ({ ...a, isDefault: a.id === id })));
-  }, []);
-
-  return { addresses, selected, save, remove, select, setDefault };
+  return {
+    addresses,
+    isLoading: Boolean(userId) && query.isPending,
+    error: query.error,
+    selected,
+    save,
+    remove,
+    select,
+    setDefault,
+  };
 }
 
 /** "Flat 4B, Rose Apartments, MG Road, near City Mall, Indore, Madhya Pradesh 452001" */
-export const formatAddress = (a) =>
-  [a.line1, a.line2, a.landmark && `near ${a.landmark}`, a.city, `${a.state} ${a.pincode}`]
+export const formatAddress = (a, near = 'near') =>
+  [a.line1, a.line2, a.landmark && `${near} ${a.landmark}`, a.city, `${a.state} ${a.pincode}`]
     .filter(Boolean)
     .join(', ');

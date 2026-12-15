@@ -1,16 +1,18 @@
+import { useTranslation } from 'react-i18next';
 import { passwordStrength } from '@/features/auth/schemas';
 import { cn } from '@/utils/cn';
 
 const LEVELS = [
   null,
-  { label: 'Weak', color: 'bg-danger', text: 'text-danger' },
-  { label: 'Fair', color: 'bg-gold', text: 'text-gold-dark' },
-  { label: 'Good', color: 'bg-success/70', text: 'text-success' },
-  { label: 'Strong', color: 'bg-success', text: 'text-success' },
+  { key: 'weak', color: 'bg-danger', text: 'text-danger' },
+  { key: 'fair', color: 'bg-gold', text: 'text-gold-dark' },
+  { key: 'good', color: 'bg-success/70', text: 'text-success' },
+  { key: 'strong', color: 'bg-success', text: 'text-success' },
 ];
 
 /** Four-segment meter under the password field. */
 export function PasswordStrength({ password }) {
+  const { t } = useTranslation('account');
   const score = passwordStrength(password);
   if (!score) return null;
   const level = LEVELS[score];
@@ -27,7 +29,9 @@ export function PasswordStrength({ password }) {
           />
         ))}
       </div>
-      <span className={cn('w-12 text-right text-xs font-medium', level.text)}>{level.label}</span>
+      <span className={cn('min-w-12 text-right text-xs font-medium', level.text)}>
+        {t(`password.${level.key}`)}
+      </span>
     </div>
   );
 }

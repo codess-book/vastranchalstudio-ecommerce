@@ -2,8 +2,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { CheckCircle2, LinkIcon } from 'lucide-react';
 import { m } from 'motion/react';
+import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { Link, useSearchParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { AuthHeading } from '@/components/auth/AuthHeading';
 import { FormAlert } from '@/components/auth/FormAlert';
 import { PasswordInput } from '@/components/auth/PasswordInput';
@@ -11,6 +13,8 @@ import { PasswordStrength } from '@/components/auth/PasswordStrength';
 import { Button } from '@/components/ui/Button';
 import { resetPassword } from '@/features/auth/authApi';
 import { resetSchema } from '@/features/auth/schemas';
+import { setSessionUser } from '@/features/auth/session';
+import { apiErrorText, errorText } from '@/i18n';
 
 function Result({ icon: Icon, title, children, action }) {
   return (
@@ -25,9 +29,26 @@ function Result({ icon: Icon, title, children, action }) {
   );
 }
 
+/**
+ * The emailed link is /reset-password#<token>. The token sits after #, so
+ * browsers never send it to any server; it is read once and then taken out
+ * of the address bar, so it doesn't stay in the history.
+ */
+const tokenFromLink = () => {
+  const token = window.location.hash.slice(1);
+  return /^[\w-]{20,100}$/.test(token) ? token : null;
+};
+
 export default function ResetPasswordPage() {
-  const [params] = useSearchParams();
-  const token = params.get('token');
+  const { t } = useTranslation('account');
+  const [token] = useState(tokenFromLink);
+  useEffect(() => {
+    if (window.location.hash) {
+      const { pathname, search } = window.location;
+      window.history.replaceState(window.history.state, '', pathname + search);
+    }
+  }, []);
+
   const {
     register,
     handleSubmit,
@@ -39,46 +60,46 @@ export default function ResetPasswordPage() {
     mode: 'onTouched',
   });
   const password = useWatch({ control, name: 'password' });
-  const reset = useMutation({ mutationFn: resetPassword });
-
-  if (!token) {
-    return (
-      <Result
-        icon={LinkIcon}
-        title="This link has expired"
-        action={
-          <Button as={Link} to="/forgot-password" size="lg" fullWidth>
-            Request a new link
-          </Button>
-        }
-      >
-        Reset links work once and only for 30 minutes. Request a fresh one and we&apos;ll email it
-        right away.
-      </Result>
-    );
-  }
+  // The API signs the shopper in on this device once the password is set.
+  const reset = useMutation({ mutationFn: resetPassword, onSuccess: setSessionUser });
+  const expired = !token || reset.error?.code === 'RESET_LINK_INVALID';
 
   if (reset.isSuccess) {
     return (
       <Result
         icon={CheckCircle2}
-        title="Password updated"
+        title={t('reset.doneTitle')}
         action={
-          <Button as={Link} to="/login?method=email" size="lg" fullWidth>
-            Log in
+          <Button as={Link} to="/" size="lg" fullWidth>
+            {t('reset.continue')}
           </Button>
         }
       >
-        You can now log in with your new password. For your security, we&apos;ve logged you out on
-        other devices.
+        {t('reset.doneText')}
+      </Result>
+    );
+  }
+
+  if (expired) {
+    return (
+      <Result
+        icon={LinkIcon}
+        title={t('reset.expiredTitle')}
+        action={
+          <Button as={Link} to="/forgot-password" size="lg" fullWidth>
+            {t('reset.newLink')}
+          </Button>
+        }
+      >
+        {t('reset.expiredText')}
       </Result>
     );
   }
 
   return (
     <>
-      <AuthHeading eyebrow="Account help" title="Set a new password">
-        Choose something you haven&apos;t used here before.
+      <AuthHeading eyebrow={t('forgot.eyebrow')} title={t('reset.title')}>
+        {t('reset.text')}
       </AuthHeading>
       <form
         onSubmit={handleSubmit(({ password: value }) => reset.mutate({ token, password: value }))}
@@ -87,24 +108,23 @@ export default function ResetPasswordPage() {
       >
         <div className="space-y-2.5">
           <PasswordInput
-            label="New password"
+            label={t('fields.newPassword')}
             autoComplete="new-password"
-            autoFocus
-            hint="At least 8 characters, with a letter and a number."
-            error={errors.password?.message}
+            hint={t('password.hint')}
+            error={errorText(errors.password)}
             {...register('password')}
           />
           <PasswordStrength password={password} />
         </div>
         <PasswordInput
-          label="Confirm new password"
+          label={t('fields.confirmPassword')}
           autoComplete="new-password"
-          error={errors.confirm?.message}
+          error={errorText(errors.confirm)}
           {...register('confirm')}
         />
-        <FormAlert>{reset.error?.message}</FormAlert>
+        <FormAlert>{reset.error && apiErrorText(reset.error)}</FormAlert>
         <Button type="submit" size="lg" fullWidth loading={reset.isPending}>
-          Update password
+          {t('reset.submit')}
         </Button>
       </form>
     </>

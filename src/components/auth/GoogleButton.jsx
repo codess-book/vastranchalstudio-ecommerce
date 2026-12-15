@@ -1,65 +1,101 @@
-import { useMutation } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { Spinner } from '@/components/ui/Spinner';
 import { loginWithGoogle } from '@/features/auth/authApi';
+import { GOOGLE_ENABLED, loadGoogle, setGoogleHandler } from '@/features/auth/google';
+import { apiErrorText } from '@/i18n';
 import { cn } from '@/utils/cn';
 
-/** Google's four-colour "G" (required by Google's sign-in branding rules). */
-function GoogleG() {
-  return (
-    <svg viewBox="0 0 48 48" className="size-5" aria-hidden="true">
-      <path
-        fill="#FFC107"
-        d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"
-      />
-      <path
-        fill="#FF3D00"
-        d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"
-      />
-      <path
-        fill="#4CAF50"
-        d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"
-      />
-      <path
-        fill="#1976D2"
-        d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"
-      />
-    </svg>
-  );
-}
-
 /**
- * "Continue with Google". DEMO: signs in a sample Google account. Real
- * build: Google Identity Services popup -> ID token -> POST /auth/google.
+ * "Continue with Google", with Google's own button (Google Identity
+ * Services). Google gives us a signed ID token, the API checks it with
+ * Google and signs the shopper in. No secret is used in the browser.
+ * Renders nothing until VITE_GOOGLE_CLIENT_ID is set (GOOGLE_ENABLED).
  */
-export function GoogleButton({ onSuccess, onError, className }) {
-  const google = useMutation({
-    mutationFn: loginWithGoogle,
-    onSuccess: ({ data }) => onSuccess(data),
-    onError,
+export function GoogleButton({ onSuccess, className }) {
+  const { t, i18n } = useTranslation('account');
+  const slot = useRef(null);
+  const [status, setStatus] = useState('loading'); // loading | ready | failed
+  const [pending, setPending] = useState(false);
+
+  const onSuccessRef = useRef(onSuccess);
+  useEffect(() => {
+    onSuccessRef.current = onSuccess;
   });
 
+  useEffect(() => {
+    setGoogleHandler(async ({ credential }) => {
+      setPending(true);
+      try {
+        onSuccessRef.current(await loginWithGoogle(credential));
+      } catch (error) {
+        toast.error(apiErrorText(error));
+      } finally {
+        setPending(false);
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!GOOGLE_ENABLED) return undefined;
+    let cancelled = false;
+    loadGoogle()
+      .then((google) => {
+        if (cancelled || !slot.current) return;
+        // Google's button is 200–400px wide; fill the form up to that.
+        const width = Math.max(200, Math.min(400, Math.floor(slot.current.offsetWidth)));
+        slot.current.replaceChildren();
+        google.renderButton(slot.current, {
+          type: 'standard',
+          theme: 'outline',
+          size: 'large',
+          shape: 'rectangular',
+          text: 'continue_with',
+          logo_alignment: 'center',
+          width,
+          locale: i18n.resolvedLanguage === 'hi' ? 'hi' : 'en',
+        });
+        setStatus('ready');
+      })
+      .catch(() => !cancelled && setStatus('failed'));
+    return () => {
+      cancelled = true;
+    };
+  }, [i18n.resolvedLanguage]);
+
+  if (!GOOGLE_ENABLED) return null;
+
   return (
-    <button
-      type="button"
-      onClick={() => google.mutate()}
-      disabled={google.isPending}
-      className={cn(
-        'flex h-12 w-full items-center justify-center gap-3 border border-line bg-white text-sm font-medium text-ink',
-        'transition-colors hover:border-ink disabled:cursor-wait disabled:opacity-70',
-        className,
+    <div className={cn('relative', className)}>
+      <div
+        ref={slot}
+        className={cn(
+          'flex min-h-11 w-full justify-center',
+          (status !== 'ready' || pending) && 'pointer-events-none opacity-60',
+        )}
+      />
+      {(status === 'loading' || pending) && (
+        <div className="absolute inset-0 grid place-items-center" aria-live="polite">
+          <Spinner className="size-5" />
+          <span className="sr-only">{t('google.loading')}</span>
+        </div>
       )}
-    >
-      {google.isPending ? <Spinner className="size-4" /> : <GoogleG />}
-      Continue with Google
-    </button>
+      {status === 'failed' && (
+        <p role="status" className="text-center text-xs text-muted">
+          {t('google.failed')}
+        </p>
+      )}
+    </div>
   );
 }
 
-export function AuthDivider({ children = 'or' }) {
+export function AuthDivider({ children }) {
+  const { t } = useTranslation('account');
   return (
     <div className="flex items-center gap-4 text-[11px] tracking-[0.2em] text-muted uppercase">
       <span className="h-px flex-1 bg-line" />
-      {children}
+      {children ?? t('or')}
       <span className="h-px flex-1 bg-line" />
     </div>
   );

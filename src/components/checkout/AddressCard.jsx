@@ -1,4 +1,5 @@
 import { Pencil, Phone, Trash2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { formatAddress } from '@/features/checkout/addresses';
 import { cn } from '@/utils/cn';
 
@@ -7,6 +8,7 @@ import { cn } from '@/utils/cn';
  * (checkout); without, a plain card (address book).
  */
 export function AddressCard({ address, selected = false, onSelect, onEdit, onDelete, actions }) {
+  const { t } = useTranslation('account');
   const selectable = Boolean(onSelect);
   const Wrapper = selectable ? 'label' : 'div';
 
@@ -31,16 +33,16 @@ export function AddressCard({ address, selected = false, onSelect, onEdit, onDel
           <span className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-semibold text-ink">{address.name}</span>
             <span className="border border-line px-2 py-0.5 text-[10px] font-medium tracking-[0.15em] text-muted uppercase">
-              {address.type}
+              {t(`address.types.${address.type}`)}
             </span>
             {address.isDefault && (
               <span className="bg-gold-light/70 px-2 py-0.5 text-[10px] font-medium tracking-[0.15em] text-gold-dark uppercase">
-                Default
+                {t('address.default')}
               </span>
             )}
           </span>
           <span className="mt-2 block text-sm leading-relaxed text-muted">
-            {formatAddress(address)}
+            {formatAddress(address, t('address.near'))}
           </span>
           <span className="mt-2 flex items-center gap-1.5 text-sm text-ink">
             <Phone className="size-3.5 text-muted" />
@@ -55,7 +57,7 @@ export function AddressCard({ address, selected = false, onSelect, onEdit, onDel
           className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.15em] text-ink uppercase hover:text-gold-dark"
         >
           <Pencil className="size-3.5" />
-          Edit
+          {t('address.edit')}
         </button>
         <button
           type="button"
@@ -63,7 +65,7 @@ export function AddressCard({ address, selected = false, onSelect, onEdit, onDel
           className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.15em] text-muted uppercase hover:text-danger"
         >
           <Trash2 className="size-3.5" />
-          Remove
+          {t('address.remove')}
         </button>
         {actions}
       </div>

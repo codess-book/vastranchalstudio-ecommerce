@@ -7,11 +7,13 @@ import { AddressForm } from '@/components/checkout/AddressForm';
 import { OrderSummaryPanel } from '@/components/checkout/OrderSummaryPanel';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
+import { Spinner } from '@/components/ui/Spinner';
 import { useAppliedCoupon } from '@/features/cart/coupons';
 import { priceCart } from '@/features/cart/pricing';
 import { useCart } from '@/features/cart/useCart';
 import { useAddresses } from '@/features/checkout/addresses';
 import { useAuth } from '@/features/auth/session';
+import { apiErrorText } from '@/i18n';
 import { formatPrice } from '@/utils/format';
 
 const deliveryWindow = () => {
@@ -29,26 +31,32 @@ export default function AddressPage() {
   const cart = useCart();
   const { coupon } = useAppliedCoupon();
   const summary = priceCart(cart.items, coupon);
-  const { addresses, selected, save, remove, select } = useAddresses();
+  const { addresses, isLoading, selected, save, remove, select } = useAddresses();
   const { user } = useAuth();
   // A new address starts with the account's contact details.
   const contact = user ? { name: user.name, phone: user.phone, email: user.email } : {};
   // null = list view, 'new' = adding, an id = editing that address.
   const [editing, setEditing] = useState(null);
 
-  const showForm = addresses.length === 0 || editing !== null;
+  const showForm = !isLoading && (addresses.length === 0 || editing !== null);
   const editingAddress = addresses.find((a) => a.id === editing);
 
-  const onSave = (values) => {
-    save(values, editingAddress?.id);
-    setEditing(null);
-    toast.success(editingAddress ? 'Address updated' : 'Address saved');
+  // The form stays open if saving fails, so nothing typed is lost.
+  const onSave = async (values) => {
+    try {
+      await save(values, editingAddress?.id);
+      setEditing(null);
+      toast.success(editingAddress ? 'Address updated' : 'Address saved');
+    } catch (error) {
+      toast.error(apiErrorText(error));
+    }
   };
 
-  const onDelete = (address) => {
-    remove(address.id);
-    toast('Address removed');
-  };
+  const onDelete = (address) =>
+    remove(address.id).then(
+      () => toast('Address removed'),
+      (error) => toast.error(apiErrorText(error)),
+    );
 
   const proceed = () => {
     toast.dismiss();
@@ -69,7 +77,11 @@ export default function AddressPage() {
             </h1>
           </div>
 
-          {showForm ? (
+          {isLoading ? (
+            <div className="grid min-h-60 place-items-center border border-line bg-white">
+              <Spinner className="size-6" />
+            </div>
+          ) : showForm ? (
             <div className="border border-line bg-white p-5 sm:p-8">
               <AddressForm
                 key={editing ?? 'new'}

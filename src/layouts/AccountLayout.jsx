@@ -9,6 +9,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { m } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet } from 'react-router';
 import { toast } from 'sonner';
 import { Container } from '@/components/ui/Container';
@@ -18,15 +19,16 @@ import { useAddresses } from '@/features/checkout/addresses';
 import { useOrders } from '@/features/checkout/checkoutApi';
 import { isActive } from '@/features/checkout/orderStatus';
 import { useWishlist } from '@/features/wishlist/useWishlist';
+import { apiErrorText } from '@/i18n';
 import { cn } from '@/utils/cn';
 import { titleCase } from '@/utils/format';
 
 const NAV = [
-  { to: '/account', label: 'Overview', icon: LayoutGrid, end: true },
-  { to: '/account/orders', label: 'My orders', icon: Package },
-  { to: '/wishlist', label: 'Wishlist', icon: Heart },
-  { to: '/account/addresses', label: 'Addresses', icon: MapPin },
-  { to: '/account/profile', label: 'Profile & security', icon: UserRound },
+  { to: '/account', key: 'overview', icon: LayoutGrid, end: true },
+  { to: '/account/orders', key: 'orders', icon: Package },
+  { to: '/wishlist', key: 'wishlist', icon: Heart },
+  { to: '/account/addresses', key: 'addresses', icon: MapPin },
+  { to: '/account/profile', key: 'profile', icon: UserRound },
 ];
 
 const initials = (name = '') =>
@@ -74,17 +76,18 @@ function Stat({ to, value, label }) {
  * (a scrolling tab row on phones) beside the page.
  */
 export function AccountLayout() {
+  const { t } = useTranslation('account');
   const { user, logout } = useAuth();
   const { data: orders } = useOrders(user);
   const { count: wishlistCount } = useWishlist();
   const { addresses } = useAddresses();
-  const name = titleCase(user.name) || 'there';
-  const firstName = name.split(' ')[0];
+  const firstName = titleCase(user.name).split(' ')[0];
 
-  const signOut = () => {
-    logout();
-    toast('You have been logged out');
-  };
+  const signOut = () =>
+    logout().then(
+      () => toast(t('nav.loggedOut')),
+      (error) => toast.error(apiErrorText(error)),
+    );
 
   return (
     <>
@@ -108,10 +111,10 @@ export function AccountLayout() {
             <div className="min-w-0 pb-1">
               <p className="flex items-center gap-3 text-[11px] font-medium tracking-[0.3em] text-gold-dark uppercase">
                 <span aria-hidden="true" className="h-px w-8 bg-gold" />
-                My account
+                {t('nav.eyebrow')}
               </p>
               <h1 className="mt-2 font-serif text-4xl leading-tight font-light text-ink lg:text-5xl">
-                Hello, <em className="text-gold-dark">{firstName}</em>
+                {t('nav.hello')} <em className="text-gold-dark">{firstName}</em>
               </h1>
               <p className="mt-1.5 truncate text-sm text-muted">
                 {[user.phone && `+91 ${user.phone}`, user.email].filter(Boolean).join('  ·  ')}
@@ -128,19 +131,19 @@ export function AccountLayout() {
             <Stat
               to="/account/orders"
               value={orders?.filter(isActive).length}
-              label="In progress"
+              label={t('nav.inProgress')}
             />
-            <Stat to="/account/orders" value={orders?.length} label="Orders" />
-            <Stat to="/wishlist" value={wishlistCount} label="Wishlist" />
-            <Stat to="/account/addresses" value={addresses.length} label="Addresses" />
+            <Stat to="/account/orders" value={orders?.length} label={t('nav.orderCount')} />
+            <Stat to="/wishlist" value={wishlistCount} label={t('nav.wishlist')} />
+            <Stat to="/account/addresses" value={addresses.length} label={t('nav.addresses')} />
           </m.div>
         </Container>
       </section>
 
       <Container className="grid grid-cols-[minmax(0,1fr)] gap-8 py-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12 lg:py-12">
-        <nav aria-label="Account" className="min-w-0 lg:sticky lg:top-28 lg:self-start">
+        <nav aria-label={t('nav.eyebrow')} className="min-w-0 lg:sticky lg:top-28 lg:self-start">
           <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:border lg:border-line lg:bg-white lg:px-0 [&::-webkit-scrollbar]:hidden">
-            {NAV.map(({ to, label, icon: Icon, end }) => (
+            {NAV.map(({ to, key, icon: Icon, end }) => (
               <li key={to} className="shrink-0 lg:border-b lg:border-line">
                 <NavLink
                   to={to}
@@ -156,7 +159,7 @@ export function AccountLayout() {
                   }
                 >
                   <Icon className="size-4 shrink-0" />
-                  <span className="flex-1">{label}</span>
+                  <span className="flex-1">{t(`nav.${key}`)}</span>
                   <ChevronRight className="hidden size-4 text-muted/60 lg:block" />
                 </NavLink>
               </li>
@@ -169,7 +172,7 @@ export function AccountLayout() {
                 className="flex h-13 items-center gap-2.5 border-l-2 border-transparent px-5 text-sm text-muted transition-colors hover:bg-cream/60 hover:text-ink"
               >
                 <MessageCircle className="size-4" />
-                <span className="flex-1">Help & support</span>
+                <span className="flex-1">{t('nav.help')}</span>
               </a>
             </li>
             <li className="shrink-0">
@@ -179,7 +182,7 @@ export function AccountLayout() {
                 className="flex h-10 items-center gap-2.5 rounded-full border border-line bg-white px-4 text-xs font-medium whitespace-nowrap text-muted transition-colors hover:text-danger lg:h-13 lg:w-full lg:rounded-none lg:border-0 lg:border-l-2 lg:border-transparent lg:px-5 lg:text-sm"
               >
                 <LogOut className="size-4" />
-                Log out
+                {t('nav.logout')}
               </button>
             </li>
           </ul>

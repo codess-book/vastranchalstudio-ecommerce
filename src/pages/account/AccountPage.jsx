@@ -8,6 +8,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { m } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { PageTitle } from '@/components/account/OrderBits';
 import { OrderCard, OrderCardSkeleton } from '@/components/account/OrderCard';
@@ -19,30 +20,18 @@ import { isActive } from '@/features/checkout/orderStatus';
 import { formatDate } from '@/utils/format';
 
 const TILES = [
-  {
-    to: '/account/orders',
-    icon: Package,
-    title: 'My orders',
-    text: 'Track, cancel or return your orders',
-  },
-  { to: '/wishlist', icon: Heart, title: 'Wishlist', text: 'Pieces you saved for later' },
-  { to: '/account/addresses', icon: MapPin, title: 'Addresses', text: 'Manage where we deliver' },
-  {
-    to: '/account/profile',
-    icon: UserRound,
-    title: 'Profile & security',
-    text: 'Name, mobile, email and password',
-  },
-  { to: '/cart', icon: ShoppingBag, title: 'My bag', text: 'Pick up where you left off' },
-  {
-    href: site.whatsappHref,
-    icon: MessageCircle,
-    title: 'Help & support',
-    text: 'Chat with us on WhatsApp',
-  },
+  { key: 'orders', to: '/account/orders', icon: Package },
+  { key: 'wishlist', to: '/wishlist', icon: Heart },
+  { key: 'addresses', to: '/account/addresses', icon: MapPin },
+  { key: 'profile', to: '/account/profile', icon: UserRound },
+  { key: 'bag', to: '/cart', icon: ShoppingBag },
+  { key: 'help', href: site.whatsappHref, icon: MessageCircle },
 ];
 
-function Tile({ to, href, icon: Icon, title, text, index }) {
+function Tile({ to, href, icon: Icon, tileKey, index }) {
+  const { t } = useTranslation('account');
+  const title = t(`overview.tiles.${tileKey}.title`);
+  const text = t(`overview.tiles.${tileKey}.text`);
   const content = (
     <>
       <span className="grid size-11 place-items-center rounded-full bg-cream text-gold-dark transition-colors group-hover:bg-primary group-hover:text-gold">
@@ -77,6 +66,7 @@ function Tile({ to, href, icon: Icon, title, text, index }) {
 }
 
 export default function AccountPage() {
+  const { t } = useTranslation('account');
   const { user } = useAuth();
   const { data: orders, isPending } = useOrders(user);
   const latest = orders?.find(isActive) ?? orders?.[0];
@@ -85,14 +75,14 @@ export default function AccountPage() {
     <div className="space-y-12">
       <section>
         <PageTitle
-          title={latest && isActive(latest) ? 'On its way' : 'Latest order'}
+          title={t(latest && isActive(latest) ? 'overview.onItsWay' : 'overview.latest')}
           action={
             orders?.length > 1 && (
               <Link
                 to="/account/orders"
                 className="text-xs font-medium tracking-[0.18em] text-gold-dark uppercase hover:text-ink"
               >
-                All orders ({orders.length})
+                {t('overview.all', { count: orders.length })}
               </Link>
             )
           }
@@ -104,31 +94,35 @@ export default function AccountPage() {
         ) : (
           <div className="flex flex-col items-start gap-4 border border-dashed border-gold/50 bg-white p-8 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="font-serif text-2xl text-ink">Your first order is waiting</p>
-              <p className="mt-1 text-sm text-muted">
-                Explore the newest sarees, kurta sets and more.
-              </p>
+              <p className="font-serif text-2xl text-ink">{t('overview.firstTitle')}</p>
+              <p className="mt-1 text-sm text-muted">{t('overview.firstText')}</p>
             </div>
             <Button as={Link} to="/collections/new-arrivals">
-              Shop new arrivals
+              {t('overview.shopNew')}
             </Button>
           </div>
         )}
       </section>
 
       <section>
-        <PageTitle title="Quick links" />
+        <PageTitle title={t('overview.quick')} />
         <ul className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
           {TILES.map((tile, index) => (
-            <Tile key={tile.title} index={index} {...tile} />
+            <Tile
+              key={tile.key}
+              tileKey={tile.key}
+              index={index}
+              to={tile.to}
+              href={tile.href}
+              icon={tile.icon}
+            />
           ))}
         </ul>
       </section>
 
       {user.createdAt && (
         <p className="text-center text-xs tracking-wide text-muted">
-          Member since {formatDate(user.createdAt)} · Thank you for being part of the Vastranchal
-          circle.
+          {t('overview.member', { date: formatDate(user.createdAt) })}
         </p>
       )}
     </div>

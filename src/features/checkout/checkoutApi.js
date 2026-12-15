@@ -162,7 +162,8 @@ const DEMO_ADDRESS = {
 export async function fetchOrders(user) {
   await wait(400);
   let orders = orderStore.get();
-  if (!orders.some((o) => o.userId === user.id && o.demo)) {
+  // Sample order history, only in development: real shoppers never see made-up orders.
+  if (import.meta.env.DEV && !orders.some((o) => o.userId === user.id && o.demo)) {
     const address = { ...DEMO_ADDRESS, name: user.name || DEMO_ADDRESS.name };
     if (user.phone) address.phone = user.phone;
     orderStore.set((all) => [...all, ...seedDemoOrders(user.id, address)]);
