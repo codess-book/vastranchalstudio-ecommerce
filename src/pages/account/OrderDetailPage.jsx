@@ -1,4 +1,4 @@
-import { ArrowLeft, FileText, MessageCircle, RotateCcw, Star, Truck } from 'lucide-react';
+import { ArrowLeft, CircleX, FileText, MessageCircle, RotateCcw, Star, Truck } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
@@ -12,7 +12,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { site } from '@/config/site';
 import { formatAddress } from '@/features/checkout/addresses';
-import { canCancel, RETURNS_ONLINE, useOrder } from '@/features/checkout/checkoutApi';
+import { canCancel, canReturn, useOrder } from '@/features/checkout/checkoutApi';
 import { RETURN_DAYS, returnDaysLeft } from '@/features/checkout/orderStatus';
 import { colorName, sizeLine } from '@/i18n/words';
 import { formatDateTime, formatDay, formatPrice } from '@/utils/format';
@@ -113,6 +113,17 @@ export default function OrderDetailPage() {
               <FileText className="size-4" /> {t('detail.invoice')}
             </Button>
           )}
+          {canCancel(order) && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCancelling(true)}
+              title={t('detail.cancelUntil')}
+              className="hover:border-danger hover:text-danger"
+            >
+              <CircleX className="size-4" /> {t('cancel.confirm')}
+            </Button>
+          )}
           <Button
             as="a"
             href={helpLink(order, 'question about my order')}
@@ -126,13 +137,13 @@ export default function OrderDetailPage() {
         </div>
       </div>
 
-      {order.returnRequest && (
+      {order.returns.length > 0 && (
         <div className="mb-6">
           <ReturnStatus order={order} />
         </div>
       )}
 
-      {daysLeft > 0 && !order.returnRequest && (
+      {canReturn(order) && (
         <div className="mb-6 flex flex-col gap-4 border border-gold/40 bg-gold-light/30 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
             <RotateCcw className="mt-0.5 size-5 shrink-0 text-gold-dark" />
@@ -145,21 +156,9 @@ export default function OrderDetailPage() {
               </p>
             </div>
           </div>
-          {RETURNS_ONLINE ? (
-            <Button as={Link} to={`/account/orders/${order.id}/return`} size="sm">
-              {t('detail.requestReturn')}
-            </Button>
-          ) : (
-            <Button
-              as="a"
-              href={helpLink(order, 'return or exchange')}
-              target="_blank"
-              rel="noreferrer"
-              size="sm"
-            >
-              <MessageCircle className="size-4" /> {t('detail.returnOnWhatsApp')}
-            </Button>
-          )}
+          <Button as={Link} to={`/account/orders/${order.id}/return`} size="sm">
+            <RotateCcw className="size-4" /> {t('detail.requestReturn')}
+          </Button>
         </div>
       )}
 
@@ -264,19 +263,6 @@ export default function OrderDetailPage() {
           </SectionCard>
 
           <PriceSummary summary={order.summary} />
-
-          {canCancel(order) && (
-            <div className="text-center">
-              <button
-                type="button"
-                onClick={() => setCancelling(true)}
-                className="text-xs font-medium tracking-[0.18em] text-muted uppercase underline-offset-4 hover:text-danger hover:underline"
-              >
-                {t('cancel.confirm')}
-              </button>
-              <p className="mt-1 text-[11px] text-muted">{t('detail.cancelUntil')}</p>
-            </div>
-          )}
         </div>
       </div>
 

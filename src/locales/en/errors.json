@@ -59,5 +59,22 @@
   "PAYMENT_REFUNDED_SOLD_OUT": "The pieces sold out while you were paying. Your full payment is on its way back (5–7 working days).",
   "ORDER_ALREADY_PAID": "This order is already paid.",
   "PAYMENT_SCRIPT_FAILED": "Razorpay could not open. Check your internet and try again.",
-  "PAYMENT_WINDOW_CLOSED": "Payment not finished."
+  "PAYMENT_WINDOW_CLOSED": "Payment not finished.",
+  "RETURN_NOT_DELIVERED": "Returns open once your order is delivered.",
+  "RETURN_WINDOW_CLOSED": "The {{days}}-day return window for this order has closed.",
+  "UPI_REQUIRED": "Enter your UPI ID for the refund.",
+  "UPI_FORMAT": "Enter a valid UPI ID, like name@okhdfcbank.",
+  "RETURN_PHOTO_REQUIRED": "Please add a photo of the issue.",
+  "PHOTO_NOT_UPLOADED": "A photo did not upload. Please add it again.",
+  "PHOTO_UPLOAD_FAILED": "A photo could not be uploaded. Please try again.",
+  "RETURN_LINE_TWICE": "Each item can be chosen once.",
+  "RETURN_LINE_UNKNOWN": "This item is not in the order.",
+  "RETURN_QUANTITY_TOO_HIGH": "Only {{max}} of this item can be returned.",
+  "RETURN_ALREADY_REQUESTED": "A return for this item is already in.",
+  "RETURN_TRY_AGAIN": "Please try again.",
+  "RETURN_CANT_WITHDRAW": "The pickup is already on its way, so this can no longer be withdrawn.",
+  "RETURN_NOT_FOUND": "Return not found.",
+  "RETURN_ITEMS_REQUIRED": "Choose at least one item.",
+  "RETURN_REASON_REQUIRED": "Choose a reason for each item.",
+  "RETURN_PHOTOS_MAX": "Up to 4 photos."
 }

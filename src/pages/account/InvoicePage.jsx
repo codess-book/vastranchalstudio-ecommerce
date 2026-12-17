@@ -198,8 +198,8 @@ export default function InvoicePage() {
 
         <footer className="mt-10 border-t border-line pt-4 text-[10px] leading-relaxed text-muted">
           <p>
-            Prices are inclusive of GST. Tax is not payable on reverse charge. Returns and exchanges
-            within the window in our Returns &amp; Exchange policy.
+            Prices are inclusive of GST. Tax is not payable on reverse charge. Returns within the
+            window in our Returns &amp; Refunds policy.
           </p>
           <p className="mt-1">
             This is a computer-generated invoice and does not need a signature.

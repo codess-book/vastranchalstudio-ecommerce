@@ -65,14 +65,10 @@ export function orderTimeline(order) {
   }));
 }
 
-/** Days left to request a return or exchange (0 when the window has closed). */
+/** Days left to ask for a return (0 when the window has closed), from the server. */
 export { RETURN_DAYS } from '@/config/commerce';
-import { RETURN_DAYS } from '@/config/commerce';
-export function returnDaysLeft(order) {
-  if (order.status !== 'delivered' || !order.deliveredAt) return 0;
-  const elapsed = (Date.now() - new Date(order.deliveredAt).getTime()) / 86_400_000;
-  return Math.max(0, Math.ceil(RETURN_DAYS - elapsed));
-}
+export const returnDaysLeft = (order) =>
+  order.returnWindow?.open ? order.returnWindow.daysLeft : 0;
 
 /** One-line headline for an order card, in the shopper's language. */
 export function orderHeadline(order, day, t) {
@@ -94,21 +90,19 @@ export function orderHeadline(order, day, t) {
   }
 }
 
-/** Why a shopper sends something back. Some need photos as proof. */
+/**
+ * Why a shopper sends something back (codes as the server keeps them; words
+ * in orders:returns.reasons). Some need a photo as proof.
+ */
 export const RETURN_REASONS = [
-  { value: 'size-small', label: 'Too small' },
-  { value: 'size-large', label: 'Too large' },
-  { value: 'not-as-pictured', label: 'Looks different from the photos' },
-  { value: 'quality', label: 'Not happy with the quality' },
-  { value: 'damaged', label: 'Arrived damaged or defective', needsPhoto: true },
-  { value: 'wrong-item', label: 'Received the wrong item', needsPhoto: true },
-  { value: 'changed-mind', label: 'Changed my mind' },
+  { value: 'size-small' },
+  { value: 'size-large' },
+  { value: 'not-as-pictured' },
+  { value: 'quality' },
+  { value: 'damaged', needsPhoto: true },
+  { value: 'wrong-item', needsPhoto: true },
+  { value: 'changed-mind' },
 ];
 
-export const RETURN_STEPS = [
-  { key: 'requested', label: 'Request received' },
-  { key: 'pickup_scheduled', label: 'Pickup scheduled' },
-  { key: 'picked_up', label: 'Picked up' },
-  { key: 'quality_check', label: 'Quality check' },
-  { key: 'completed', label: 'Refund / exchange done' },
-];
+/** The steps of a return on the order page (words in orders:returns.steps). */
+export const RETURN_STEPS = ['requested', 'pickup_scheduled', 'picked_up', 'completed'];

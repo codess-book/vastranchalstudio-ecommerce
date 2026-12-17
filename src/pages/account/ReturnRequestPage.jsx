@@ -1,6 +1,16 @@
-import { ArrowLeft, Camera, Check, ImagePlus, MapPin, RotateCcw, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  Camera,
+  Check,
+  ImagePlus,
+  LoaderCircle,
+  MapPin,
+  RotateCcw,
+  X,
+} from 'lucide-react';
 import { AnimatePresence, m } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { SectionCard } from '@/components/account/OrderBits';
@@ -10,40 +20,48 @@ import { Input } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { REFUND_DAYS } from '@/config/commerce';
 import { formatAddress } from '@/features/checkout/addresses';
-import { RETURNS_ONLINE, useOrder, useRequestReturn } from '@/features/checkout/checkoutApi';
+import {
+  canReturn,
+  returnableOf,
+  uploadReturnPhoto,
+  useOrder,
+  useRequestReturn,
+} from '@/features/checkout/checkoutApi';
 import { RETURN_REASONS, returnDaysLeft } from '@/features/checkout/orderStatus';
+import { apiErrorText } from '@/i18n';
+import { colorName, sizeLine } from '@/i18n/words';
 import { cn } from '@/utils/cn';
 import { formatPrice } from '@/utils/format';
 
 const MAX_PHOTOS = 4;
-const UPI_PATTERN = /^[\w.-]{2,}@[a-z]{2,}$/i;
+const MAX_PHOTO_MB = 10;
+// Same rule as the server's (config/returns.js).
+const UPI_PATTERN = /^[\w.-]{2,256}@[a-z][a-z0-9]{1,63}$/i;
 
-function Segmented({ value, onChange, options }) {
-  return (
-    <div className="inline-grid grid-cols-2 border border-line bg-cream/60 p-1">
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={value === option.value}
-          onClick={() => onChange(option.value)}
-          className={cn(
-            'h-9 px-4 text-xs font-medium tracking-wide transition-colors',
-            value === option.value ? 'bg-primary text-cream' : 'text-muted hover:text-ink',
-          )}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
-  );
+/** What goes back for these pieces: their price less their share of the coupon (as the server works it out). */
+function refundFor(order, line, quantity) {
+  const gross = line.price * quantity;
+  const { couponDiscount, subtotal } = order.summary;
+  if (!couponDiscount || !subtotal) return gross;
+  return Math.max(0, gross - Math.round((couponDiscount * gross) / subtotal));
 }
 
-/** One order line: tick it, then choose return/exchange, size and reason. */
-function LineChoice({ line, choice, onChange, showErrors }) {
+/** One order line: tick it, then choose how many and why. */
+function LineChoice({ line, left, choice, onChange, showErrors }) {
+  const { t } = useTranslation('orders');
   const selected = Boolean(choice);
-  const otherSizes = line.sizes?.filter((s) => s !== line.size) ?? [];
-  const canExchange = otherSizes.length > 0;
+
+  if (left === 0) {
+    return (
+      <div className="flex gap-4 border border-line p-4 opacity-60">
+        <img src={line.image} alt="" className="aspect-[3/4] w-16 shrink-0 object-cover" />
+        <span className="min-w-0 flex-1 text-sm">
+          <span className="block text-ink">{line.name}</span>
+          <span className="mt-1 block text-xs text-muted">{t('returns.form.alreadyIn')}</span>
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div className={cn('border transition-colors', selected ? 'border-primary' : 'border-line')}>
@@ -52,11 +70,7 @@ function LineChoice({ line, choice, onChange, showErrors }) {
           type="checkbox"
           checked={selected}
           onChange={(event) =>
-            onChange(
-              event.target.checked
-                ? { action: 'return', reason: '', exchangeSize: '', quantity: line.quantity }
-                : null,
-            )
+            onChange(event.target.checked ? { reason: '', quantity: left } : null)
           }
           className="mt-1 size-4 shrink-0 accent-primary"
         />
@@ -68,8 +82,9 @@ function LineChoice({ line, choice, onChange, showErrors }) {
         <span className="min-w-0 flex-1 text-sm">
           <span className="block text-ink">{line.name}</span>
           <span className="mt-1 block text-xs text-muted">
-            Size {line.size}
-            {line.color && ` · ${line.color}`} · Qty {line.quantity}
+            {sizeLine(line.size)}
+            {line.color && ` · ${colorName(line.color)}`} ·{' '}
+            {t('line.qty', { count: line.quantity })}
           </span>
           <span className="mt-1 block font-medium text-ink">{formatPrice(line.price)}</span>
         </span>
@@ -84,68 +99,21 @@ function LineChoice({ line, choice, onChange, showErrors }) {
             className="overflow-hidden"
           >
             <div className="space-y-5 border-t border-line bg-cream/30 p-4 sm:pl-12">
-              <div className="flex flex-wrap items-center gap-4">
-                {canExchange ? (
-                  <Segmented
-                    value={choice.action}
-                    onChange={(action) => onChange({ ...choice, action, exchangeSize: '' })}
-                    options={[
-                      { value: 'return', label: 'Return for refund' },
-                      { value: 'exchange', label: 'Exchange size' },
-                    ]}
-                  />
-                ) : (
-                  <p className="flex items-center gap-2 text-xs text-muted">
-                    <RotateCcw className="size-3.5 text-gold-dark" />
-                    Return for refund
-                    {line.size === 'Free Size' && ' · one size, so no size exchange'}
-                  </p>
-                )}
-                {line.quantity > 1 && (
-                  <label className="flex items-center gap-2 text-xs text-muted">
-                    Quantity
-                    <select
-                      value={choice.quantity}
-                      onChange={(event) =>
-                        onChange({ ...choice, quantity: Number(event.target.value) })
-                      }
-                      className="h-9 border border-line bg-white px-2 text-sm text-ink"
-                    >
-                      {Array.from({ length: line.quantity }, (_, i) => i + 1).map((n) => (
-                        <option key={n}>{n}</option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-              </div>
-
-              {choice.action === 'exchange' && (
-                <div>
-                  <p className="mb-2 text-xs font-medium tracking-wide text-ink">New size</p>
-                  <div className="flex flex-wrap gap-2">
-                    {otherSizes.map((size) => (
-                      <button
-                        key={size}
-                        type="button"
-                        aria-pressed={choice.exchangeSize === size}
-                        onClick={() => onChange({ ...choice, exchangeSize: size })}
-                        className={cn(
-                          'h-10 min-w-11 rounded-full border px-4 text-sm font-medium transition-colors',
-                          choice.exchangeSize === size
-                            ? 'border-primary bg-primary text-white'
-                            : 'border-line bg-white text-ink hover:border-primary',
-                        )}
-                      >
-                        {size}
-                      </button>
+              {left > 1 && (
+                <label className="flex items-center gap-2 text-xs text-muted">
+                  {t('returns.form.quantity')}
+                  <select
+                    value={choice.quantity}
+                    onChange={(event) =>
+                      onChange({ ...choice, quantity: Number(event.target.value) })
+                    }
+                    className="h-9 border border-line bg-white px-2 text-sm text-ink"
+                  >
+                    {Array.from({ length: left }, (_, i) => i + 1).map((n) => (
+                      <option key={n}>{n}</option>
                     ))}
-                  </div>
-                  {showErrors && !choice.exchangeSize && (
-                    <p role="alert" className="mt-2 text-xs text-danger">
-                      Choose the size you want instead.
-                    </p>
-                  )}
-                </div>
+                  </select>
+                </label>
               )}
 
               <div className="flex flex-col gap-1.5">
@@ -153,7 +121,7 @@ function LineChoice({ line, choice, onChange, showErrors }) {
                   htmlFor={`reason-${line.id}`}
                   className="text-xs font-medium tracking-wide text-ink"
                 >
-                  Reason
+                  {t('returns.form.reason')}
                 </label>
                 <select
                   id={`reason-${line.id}`}
@@ -165,17 +133,17 @@ function LineChoice({ line, choice, onChange, showErrors }) {
                   )}
                 >
                   <option value="" disabled>
-                    Choose a reason
+                    {t('returns.form.chooseReason')}
                   </option>
                   {RETURN_REASONS.map((reason) => (
                     <option key={reason.value} value={reason.value}>
-                      {reason.label}
+                      {t(`returns.reasons.${reason.value}`)}
                     </option>
                   ))}
                 </select>
                 {showErrors && !choice.reason && (
                   <p role="alert" className="text-xs text-danger">
-                    Please tell us why.
+                    {t('returns.form.tellWhy')}
                   </p>
                 )}
               </div>
@@ -187,42 +155,64 @@ function LineChoice({ line, choice, onChange, showErrors }) {
   );
 }
 
-/** Photo picker with previews (object URLs freed on remove / leave). */
+/**
+ * Photos go up as soon as they are picked, so sending the request is quick.
+ * Each shows a spinner until Cloudinary has it.
+ */
 function PhotoPicker({ photos, setPhotos, required, showErrors }) {
-  const inputRef = useRef(null);
-  const latest = useRef(photos);
-  useEffect(() => {
-    latest.current = photos;
-  }, [photos]);
-  useEffect(() => () => latest.current.forEach((p) => URL.revokeObjectURL(p.url)), []);
+  const { t } = useTranslation('orders');
+  const [inputKey, setInputKey] = useState(0);
 
   const add = (files) => {
     const room = MAX_PHOTOS - photos.length;
-    const picked = [...files]
-      .filter((file) => file.type.startsWith('image/') && file.size <= 8 * 1024 * 1024)
-      .slice(0, room)
-      .map((file) => ({ name: file.name, url: URL.createObjectURL(file) }));
-    setPhotos([...photos, ...picked]);
-  };
-  const remove = (index) => {
-    URL.revokeObjectURL(photos[index].url);
-    setPhotos(photos.filter((_, i) => i !== index));
+    const picked = [...files].filter((file) => file.type.startsWith('image/')).slice(0, room);
+    const tooBig = picked.filter((file) => file.size > MAX_PHOTO_MB * 1024 * 1024);
+    if (tooBig.length) toast.error(t('returns.form.photoTooBig', { mb: MAX_PHOTO_MB }));
+    for (const file of picked.filter((f) => !tooBig.includes(f))) {
+      const key = `${file.name}-${file.size}-${Math.random()}`;
+      const preview = URL.createObjectURL(file);
+      setPhotos((all) => [...all, { key, preview, uploading: true }]);
+      uploadReturnPhoto(file)
+        .then((saved) =>
+          setPhotos((all) =>
+            all.map((p) => (p.key === key ? { ...p, ...saved, uploading: false } : p)),
+          ),
+        )
+        .catch(() => {
+          toast.error(t('returns.form.photoFailed'));
+          URL.revokeObjectURL(preview);
+          setPhotos((all) => all.filter((p) => p.key !== key));
+        });
+    }
+    setInputKey((k) => k + 1);
   };
 
+  const remove = (photo) => {
+    URL.revokeObjectURL(photo.preview);
+    setPhotos((all) => all.filter((p) => p.key !== photo.key));
+  };
+
+  const missing = showErrors && required && !photos.length;
   return (
     <div>
       <div className="flex flex-wrap gap-3">
         {photos.map((photo, index) => (
-          <div key={photo.url} className="relative">
+          <div key={photo.key} className="relative">
             <img
-              src={photo.url}
-              alt={photo.name}
-              className="size-20 border border-line object-cover"
+              src={photo.preview}
+              alt={t('returns.form.photo', { n: index + 1 })}
+              className={cn(
+                'size-20 border border-line object-cover',
+                photo.uploading && 'opacity-50',
+              )}
             />
+            {photo.uploading && (
+              <LoaderCircle className="absolute inset-0 m-auto size-6 animate-spin text-ink" />
+            )}
             <button
               type="button"
-              onClick={() => remove(index)}
-              aria-label={`Remove ${photo.name}`}
+              onClick={() => remove(photo)}
+              aria-label={t('returns.form.removePhoto', { n: index + 1 })}
               className="absolute -top-2 -right-2 grid size-6 place-items-center rounded-full bg-ink text-white"
             >
               <X className="size-3.5" />
@@ -230,45 +220,36 @@ function PhotoPicker({ photos, setPhotos, required, showErrors }) {
           </div>
         ))}
         {photos.length < MAX_PHOTOS && (
-          <button
-            type="button"
-            onClick={() => inputRef.current?.click()}
+          <label
             className={cn(
-              'flex size-20 flex-col items-center justify-center gap-1 border border-dashed text-[10px] tracking-wide text-muted uppercase transition-colors hover:border-gold hover:text-ink',
-              showErrors && required && !photos.length ? 'border-danger' : 'border-gold/50',
+              'flex size-20 cursor-pointer flex-col items-center justify-center gap-1 border border-dashed text-[10px] tracking-wide text-muted uppercase transition-colors hover:border-gold hover:text-ink',
+              missing ? 'border-danger' : 'border-gold/50',
             )}
           >
             <ImagePlus className="size-5" />
-            Add
-          </button>
+            {t('returns.form.addPhoto')}
+            <input
+              key={inputKey}
+              type="file"
+              accept="image/*"
+              multiple
+              className="sr-only"
+              onChange={(event) => add(event.target.files)}
+            />
+          </label>
         )}
       </div>
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        multiple
-        hidden
-        onChange={(event) => {
-          add(event.target.files);
-          event.target.value = '';
-        }}
-      />
-      <p
-        className={cn(
-          'mt-2 text-xs',
-          showErrors && required && !photos.length ? 'text-danger' : 'text-muted',
-        )}
-      >
+      <p className={cn('mt-2 text-xs', missing ? 'text-danger' : 'text-muted')}>
         {required
-          ? 'Photos are needed for damaged or wrong items: show the issue and the label.'
-          : 'Optional. Up to 4 photos, 8 MB each.'}
+          ? t('returns.form.photoNeeded')
+          : t('returns.form.photoOptional', { max: MAX_PHOTOS })}
       </p>
     </div>
   );
 }
 
 export default function ReturnRequestPage() {
+  const { t } = useTranslation('orders');
   const { orderId } = useParams();
   const navigate = useNavigate();
   const { data: order, isPending, error } = useOrder(orderId);
@@ -280,7 +261,7 @@ export default function ReturnRequestPage() {
   const [showErrors, setShowErrors] = useState(false);
 
   if (isPending) return <Skeleton className="h-96 w-full" />;
-  if (!RETURNS_ONLINE || error || !order || order.returnRequest || returnDaysLeft(order) <= 0) {
+  if (error || !order || !canReturn(order)) {
     return <Navigate to={`/account/orders/${orderId}`} replace />;
   }
 
@@ -289,34 +270,37 @@ export default function ReturnRequestPage() {
   const needsPhoto = picked.some(
     ([, c]) => RETURN_REASONS.find((r) => r.value === c.reason)?.needsPhoto,
   );
-  const refund = picked
-    .filter(([, c]) => c.action === 'return')
-    .reduce((sum, [id, c]) => sum + lines.get(id).price * c.quantity, 0);
+  const refund = picked.reduce(
+    (sum, [id, c]) => sum + refundFor(order, lines.get(id), c.quantity),
+    0,
+  );
   const cod = order.paymentMethod === 'cod';
   const daysLeft = returnDaysLeft(order);
+  const uploading = photos.some((p) => p.uploading);
+  const upiOk = UPI_PATTERN.test(upi.trim());
 
   const problems = [
-    !picked.length && 'Choose at least one item.',
-    picked.some(([, c]) => !c.reason || (c.action === 'exchange' && !c.exchangeSize)) &&
-      'Complete the details for each item.',
-    needsPhoto && !photos.length && 'Add at least one photo.',
-    cod && refund > 0 && !UPI_PATTERN.test(upi.trim()) && 'Enter a valid UPI ID for your refund.',
+    !picked.length && t('returns.form.problems.items'),
+    picked.some(([, c]) => !c.reason) && t('returns.form.problems.reasons'),
+    needsPhoto && !photos.length && t('returns.form.problems.photo'),
+    cod && !upiOk && t('returns.form.problems.upi'),
   ].filter(Boolean);
 
   const send = () => {
     setShowErrors(true);
-    if (problems.length) return;
+    if (problems.length || uploading) return;
     submit.mutate(
       {
-        orderId: order.id,
-        items: picked.map(([lineId, c]) => ({ lineId, ...c })),
+        number: order.number,
+        items: picked.map(([lineId, c]) => ({ lineId, quantity: c.quantity, reason: c.reason })),
         comment: comment.trim(),
-        photos: photos.map((p) => p.name),
-        refundUpi: upi.trim(),
+        photos: photos.map(({ url, publicId }) => ({ url, publicId })),
+        upi: cod ? upi.trim() : undefined,
       },
       {
         onSuccess: () => {
-          toast.success("Request received. We'll confirm your pickup within 24 hours.");
+          photos.forEach((p) => URL.revokeObjectURL(p.preview));
+          toast.success(t('returns.form.sent'));
           navigate(`/account/orders/${order.id}`, { replace: true });
         },
       },
@@ -329,27 +313,35 @@ export default function ReturnRequestPage() {
         to={`/account/orders/${order.id}`}
         className="inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.2em] text-muted uppercase hover:text-ink"
       >
-        <ArrowLeft className="size-4" /> Order #{order.id}
+        <ArrowLeft className="size-4" /> {t('returns.form.back', { number: order.id })}
       </Link>
       <div className="mt-5 mb-8">
-        <h2 className="font-serif text-3xl font-light text-ink">Return or exchange</h2>
+        <h2 className="font-serif text-3xl font-light text-ink">{t('returns.form.title')}</h2>
         <p className="mt-1 text-sm text-muted">
-          {daysLeft} {daysLeft === 1 ? 'day' : 'days'} left to request. Items must be unused, with
-          tags.{' '}
-          <Link to="/pages/returns" className="text-gold-dark underline-offset-4 hover:underline">
-            Read the policy
-          </Link>
+          <Trans
+            t={t}
+            i18nKey="returns.form.intro"
+            count={daysLeft}
+            components={[
+              <Link
+                key="policy"
+                to="/pages/returns"
+                className="text-gold-dark underline-offset-4 hover:underline"
+              />,
+            ]}
+          />
         </p>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-6">
-          <SectionCard title="1 · Choose items">
+          <SectionCard title={t('returns.form.step1')}>
             <div className="space-y-3">
               {order.items.map((line) => (
                 <LineChoice
                   key={line.id}
                   line={line}
+                  left={returnableOf(order, line.id)}
                   choice={choices[line.id]}
                   showErrors={showErrors}
                   onChange={(choice) => setChoices((all) => ({ ...all, [line.id]: choice }))}
@@ -358,7 +350,7 @@ export default function ReturnRequestPage() {
             </div>
           </SectionCard>
 
-          <SectionCard title="2 · Photos & notes">
+          <SectionCard title={t('returns.form.step2')}>
             <div className="space-y-5">
               <PhotoPicker
                 photos={photos}
@@ -371,7 +363,7 @@ export default function ReturnRequestPage() {
                   htmlFor="return-comment"
                   className="text-xs font-medium tracking-wide text-ink"
                 >
-                  Anything else we should know? (optional)
+                  {t('returns.form.comment')}
                 </label>
                 <textarea
                   id="return-comment"
@@ -385,19 +377,17 @@ export default function ReturnRequestPage() {
             </div>
           </SectionCard>
 
-          {cod && refund > 0 && (
-            <SectionCard title="3 · Refund to">
+          {cod && (
+            <SectionCard title={t('returns.form.step3')}>
               <Input
-                label="Your UPI ID"
-                placeholder="name@okbank"
+                label={t('returns.form.upi')}
+                placeholder="name@okhdfcbank"
                 value={upi}
+                autoComplete="off"
+                inputMode="email"
                 onChange={(event) => setUpi(event.target.value)}
-                error={
-                  showErrors && !UPI_PATTERN.test(upi.trim())
-                    ? 'Enter a valid UPI ID, like name@okhdfcbank.'
-                    : undefined
-                }
-                hint="This was a Cash on Delivery order, so we'll refund to your UPI."
+                error={showErrors && !upiOk ? t('returns.form.upiError') : undefined}
+                hint={t('returns.form.upiHint')}
                 className="max-w-sm"
               />
             </SectionCard>
@@ -405,41 +395,37 @@ export default function ReturnRequestPage() {
         </div>
 
         <div className="space-y-6 xl:sticky xl:top-28 xl:self-start">
-          <SectionCard title="Pickup from">
+          <SectionCard title={t('returns.form.pickupFrom')}>
             <p className="flex items-start gap-2 text-sm text-muted">
               <MapPin className="mt-0.5 size-4 shrink-0 text-gold-dark" />
               <span>
                 <span className="block font-medium text-ink">{order.address.name}</span>
-                {formatAddress(order.address)}
+                {formatAddress(order.address, t('payment.near'))}
               </span>
             </p>
-            <p className="mt-3 text-xs text-muted">
-              Free pickup in 2–3 working days. Keep the item packed with its tags.
-            </p>
+            <p className="mt-3 text-xs text-muted">{t('returns.form.pickupNote')}</p>
           </SectionCard>
 
-          <SectionCard title="Summary">
+          <SectionCard title={t('returns.form.summary')}>
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <dt className="text-muted">Items</dt>
-                <dd className="text-ink">{picked.length}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-muted">Exchanges</dt>
-                <dd className="text-ink">
-                  {picked.filter(([, c]) => c.action === 'exchange').length}
-                </dd>
+                <dt className="text-muted">{t('returns.form.pieces')}</dt>
+                <dd className="text-ink">{picked.reduce((n, [, c]) => n + c.quantity, 0)}</dd>
               </div>
               <div className="flex justify-between border-t border-line pt-3 text-base">
-                <dt className="font-medium text-ink">Estimated refund</dt>
+                <dt className="font-medium text-ink">{t('returns.form.refund')}</dt>
                 <dd className="font-semibold text-ink">{formatPrice(refund)}</dd>
               </div>
             </dl>
             {refund > 0 && (
               <p className="mt-3 text-xs text-muted">
-                {cod ? 'To your UPI' : 'To your original payment method'}, within {REFUND_DAYS}{' '}
-                working days after the quality check.
+                {t(cod ? 'returns.form.refundUpi' : 'returns.form.refundOriginal', {
+                  days: REFUND_DAYS,
+                })}
               </p>
+            )}
+            {order.summary.couponDiscount > 0 && (
+              <p className="mt-2 text-xs text-muted">{t('returns.form.couponShare')}</p>
             )}
             {showErrors && problems.length > 0 && (
               <ul className="mt-4 space-y-1 text-xs text-danger" role="alert">
@@ -448,19 +434,27 @@ export default function ReturnRequestPage() {
                 ))}
               </ul>
             )}
-            <FormAlert className="mt-4">{submit.error?.message}</FormAlert>
-            <Button fullWidth size="lg" className="mt-5" loading={submit.isPending} onClick={send}>
-              <RotateCcw className="size-4" /> Submit request
+            <FormAlert className="mt-4">{submit.error && apiErrorText(submit.error)}</FormAlert>
+            <Button
+              fullWidth
+              size="lg"
+              className="mt-5"
+              loading={submit.isPending}
+              disabled={uploading}
+              onClick={send}
+            >
+              <RotateCcw className="size-4" />{' '}
+              {uploading ? t('returns.form.uploading') : t('returns.form.submit')}
             </Button>
           </SectionCard>
 
           <p className="flex items-start gap-2 px-1 text-xs text-muted">
             <Camera className="mt-0.5 size-4 shrink-0" />
-            Tip: a photo of the tag and the issue speeds up approval.
+            {t('returns.form.tip')}
           </p>
           <p className="flex items-start gap-2 px-1 text-xs text-muted">
             <Check className="mt-0.5 size-4 shrink-0" />
-            You&apos;ll get pickup and refund updates on WhatsApp.
+            {t('returns.form.updates')}
           </p>
         </div>
       </div>

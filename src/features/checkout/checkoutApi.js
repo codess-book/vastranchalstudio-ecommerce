@@ -125,6 +125,10 @@ export function toOrder(o) {
     canCancel: o.canCancel,
     // Online orders waiting for their payment: what Razorpay's window needs.
     checkout: o.checkout ?? null,
+    // Returns: one per piece sent back; the window; pieces of each line that still can go.
+    returns: o.returns ?? [],
+    returnWindow: o.returnWindow ?? null,
+    returnable: o.returnable ?? {},
   };
 }
 
@@ -198,7 +202,14 @@ export function usePaymentDone() {
  */
 const LIVE_MS = 30_000;
 const FINAL = new Set(['delivered', 'cancelled', 'expired']);
-const moving = (order) => order && !FINAL.has(order.status);
+/** A return the team is still handling: its status moves too. */
+const OPEN_RETURNS = new Set(['requested', 'pickup_scheduled', 'picked_up']);
+const returnMoving = (order) =>
+  order.returns?.some(
+    (r) =>
+      OPEN_RETURNS.has(r.status) || (r.status === 'completed' && r.refund?.status !== 'processed'),
+  );
+const moving = (order) => order && (!FINAL.has(order.status) || returnMoving(order));
 
 /** GET /account/orders/:number */
 export const fetchOrder = (number) =>
@@ -281,15 +292,73 @@ export const trackOrder = ({ orderId, phone }) =>
     cancelledAt: data.history.find((h) => h.status === 'cancelled')?.at ?? null,
   }));
 
-/**
- * Returns and exchanges are asked for on WhatsApp until the returns API is
- * built (with the admin's Returns page). TODO(returns): POST
- * /account/orders/:number/returns, then turn this on.
- */
-export const RETURNS_ONLINE = false;
+/* ---------------- Returns ---------------- */
 
-export function useRequestReturn() {
+/** Pieces of this line that can still be sent back (0 once the window closes). */
+export const returnableOf = (order, lineId) => order.returnable?.[lineId] ?? 0;
+export const canReturn = (order) =>
+  Boolean(order.returnWindow?.open) && Object.values(order.returnable ?? {}).some((n) => n > 0);
+
+/**
+ * A photo for a return, straight from the phone to Cloudinary: the server
+ * signs one upload into the returns folder (POST /account/returns/photos/sign),
+ * the browser sends the file. Big phone photos are made smaller first, so
+ * they go up quickly on mobile data. Resolves to { url, publicId }.
+ */
+export async function uploadReturnPhoto(file) {
+  const { data } = await apiClient.post('/account/returns/photos/sign');
+  const form = new FormData();
+  Object.entries(data.fields).forEach(([key, value]) => form.append(key, value));
+  form.append('file', await shrinkPhoto(file));
+  const res = await fetch(data.uploadUrl, { method: 'POST', body: form });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || !body.secure_url) {
+    const error = new Error('Photo upload failed');
+    error.code = 'PHOTO_UPLOAD_FAILED';
+    throw error;
+  }
+  return { url: body.secure_url, publicId: body.public_id };
+}
+
+const MAX_SIDE = 1600;
+async function shrinkPhoto(file) {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.size < 1.5 * 1024 * 1024) return file;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    return blob ?? file;
+  } catch {
+    return file; // An older browser: send it as it is (Cloudinary scales it).
+  }
+}
+
+/** POST /account/orders/:number/returns { items: [{ lineId, quantity, reason }], comment, photos, upi } */
+export const requestReturn = ({ number, ...body }) =>
+  apiClient
+    .post(`/account/orders/${encodeURIComponent(number)}/returns`, body)
+    .then((r) => toOrder(r.data));
+
+/** POST /account/returns/:number/withdraw: before the pickup is booked. */
+export const withdrawReturn = (returnNumber) =>
+  apiClient
+    .post(`/account/returns/${encodeURIComponent(returnNumber)}/withdraw`)
+    .then((r) => toOrder(r.data));
+
+function useOrderMutation(mutationFn) {
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => Promise.reject(new Error('Returns are not online yet')),
+    mutationFn,
+    onSuccess: (order) => {
+      queryClient.setQueryData([...ORDERS_KEY, order.id], order);
+      queryClient.invalidateQueries({ queryKey: [...ORDERS_KEY, 'list'] });
+    },
   });
 }
+
+export const useRequestReturn = () => useOrderMutation(requestReturn);
+export const useWithdrawReturn = () => useOrderMutation(withdrawReturn);

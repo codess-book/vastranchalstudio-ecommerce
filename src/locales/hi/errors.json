@@ -59,5 +59,22 @@
   "PAYMENT_REFUNDED_SOLD_OUT": "आपके पेमेंट के दौरान पीस बिक गए। आपका पूरा पैसा वापस आ रहा है (5–7 कामकाजी दिन)।",
   "ORDER_ALREADY_PAID": "इस ऑर्डर का पेमेंट हो चुका है।",
   "PAYMENT_SCRIPT_FAILED": "Razorpay नहीं खुल पाया। इंटरनेट जाँचें और फिर कोशिश करें।",
-  "PAYMENT_WINDOW_CLOSED": "पेमेंट पूरा नहीं हुआ।"
+  "PAYMENT_WINDOW_CLOSED": "पेमेंट पूरा नहीं हुआ।",
+  "RETURN_NOT_DELIVERED": "ऑर्डर डिलीवर होने के बाद रिटर्न माँग सकते हैं।",
+  "RETURN_WINDOW_CLOSED": "इस ऑर्डर का {{days}} दिन का रिटर्न समय ख़त्म हो गया है।",
+  "UPI_REQUIRED": "रिफ़ंड के लिए अपनी UPI ID डालें।",
+  "UPI_FORMAT": "सही UPI ID डालें, जैसे name@okhdfcbank।",
+  "RETURN_PHOTO_REQUIRED": "कृपया कमी की फ़ोटो जोड़ें।",
+  "PHOTO_NOT_UPLOADED": "एक फ़ोटो अपलोड नहीं हुई। फिर से जोड़ें।",
+  "PHOTO_UPLOAD_FAILED": "एक फ़ोटो अपलोड नहीं हुई। फिर कोशिश करें।",
+  "RETURN_LINE_TWICE": "हर सामान एक बार ही चुनें।",
+  "RETURN_LINE_UNKNOWN": "यह सामान इस ऑर्डर में नहीं है।",
+  "RETURN_QUANTITY_TOO_HIGH": "इस सामान के सिर्फ़ {{max}} पीस रिटर्न हो सकते हैं।",
+  "RETURN_ALREADY_REQUESTED": "इस सामान का रिटर्न पहले से माँगा जा चुका है।",
+  "RETURN_TRY_AGAIN": "फिर कोशिश करें।",
+  "RETURN_CANT_WITHDRAW": "पिकअप निकल चुका है, अब रिक्वेस्ट वापस नहीं ले सकते।",
+  "RETURN_NOT_FOUND": "रिटर्न नहीं मिला।",
+  "RETURN_ITEMS_REQUIRED": "कम से कम एक सामान चुनें।",
+  "RETURN_REASON_REQUIRED": "हर सामान की वजह चुनें।",
+  "RETURN_PHOTOS_MAX": "ज़्यादा से ज़्यादा 4 फ़ोटो।"
 }

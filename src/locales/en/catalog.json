@@ -51,7 +51,7 @@
     "sizeFit": "Size & fit",
     "viewChart": "View size chart",
     "shippingReturns": "Shipping & returns",
-    "shippingText": "Free shipping on orders above {{freeMin}}. Orders ship in less than {{hours}} hours and arrive in {{days}} days. Easy returns or exchange within {{returnDays}} days of delivery, as long as tags are intact.",
+    "shippingText": "Free shipping on orders above {{freeMin}}. Orders ship in less than {{hours}} hours and arrive in {{days}} days. Easy returns within {{returnDays}} days of delivery, as long as tags are intact.",
     "codText": "Cash on Delivery available on most pincodes.",
     "relatedEyebrow": "Complete your wardrobe",
     "relatedTitle": "You may also *love*"
