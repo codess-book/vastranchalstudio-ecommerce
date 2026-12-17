@@ -101,6 +101,7 @@ export function toOrder(o) {
     status: o.status,
     paymentMethod: o.payment.method,
     paymentStatus: o.payment.status,
+    paymentChannel: o.payment.channel ?? null,
     items: o.items.map((line) => ({ ...line, categoryLabel: line.category })),
     summary: {
       count,
@@ -122,13 +123,16 @@ export function toOrder(o) {
     deliveredAt: o.deliveredAt,
     estimatedDelivery: o.estimatedDelivery,
     canCancel: o.canCancel,
+    // Online orders waiting for their payment: what Razorpay's window needs.
+    checkout: o.checkout ?? null,
   };
 }
 
 /**
  * POST /account/orders. Resolves to the order (201 new, 200 the same order
  * again for a repeated key). Throws ApiError: PRICE_CHANGED / BAG_CHANGED
- * carry the fresh quote in error.details.quote.
+ * carry the fresh quote in error.details.quote. An online order comes back
+ * as pending_payment with `checkout` for Razorpay's window.
  */
 export const placeOrder = ({ items, couponCode, addressId, paymentMethod, expectedTotal, key }) =>
   apiClient
@@ -150,12 +154,51 @@ export function usePlaceOrder() {
   return useMutation({
     mutationFn: placeOrder,
     onSuccess: (order) => {
+      if (order.checkout) return; // not an order until it is paid
       queryClient.setQueryData([...ORDERS_KEY, order.id], order);
       queryClient.invalidateQueries({ queryKey: [...ORDERS_KEY, 'list'] });
       queryClient.removeQueries({ queryKey: QUOTE_KEY });
     },
   });
 }
+
+const orderPath = (number) => `/account/orders/${encodeURIComponent(number)}`;
+
+/** POST …/payment/verify: Razorpay's answer, checked by the server. → the paid order */
+export const verifyPayment = ({ number, paymentId, gatewayOrderId, signature }) =>
+  apiClient
+    .post(`${orderPath(number)}/payment/verify`, { paymentId, gatewayOrderId, signature })
+    .then((r) => toOrder(r.data));
+
+/** POST …/payment: Razorpay's window again for an unpaid order. → checkout */
+export const resumePayment = (number) =>
+  apiClient.post(`${orderPath(number)}/payment`).then((r) => r.data.checkout);
+
+/**
+ * POST …/payment/cancel: stop paying, so the pieces go back at once.
+ * → { released, status }; status 'placed' means it was paid after all.
+ */
+export const abandonPayment = (number) =>
+  apiClient.post(`${orderPath(number)}/payment/cancel`).then((r) => r.data);
+
+/** After a payment: the order is real now, and the bag's quote is stale. */
+export function usePaymentDone() {
+  const queryClient = useQueryClient();
+  return (order) => {
+    queryClient.setQueryData([...ORDERS_KEY, order.id], order);
+    queryClient.invalidateQueries({ queryKey: [...ORDERS_KEY, 'list'] });
+    queryClient.removeQueries({ queryKey: QUOTE_KEY });
+  };
+}
+
+/**
+ * Orders still moving are checked again every 30 seconds while the page is
+ * open (never from a tab in the background), and when the shopper comes back
+ * to the tab, so the status changes without a refresh.
+ */
+const LIVE_MS = 30_000;
+const FINAL = new Set(['delivered', 'cancelled', 'expired']);
+const moving = (order) => order && !FINAL.has(order.status);
 
 /** GET /account/orders/:number */
 export const fetchOrder = (number) =>
@@ -168,6 +211,8 @@ export function useOrder(number) {
     queryFn: () => fetchOrder(number),
     enabled: Boolean(user && number),
     retry: (count, error) => error?.status !== 404 && count < 2,
+    refetchInterval: (query) => (moving(query.state.data) ? LIVE_MS : false),
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -185,7 +230,9 @@ export function useOrders(user) {
     queryKey: [...ORDERS_KEY, 'list', user?.id],
     queryFn: fetchOrders,
     enabled: Boolean(user),
-    staleTime: 60_000,
+    staleTime: 30_000,
+    refetchInterval: (query) => (query.state.data?.some(moving) ? LIVE_MS : false),
+    refetchOnWindowFocus: true,
   });
 }
 

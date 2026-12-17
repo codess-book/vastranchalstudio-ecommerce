@@ -36,7 +36,7 @@
   "COD_OFF": "Cash on Delivery is not available right now.",
   "COD_LIMIT": "Cash on Delivery is available on orders up to {{limit, inr}}.",
   "COD_EMAIL_UNCONFIRMED": "Confirm your email to use Cash on Delivery.",
-  "PAYMENT_ONLINE_UNAVAILABLE": "Online payment is coming soon. Please choose Cash on Delivery.",
+  "PAYMENT_ONLINE_UNAVAILABLE": "Online payment is not available right now. Please choose Cash on Delivery.",
   "PAYMENT_METHOD_REQUIRED": "Please choose how you want to pay.",
   "PRICE_CHANGED": "Prices changed since you opened checkout. Please check the new total.",
   "BAG_CHANGED": "Some pieces in your bag have changed. Please review your bag.",
@@ -51,5 +51,13 @@
   "ORDER_ALREADY_UPDATED": "This order was just updated. Please refresh the page.",
   "ORDER_TRACK_NOT_FOUND": "We couldn’t find an order with these details. Please check and try again.",
   "CANCEL_REASON_REQUIRED": "Please choose a reason.",
-  "IDEMPOTENCY_KEY_INVALID": "Something went wrong. Please refresh the page and try again."
+  "IDEMPOTENCY_KEY_INVALID": "Something went wrong. Please refresh the page and try again.",
+  "PAYMENT_GATEWAY_DOWN": "The payment service is not answering. Please try again in a minute.",
+  "PAYMENT_EXPIRED": "The time to pay ran out, so the order was stopped. Please place it again.",
+  "PAYMENT_NOT_VERIFIED": "We could not verify this payment. If money was taken, your order appears in My orders within a few minutes.",
+  "PAYMENT_NOT_COMPLETE": "The payment is not complete yet.",
+  "PAYMENT_REFUNDED_SOLD_OUT": "The pieces sold out while you were paying. Your full payment is on its way back (5–7 working days).",
+  "ORDER_ALREADY_PAID": "This order is already paid.",
+  "PAYMENT_SCRIPT_FAILED": "Razorpay could not open. Check your internet and try again.",
+  "PAYMENT_WINDOW_CLOSED": "Payment not finished."
 }

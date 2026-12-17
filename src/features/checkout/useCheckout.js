@@ -38,6 +38,7 @@ export function useCheckout() {
     problems,
     couponProblem: quote?.couponProblem ?? null,
     cod: quote?.cod ?? null,
+    online: quote?.online ?? null,
     freeShippingMin: quote?.freeShippingMin,
     ready: Boolean(quote) && !query.isPlaceholderData && !query.isFetching,
     loading: query.isPending && query.fetchStatus !== 'idle',
