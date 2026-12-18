@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { CheckCircle2, Clock, Mail, MapPin, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
 import { m } from 'motion/react';
 import { useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { InstagramIcon } from '@/components/brand/SocialIcons';
 import { FormAlert } from '@/components/auth/FormAlert';
@@ -14,7 +14,7 @@ import { site } from '@/config/site';
 import { cleanPhone } from '@/features/auth/schemas';
 import { useAuth } from '@/features/auth/session';
 import { CONTACT_TOPICS, contactSchema, sendContactMessage } from '@/features/support/contactApi';
-import { errorText } from '@/i18n';
+import { apiErrorText, errorText } from '@/i18n';
 import { cn } from '@/utils/cn';
 
 function Channel({ icon: Icon, title, detail, href, external, cta }) {
@@ -54,11 +54,12 @@ function Channel({ icon: Icon, title, detail, href, external, cta }) {
 
 function ContactForm() {
   // Field messages are account text keys (features/auth/schemas.js).
-  useTranslation('account');
+  const { t } = useTranslation(['common', 'account']);
   const { user } = useAuth();
   const {
     register,
     handleSubmit,
+    getValues,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(contactSchema),
@@ -66,9 +67,10 @@ function ContactForm() {
       name: user?.name ?? '',
       phone: user?.phone ?? '',
       email: user?.email ?? '',
-      orderId: '',
+      orderNumber: '',
       topic: '',
       message: '',
+      website: '',
     },
     mode: 'onTouched',
   });
@@ -76,6 +78,9 @@ function ContactForm() {
   const phone = register('phone');
 
   if (send.isSuccess) {
+    const whatsapp = site.whatsappLink(
+      t('contact.whatsappAbout', { ticket: send.data.ticket, message: getValues('message') }),
+    );
     return (
       <m.div
         initial={{ opacity: 0, y: 12 }}
@@ -83,15 +88,23 @@ function ContactForm() {
         className="flex flex-col items-center py-10 text-center"
       >
         <CheckCircle2 className="size-12 text-gold-dark" />
-        <h3 className="mt-5 font-serif text-3xl text-ink">Message sent</h3>
+        <h3 className="mt-5 font-serif text-3xl text-ink">{t('contact.sent')}</h3>
         <p className="mt-2 max-w-sm text-sm text-muted">
-          Thank you! Your reference is{' '}
-          <span className="font-medium text-ink">#{send.data.data.ticket}</span>. We&apos;ll reply
-          on WhatsApp or email within one working day.
+          <Trans
+            t={t}
+            i18nKey="contact.sentText"
+            values={{ ticket: send.data.ticket }}
+            components={[<span key="ref" className="font-medium text-ink" />]}
+          />
         </p>
-        <Button variant="outline" className="mt-6" onClick={() => send.reset()}>
-          Send another message
-        </Button>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Button as="a" href={whatsapp} target="_blank" rel="noreferrer" variant="outline">
+            <MessageCircle className="size-4" /> {t('contact.alsoWhatsapp')}
+          </Button>
+          <Button variant="ghost" onClick={() => send.reset()}>
+            {t('contact.another')}
+          </Button>
+        </div>
       </m.div>
     );
   }
@@ -103,13 +116,15 @@ function ContactForm() {
       className="grid gap-5 sm:grid-cols-2"
     >
       <Input
-        label="Full name"
+        id="contact-name"
+        label={t('contact.name')}
         autoComplete="name"
         error={errorText(errors.name)}
         {...register('name')}
       />
       <Input
-        label="Mobile number"
+        id="contact-phone"
+        label={t('contact.phone')}
         type="tel"
         inputMode="numeric"
         autoComplete="tel-national"
@@ -123,21 +138,34 @@ function ContactForm() {
         }}
       />
       <Input
-        label="Email (optional)"
+        id="contact-email"
+        label={t('contact.email')}
         type="email"
         autoComplete="email"
         error={errorText(errors.email)}
         {...register('email')}
       />
       <Input
-        label="Order number (if any)"
-        placeholder="e.g. VS2612091234"
-        error={errors.orderId?.message}
-        {...register('orderId')}
+        id="contact-order"
+        label={t('contact.order')}
+        placeholder={t('contact.orderPlaceholder')}
+        error={errorText(errors.orderNumber)}
+        {...register('orderNumber')}
       />
+      {/* Hidden from people (and screen readers): only bots fill it in. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <label htmlFor="contact-website">Website</label>
+        <input
+          id="contact-website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          {...register('website')}
+        />
+      </div>
       <div className="flex flex-col gap-1.5 sm:col-span-2">
         <label htmlFor="contact-topic" className="text-xs font-medium tracking-wide text-ink">
-          Topic
+          {t('contact.topic')}
         </label>
         <select
           id="contact-topic"
@@ -149,25 +177,28 @@ function ContactForm() {
           {...register('topic')}
         >
           <option value="" disabled>
-            Choose a topic
+            {t('contact.chooseTopic')}
           </option>
           {CONTACT_TOPICS.map((topic) => (
-            <option key={topic}>{topic}</option>
+            <option key={topic} value={topic}>
+              {t(`contact.topics.${topic}`)}
+            </option>
           ))}
         </select>
         {errors.topic && (
           <p role="alert" className="text-xs text-danger">
-            {errors.topic.message}
+            {errorText(errors.topic)}
           </p>
         )}
       </div>
       <div className="flex flex-col gap-1.5 sm:col-span-2">
         <label htmlFor="contact-message" className="text-xs font-medium tracking-wide text-ink">
-          Message
+          {t('contact.message')}
         </label>
         <textarea
           id="contact-message"
           rows={5}
+          maxLength={1000}
           aria-invalid={errors.message ? true : undefined}
           className={cn(
             'w-full resize-y border bg-white px-4 py-3 text-[15px] text-ink outline-none focus:border-primary',
@@ -177,18 +208,18 @@ function ContactForm() {
         />
         {errors.message && (
           <p role="alert" className="text-xs text-danger">
-            {errors.message.message}
+            {errorText(errors.message)}
           </p>
         )}
       </div>
-      <FormAlert className="sm:col-span-2">{send.error?.message}</FormAlert>
+      <FormAlert className="sm:col-span-2">{send.error && apiErrorText(send.error)}</FormAlert>
       <div className="flex flex-wrap items-center justify-between gap-4 sm:col-span-2">
         <p className="flex items-center gap-2 text-xs text-muted">
           <ShieldCheck className="size-4 text-gold-dark" />
-          We only use these details to reply to you.
+          {t('contact.privacy')}
         </p>
         <Button type="submit" loading={send.isPending}>
-          Send message
+          {t('contact.send')}
         </Button>
       </div>
     </form>
@@ -196,75 +227,81 @@ function ContactForm() {
 }
 
 export function ContactView() {
+  const { t } = useTranslation('common');
   const { legal } = site;
   return (
     <Container className="py-10 lg:py-16">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-14">
         <div className="space-y-3">
-          <h2 className="mb-5 font-serif text-3xl font-light text-ink">Talk to us</h2>
+          <h2 className="mb-5 font-serif text-3xl font-light text-ink">{t('contact.talk')}</h2>
           <Channel
             icon={MessageCircle}
             title="WhatsApp"
-            detail="Fastest: chat, photos, size help"
+            detail={t('contact.whatsappDetail')}
             href={site.whatsappHref}
             external
-            cta="Chat"
+            cta={t('contact.chat')}
           />
           <Channel
             icon={Phone}
-            title="Call us"
+            title={t('contact.call')}
             detail={site.phoneDisplay}
             href={site.phoneHref}
-            cta="Call"
+            cta={t('contact.callCta')}
           />
           {legal.email && (
             <Channel
               icon={Mail}
-              title="Email"
+              title={t('contact.emailTitle')}
               detail={legal.email}
               href={`mailto:${legal.email}`}
-              cta="Write"
+              cta={t('contact.write')}
             />
           )}
           <Channel
             icon={InstagramIcon}
             title="Instagram"
-            detail="New drops and styling ideas"
+            detail={t('contact.instagramDetail')}
             href={site.instagramHref}
             external
-            cta="Follow"
+            cta={t('contact.follow')}
           />
-          <Channel icon={Clock} title="Support hours" detail={site.supportHours} />
-          {legal.address && <Channel icon={MapPin} title="Studio" detail={legal.address} />}
+          <Channel icon={Clock} title={t('contact.hours')} detail={site.supportHours} />
+          {legal.address && (
+            <Channel icon={MapPin} title={t('contact.studio')} detail={legal.address} />
+          )}
 
           {legal.grievanceOfficer && (
             <div className="mt-6 border-t border-line pt-6 text-xs leading-relaxed text-muted">
-              <p className="font-medium tracking-[0.15em] text-ink uppercase">Grievance officer</p>
+              <p className="font-medium tracking-[0.15em] text-ink uppercase">
+                {t('contact.grievance')}
+              </p>
               <p className="mt-2">
                 {legal.grievanceOfficer.name} ·{' '}
                 <a href={`mailto:${legal.grievanceOfficer.email}`} className="underline">
                   {legal.grievanceOfficer.email}
                 </a>
               </p>
-              <p className="mt-1">
-                We acknowledge complaints within 48 hours and resolve them within a month.
-              </p>
+              <p className="mt-1">{t('contact.grievanceText')}</p>
             </div>
           )}
           {legal.gstin && <p className="pt-2 text-xs text-muted">GSTIN {legal.gstin}</p>}
         </div>
 
         <div className="border border-line bg-white p-6 sm:p-8">
-          <h2 className="font-serif text-3xl font-light text-ink">Send us a message</h2>
+          <h2 className="font-serif text-3xl font-light text-ink">{t('contact.formTitle')}</h2>
           <p className="mt-1 mb-7 text-sm text-muted">
-            Have a question about an order? Check the{' '}
-            <Link
-              to="/pages/faq"
-              className="font-medium text-gold-dark underline-offset-4 hover:underline"
-            >
-              FAQs
-            </Link>{' '}
-            first; most answers are there.
+            <Trans
+              t={t}
+              i18nKey="contact.faq"
+              components={[
+                <Link
+                  key="faq"
+                  to="/pages/faq"
+                  className="font-medium text-gold-dark underline-offset-4 hover:underline"
+                />,
+              ]}
+            />
           </p>
           <ContactForm />
         </div>

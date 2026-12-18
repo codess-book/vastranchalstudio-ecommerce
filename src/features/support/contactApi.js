@@ -1,33 +1,29 @@
 import { z } from 'zod';
 import { emailField, nameField, phoneField } from '@/features/auth/schemas';
+import { apiClient } from '@/services/api/apiClient';
 
-export const CONTACT_TOPICS = [
-  'Order status',
-  'Returns & exchange',
-  'Payment or refund',
-  'Size help',
-  'Product question',
-  'Something else',
-];
+/** What a message is about (the server keeps the code; words in common:contact.topics). */
+export const CONTACT_TOPICS = ['order', 'returns', 'payment', 'size', 'product', 'other'];
 
 export const contactSchema = z.object({
   name: nameField,
   phone: phoneField,
   email: z.union([z.literal(''), emailField]),
-  orderId: z.string().trim().max(20),
-  topic: z.enum(CONTACT_TOPICS, { error: 'Choose a topic.' }),
+  orderNumber: z.string().trim().max(20, 'account:form.tooLong'),
+  topic: z.enum(CONTACT_TOPICS, { error: 'common:contact.errors.topic' }),
   message: z
     .string()
     .trim()
-    .min(10, 'Tell us a little more (at least 10 characters).')
-    .max(1000, 'Please keep it under 1000 characters.'),
+    .min(10, 'common:contact.errors.short')
+    .max(1000, 'common:contact.errors.long'),
+  // Hidden from people; bots fill it in, and the server then drops the message.
+  website: z.string().max(200).optional(),
 });
 
 /**
- * POST /support/messages -> { data: { ticket } }
- * DEMO: the real API saves it for the admin panel and emails the team.
+ * POST /store/messages → { ticket }. The server saves it for the team's
+ * inbox in the admin, emails the store (Reply goes to the shopper) and
+ * sends the shopper a copy with the reference.
  */
-export async function sendContactMessage() {
-  await new Promise((resolve) => setTimeout(resolve, 800));
-  return { data: { ticket: `T${Math.floor(10000 + Math.random() * 90000)}` } };
-}
+export const sendContactMessage = (values) =>
+  apiClient.post('/store/messages', values).then((r) => r.data);

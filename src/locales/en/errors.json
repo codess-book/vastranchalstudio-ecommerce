@@ -77,5 +77,9 @@
   "RETURN_ITEMS_REQUIRED": "Choose at least one item.",
   "RETURN_REASON_REQUIRED": "Choose a reason for each item.",
   "RETURN_PHOTOS_MAX": "Up to 4 photos.",
-  "COD_OFF_CUSTOMER": "Cash on Delivery is not available for your account. Please pay online: UPI, card or net banking."
+  "COD_OFF_CUSTOMER": "Cash on Delivery is not available for your account. Please pay online: UPI, card or net banking.",
+  "MESSAGE_TOO_SHORT": "Tell us a little more (at least 10 letters).",
+  "TOPIC_REQUIRED": "Choose a topic.",
+  "NAME_REQUIRED": "Please enter your name.",
+  "PHONE_FORMAT": "Enter a 10-digit mobile number."
 }
