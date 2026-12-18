@@ -68,7 +68,7 @@ function Tile({ to, href, icon: Icon, tileKey, index }) {
 export default function AccountPage() {
   const { t } = useTranslation('account');
   const { user } = useAuth();
-  const { data: orders, isPending } = useOrders(user);
+  const { data: orders, isPending, total } = useOrders(user);
   const latest = orders?.find(isActive) ?? orders?.[0];
 
   return (
@@ -82,7 +82,7 @@ export default function AccountPage() {
                 to="/account/orders"
                 className="text-xs font-medium tracking-[0.18em] text-gold-dark uppercase hover:text-ink"
               >
-                {t('overview.all', { count: orders.length })}
+                {t('overview.all', { count: total ?? orders.length })}
               </Link>
             )
           }

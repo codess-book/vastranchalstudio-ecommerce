@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/session';
 import { apiClient } from '@/services/api/apiClient';
 
@@ -231,23 +237,40 @@ export function useOrder(number) {
 }
 
 /**
- * GET /account/orders: the shopper's orders, newest first. One page of 100
- * covers the order pages for now (TODO(orders): "Show more" past 100).
+ * GET /account/orders: the shopper's orders, newest first, 20 at a time
+ * ("Show more" loads the next 20).
  */
-export const fetchOrders = () =>
+export const ORDERS_PAGE_SIZE = 20;
+export const fetchOrdersPage = (page = 1) =>
   apiClient
-    .get('/account/orders', { params: { pageSize: 100 } })
-    .then((r) => r.data.items.map(toOrder));
+    .get('/account/orders', { params: { page, pageSize: ORDERS_PAGE_SIZE } })
+    .then((r) => ({ items: r.data.items.map(toOrder), pagination: r.data.pagination }));
 
+/**
+ * The orders loaded so far as one list (data), how many there are in all
+ * (total), and hasMore / loadMore / loadingMore for the "Show more" button.
+ */
 export function useOrders(user) {
-  return useQuery({
+  const query = useInfiniteQuery({
     queryKey: [...ORDERS_KEY, 'list', user?.id],
-    queryFn: fetchOrders,
+    queryFn: ({ pageParam }) => fetchOrdersPage(pageParam),
+    initialPageParam: 1,
+    getNextPageParam: ({ pagination }) =>
+      pagination.page < pagination.pageCount ? pagination.page + 1 : undefined,
     enabled: Boolean(user),
     staleTime: 30_000,
-    refetchInterval: (query) => (query.state.data?.some(moving) ? LIVE_MS : false),
+    refetchInterval: (q) =>
+      q.state.data?.pages.some((p) => p.items.some(moving)) ? LIVE_MS : false,
     refetchOnWindowFocus: true,
   });
+  return {
+    ...query,
+    data: query.data?.pages.flatMap((p) => p.items),
+    total: query.data?.pages[0]?.pagination.total,
+    hasMore: Boolean(query.hasNextPage),
+    loadMore: query.fetchNextPage,
+    loadingMore: query.isFetchingNextPage,
+  };
 }
 
 /** The server says whether an order can still be cancelled (until it ships). */

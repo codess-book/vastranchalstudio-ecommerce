@@ -79,7 +79,7 @@ function Stat({ to, value, label }) {
 export function AccountLayout() {
   const { t } = useTranslation('account');
   const { user, logout } = useAuth();
-  const { data: orders } = useOrders(user);
+  const { data: orders, total: orderTotal } = useOrders(user);
   const { count: wishlistCount } = useWishlist();
   const { addresses } = useAddresses();
   const firstName = titleCase(user.name).split(' ')[0];
@@ -134,7 +134,11 @@ export function AccountLayout() {
               value={orders?.filter(isActive).length}
               label={t('nav.inProgress')}
             />
-            <Stat to="/account/orders" value={orders?.length} label={t('nav.orderCount')} />
+            <Stat
+              to="/account/orders"
+              value={orderTotal ?? orders?.length}
+              label={t('nav.orderCount')}
+            />
             <Stat to="/wishlist" value={wishlistCount} label={t('nav.wishlist')} />
             <Stat to="/account/addresses" value={addresses.length} label={t('nav.addresses')} />
           </m.div>

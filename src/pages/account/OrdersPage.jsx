@@ -13,7 +13,7 @@ import { cn } from '@/utils/cn';
 export default function OrdersPage() {
   const { t } = useTranslation('orders');
   const { user } = useAuth();
-  const { data: orders, isPending } = useOrders(user);
+  const { data: orders, isPending, total, hasMore, loadMore, loadingMore } = useOrders(user);
   const [params, setParams] = useSearchParams();
   const active = ORDER_FILTERS.find((f) => f.value === params.get('show')) ?? ORDER_FILTERS[0];
   const shown = orders?.filter(active.test) ?? [];
@@ -21,7 +21,7 @@ export default function OrdersPage() {
   return (
     <div>
       <PageTitle title={t('list.title')}>
-        {orders ? t('list.count', { count: orders.length }) : t('list.loading')}
+        {orders ? t('list.count', { count: total ?? orders.length }) : t('list.loading')}
       </PageTitle>
 
       <div role="tablist" aria-label={t('list.filter')} className="mb-6 flex flex-wrap gap-2">
@@ -61,13 +61,34 @@ export default function OrdersPage() {
           <OrderCardSkeleton />
         </div>
       ) : shown.length ? (
-        <ul className="space-y-4">
-          {shown.map((order) => (
-            <li key={order.id}>
-              <OrderCard order={order} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="space-y-4">
+            {shown.map((order) => (
+              <li key={order.id}>
+                <OrderCard order={order} />
+              </li>
+            ))}
+          </ul>
+          {hasMore && (
+            <div className="mt-6 text-center">
+              <Button variant="outline" loading={loadingMore} onClick={() => loadMore()}>
+                {t('list.more', { shown: orders.length, total })}
+              </Button>
+            </div>
+          )}
+        </>
+      ) : hasMore ? (
+        <div className="border border-line bg-white p-6 text-center">
+          <p className="text-sm text-muted">{t(`list.none.${active.value}`)}</p>
+          <Button
+            variant="outline"
+            className="mt-4"
+            loading={loadingMore}
+            onClick={() => loadMore()}
+          >
+            {t('list.more', { shown: orders.length, total })}
+          </Button>
+        </div>
       ) : (
         <EmptyState
           className="border border-line bg-white"
