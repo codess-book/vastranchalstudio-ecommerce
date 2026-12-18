@@ -6,7 +6,7 @@ import { FormAlert } from '@/components/auth/FormAlert';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
-import { cleanPhone, phoneField } from '@/features/auth/schemas';
+import { cleanPhone, emailField, phoneField } from '@/features/auth/schemas';
 import { useAuth } from '@/features/auth/session';
 import { subscribeStockAlert, useStockAlerts } from '@/features/catalog/stockAlerts';
 import { apiErrorText } from '@/i18n';
@@ -20,9 +20,11 @@ function NotifyForm({ product, initialSize, onClose }) {
   const soldOutSizes = product.sizeOptions.filter((o) => !o.available).map((o) => o.value);
   const [size, setSize] = useState(initialSize ?? soldOutSizes[0]);
   const [phone, setPhone] = useState(user?.phone ?? '');
+  const [email, setEmail] = useState(user?.email ?? '');
   const [touched, setTouched] = useState(false);
   const { isWatching } = useStockAlerts(product.slug);
-  const valid = phoneField.safeParse(phone).success;
+  const emailOk = !email.trim() || emailField.safeParse(email).success;
+  const valid = phoneField.safeParse(phone).success && emailOk;
   const subscribe = useMutation({ mutationFn: subscribeStockAlert });
 
   if (subscribe.isSuccess) {
@@ -47,7 +49,8 @@ function NotifyForm({ product, initialSize, onClose }) {
       onSubmit={(event) => {
         event.preventDefault();
         setTouched(true);
-        if (valid && size) subscribe.mutate({ slug: product.slug, size, phone });
+        if (valid && size)
+          subscribe.mutate({ slug: product.slug, size, phone, email: email.trim() });
       }}
     >
       <div className="flex gap-4">
@@ -104,8 +107,20 @@ function NotifyForm({ product, initialSize, onClose }) {
             inputClassName="pl-13"
             value={phone}
             onChange={(event) => setPhone(cleanPhone(event.target.value))}
-            error={touched && !valid ? t('notify.badPhone') : undefined}
+            error={
+              touched && !phoneField.safeParse(phone).success ? t('notify.badPhone') : undefined
+            }
             hint={t('notify.hint')}
+          />
+          <Input
+            id="notify-email"
+            label={t('notify.email')}
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            error={touched && !emailOk ? t('notify.badEmail') : undefined}
+            hint={t('notify.emailHint')}
           />
           <FormAlert>{subscribe.error && apiErrorText(subscribe.error)}</FormAlert>
           <Button type="submit" fullWidth size="lg" loading={subscribe.isPending}>

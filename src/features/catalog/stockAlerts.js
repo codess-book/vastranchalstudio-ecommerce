@@ -9,12 +9,14 @@ import { apiClient } from '@/services/api/apiClient';
  */
 const store = createPersistentStore('vs:stock-alerts', []);
 
-export async function subscribeStockAlert({ slug, size, phone }) {
+export async function subscribeStockAlert({ slug, size, phone, email }) {
   const response = await apiClient.post(
     `/store/products/${encodeURIComponent(slug)}/stock-alerts`,
     {
       size,
       phone,
+      // Optional: with it the shopper is emailed by itself when the size is back.
+      email: email || undefined,
     },
   );
   store.set((alerts) => [

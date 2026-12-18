@@ -161,14 +161,17 @@
     "title": "Get notified",
     "text": "This size is sold out right now. We'll tell you the moment it's back.",
     "doneTitle": "You're on the list",
-    "doneText": "We'll WhatsApp you on +91 {{phone}} as soon as size {{size}} is back. Restocks sell fast, so keep an eye out!",
+    "doneText": "We will tell you on WhatsApp (+91 {{phone}}) and by email, if you gave one, as soon as size {{size}} is back. Restocks sell fast, so keep an eye out!",
     "continue": "Continue shopping",
     "whichSize": "Which size do you need?",
     "already": "You'll already be notified when size {{size}} is back.",
     "phone": "WhatsApp number",
     "badPhone": "Enter a valid 10-digit mobile number.",
     "hint": "One message when it's back. No spam.",
-    "submit": "Notify me"
+    "submit": "Notify me",
+    "email": "Email (optional)",
+    "emailHint": "Add it to get an email the moment it is back.",
+    "badEmail": "Enter a valid email, or leave it empty."
   },
   "gallery": {
     "title": "{{name}}: photos",
