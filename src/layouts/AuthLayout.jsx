@@ -2,7 +2,7 @@ import { ArrowLeft, Heart, Package, Sparkles } from 'lucide-react';
 import { m } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, Outlet, ScrollRestoration, useLocation } from 'react-router';
-import heroImage from '@/assets/demo/hero-saree.webp';
+import heroImage from '@/assets/site/auth-photo.webp';
 import { Logo } from '@/components/brand/Logo';
 import { site } from '@/config/site';
 import { Emphasis } from '@/components/ui/Emphasis';
