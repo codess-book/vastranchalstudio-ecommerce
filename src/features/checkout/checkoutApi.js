@@ -122,6 +122,8 @@ export function toOrder(o) {
     cancelReason: o.cancellation?.reason ?? null,
     courier: o.courier ? { name: o.courier.name, awb: o.courier.trackingId } : null,
     deliveredAt: o.deliveredAt,
+    // The tax invoice: number, date and seller, given by the server when it ships.
+    invoice: o.invoice ?? null,
     estimatedDelivery: o.estimatedDelivery,
     canCancel: o.canCancel,
     // Online orders waiting for their payment: what Razorpay's window needs.

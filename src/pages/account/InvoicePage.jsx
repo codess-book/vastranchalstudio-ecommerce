@@ -21,7 +21,28 @@ const PAYMENT = { cod: 'Cash on Delivery', online: 'Paid online' };
 export default function InvoicePage() {
   const { orderId } = useParams();
   const { data: order, isPending, error } = useOrder(orderId);
-  const { legal } = site;
+  // The seller as it was when the invoice was issued (saved on the order);
+  // older orders without one fall back to today's details.
+  const saved = order?.invoice?.seller;
+  const legal = saved
+    ? {
+        ...site.legal,
+        businessName: saved.name,
+        gstin: saved.gstin ?? '',
+        state: saved.address?.state ?? site.legal.state,
+        address: saved.address
+          ? [
+              saved.address.line1,
+              saved.address.line2,
+              saved.address.city,
+              saved.address.state,
+              saved.address.pincode,
+            ]
+              .filter(Boolean)
+              .join(', ')
+          : site.legal.address,
+      }
+    : site.legal;
 
   if (isPending) return <Skeleton className="mx-auto my-10 h-[80vh] max-w-[210mm]" />;
   if (error || !order || !['shipped', 'out_for_delivery', 'delivered'].includes(order.status)) {
@@ -29,9 +50,13 @@ export default function InvoicePage() {
   }
 
   const invoice = buildInvoice(order, legal.state);
-  // Invoice date = dispatch (the "Shipped" step in the order's history).
+  // Number and date come from the server (one series per financial year,
+  // given when the parcel ships). The fallbacks are for older orders only.
+  const number = order.invoice?.number ?? invoice.number;
   const issued =
-    [...order.history].reverse().find((h) => h.status === 'shipped')?.at ?? order.createdAt;
+    order.invoice?.date ??
+    [...order.history].reverse().find((h) => h.status === 'shipped')?.at ??
+    order.createdAt;
   const taxInvoice = Boolean(legal.gstin);
   const { address } = order;
 
@@ -54,8 +79,8 @@ export default function InvoicePage() {
 
       {!taxInvoice && (
         <p className="mx-auto mb-4 max-w-[210mm] border border-gold/50 bg-gold-light/40 px-4 py-2 text-xs text-gold-dark print:hidden">
-          Demo: the seller&apos;s GSTIN, address and state are not set yet (site.legal), so this
-          shows as a plain invoice with IGST.
+          The store&apos;s GSTIN is not set (admin: Settings → Business &amp; GST), so this shows as
+          a plain invoice.
         </p>
       )}
 
@@ -79,7 +104,7 @@ export default function InvoicePage() {
             </h1>
             <dl className="mt-3 grid grid-cols-[auto_auto] gap-x-4 gap-y-0.5 text-[11px]">
               <dt className="text-muted">Invoice no.</dt>
-              <dd className="font-medium">{invoice.number}</dd>
+              <dd className="font-medium">{number}</dd>
               <dt className="text-muted">Invoice date</dt>
               <dd>{formatDate(issued)}</dd>
               <dt className="text-muted">Order no.</dt>
