@@ -11,6 +11,37 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { parseFilters } from '@/features/catalog/filters';
 import { useCollectionProducts } from '@/features/catalog/useCollectionProducts';
 import NotFoundPage from '@/pages/NotFoundPage';
+import { Seo } from '@/components/seo/Seo';
+import { breadcrumbs, snippet } from '@/lib/seo';
+import { COLLECTION_SEO } from '@/config/seo';
+import { site } from '@/config/site';
+
+/** Title, description and breadcrumb of a collection or category page. */
+function CollectionSeo({ collection }) {
+  const copy = COLLECTION_SEO[collection.slug];
+  const name = [collection.title, collection.emphasis].filter(Boolean).join(' ');
+  const path = `/collections/${collection.slug}`;
+  const trail = [{ name: 'Home', path: '/' }];
+  if (collection.group && collection.group !== collection.slug) {
+    trail.push({
+      name: collection.group === 'ethnic' ? 'Ethnic wear' : 'Western wear',
+      path: `/collections/${collection.group}`,
+    });
+  }
+  trail.push({ name, path });
+  return (
+    <Seo
+      title={copy?.title ?? `${name} for women`}
+      description={snippet(
+        copy?.description ??
+          (collection.description ||
+            `Shop ${name.toLowerCase()} for women at ${site.name}. Easy returns, Cash on Delivery and delivery across India.`),
+      )}
+      path={path}
+      jsonLd={breadcrumbs(trail)}
+    />
+  );
+}
 
 export default function CollectionPage() {
   const { t } = useTranslation('catalog');
@@ -24,6 +55,7 @@ export default function CollectionPage() {
 
   return (
     <>
+      {first && <CollectionSeo collection={first.data.collection} />}
       {first ? (
         <CollectionHeader collection={first.data.collection} total={first.meta.total} />
       ) : (

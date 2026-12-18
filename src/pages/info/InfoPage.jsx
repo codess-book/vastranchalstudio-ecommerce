@@ -9,6 +9,8 @@ import { Container } from '@/components/ui/Container';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useInfoPage } from '@/features/content/contentApi';
 import NotFoundPage from '@/pages/NotFoundPage';
+import { Seo } from '@/components/seo/Seo';
+import { PAGE_SEO } from '@/config/seo';
 
 /** Headings of the pages with their own layout; policies bring their own. */
 const HEADERS = {
@@ -46,9 +48,15 @@ export default function InfoPage() {
   const { slug } = useParams();
   const page = useInfoPage(slug, { enabled: slug !== 'contact' });
 
+  const seo = PAGE_SEO[slug];
+  const meta = seo && (
+    <Seo title={seo.title} description={seo.description} path={`/pages/${slug}`} />
+  );
+
   if (slug === 'contact') {
     return (
       <>
+        {meta}
         <InfoHeader slug={slug} {...HEADERS.contact} />
         <ContactView />
       </>
@@ -60,6 +68,10 @@ export default function InfoPage() {
   const header = data?.kind === 'policy' ? data.policy : HEADERS[slug];
   return (
     <>
+      {meta ??
+        (data?.kind === 'policy' && (
+          <Seo title={data.policy.title} description={data.policy.intro} path={`/pages/${slug}`} />
+        ))}
       {header ? <InfoHeader slug={slug} {...header} /> : <Loading />}
       {!data &&
         (page.isError ? (

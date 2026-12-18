@@ -9,6 +9,7 @@ import { formatAddress } from '@/features/checkout/addresses';
 import { useOrder } from '@/features/checkout/checkoutApi';
 import { buildInvoice } from '@/features/checkout/invoice';
 import { amountInWords, formatDate } from '@/utils/format';
+import { Seo } from '@/components/seo/Seo';
 
 const money = (n) =>
   n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -62,6 +63,7 @@ export default function InvoicePage() {
 
   return (
     <div className="min-h-screen bg-cream-dark/60 py-6 print:bg-white print:py-0">
+      <Seo title={`Invoice ${number}`} noindex />
       <div className="mx-auto mb-5 flex max-w-[210mm] items-center justify-between gap-4 px-4 print:hidden">
         <Link
           to={`/account/orders/${order.id}`}

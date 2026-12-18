@@ -10,6 +10,9 @@ import { loadStoreSettings } from '@/features/settings/storeSettings';
 import { i18nReady } from '@/i18n';
 import '@/styles/index.css';
 
+// index.html's fallback title and preview tags: each page renders its own (components/seo).
+document.querySelectorAll('head [data-seo-default]').forEach((el) => el.remove());
+
 // Settings first: some parts of the app read them once, when they load.
 await Promise.all([loadStoreSettings(), i18nReady]);
 const { default: App } = await import('@/app/App');

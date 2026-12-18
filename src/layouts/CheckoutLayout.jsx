@@ -6,6 +6,7 @@ import { CheckoutSteps } from '@/components/cart/CheckoutSteps';
 import { Container } from '@/components/ui/Container';
 import { site } from '@/config/site';
 import { useCart } from '@/features/cart/useCart';
+import { PrivateSeo } from '@/components/seo/PrivateSeo';
 
 /**
  * Distraction-free checkout: logo, progress and a security note only (no
@@ -21,6 +22,7 @@ export function CheckoutLayout() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <PrivateSeo />
       <header className="sticky top-0 z-40 border-b border-line bg-cream/95 backdrop-blur-md">
         <Container className="flex h-16 items-center justify-between gap-4 lg:h-20">
           <Link to="/" aria-label={t('checkout.home')}>

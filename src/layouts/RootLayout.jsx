@@ -10,6 +10,7 @@ import { SearchModal } from '@/components/layout/SearchModal';
 import { useCart } from '@/features/cart/useCart';
 import { useWishlist } from '@/features/wishlist/useWishlist';
 import { cn } from '@/utils/cn';
+import { PrivateSeo } from '@/components/seo/PrivateSeo';
 
 export function RootLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -34,6 +35,7 @@ export function RootLayout() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <PrivateSeo />
       <a
         href="#main"
         className="sr-only z-50 bg-primary px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2"

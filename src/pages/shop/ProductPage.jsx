@@ -47,6 +47,9 @@ import { badgeText, sizeText } from '@/i18n/words';
 import { cn } from '@/utils/cn';
 import { sized } from '@/utils/image';
 import { formatPrice } from '@/utils/format';
+import { Seo } from '@/components/seo/Seo';
+import { absolute, breadcrumbs, snippet } from '@/lib/seo';
+import { site } from '@/config/site';
 
 /** The three promises under the buttons, from the store's settings. */
 const promises = (t) =>
@@ -134,6 +137,58 @@ function StickyBuyBar({ target, product, chosenSize, action }) {
   );
 }
 
+/** Title, description, preview photo and Google's product details (price, stock, stars). */
+function ProductSeo({ product }) {
+  const path = `/products/${product.slug}`;
+  const inStock = !product.sizeOptions.every((o) => !o.available);
+  const description = snippet(
+    product.description ||
+      `${product.name} by ${site.name}. Women's ${product.categoryLabel.toLowerCase()} with easy returns and delivery across India.`,
+  );
+  return (
+    <Seo
+      title={product.name}
+      description={description}
+      path={path}
+      image={product.images[0]}
+      type="product"
+      jsonLd={[
+        {
+          '@type': 'Product',
+          name: product.name,
+          description,
+          sku: product.sku,
+          image: product.images.slice(0, 6),
+          category: product.categoryLabel,
+          brand: { '@type': 'Brand', name: site.name },
+          ...(product.colors[0] && { color: product.colors.map((c) => c.name).join(', ') }),
+          offers: {
+            '@type': 'Offer',
+            url: absolute(path),
+            priceCurrency: 'INR',
+            price: product.price,
+            availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            itemCondition: 'https://schema.org/NewCondition',
+            seller: { '@type': 'Organization', name: site.name },
+          },
+          ...(product.reviewCount > 0 && {
+            aggregateRating: {
+              '@type': 'AggregateRating',
+              ratingValue: product.rating,
+              reviewCount: product.reviewCount,
+            },
+          }),
+        },
+        breadcrumbs([
+          { name: 'Home', path: '/' },
+          { name: product.categoryLabel, path: `/collections/${product.category}` },
+          { name: product.name, path },
+        ]),
+      ]}
+    />
+  );
+}
+
 function ProductView({ slug }) {
   const { t } = useTranslation('catalog');
   const navigate = useNavigate();
@@ -203,6 +258,7 @@ function ProductView({ slug }) {
 
   return (
     <>
+      <ProductSeo product={product} />
       <Container className="pt-4 pb-16 lg:pt-8 lg:pb-24">
         <nav aria-label={t('product.breadcrumb')} className="mb-4 hidden lg:mb-6 lg:block">
           <ol className="flex items-center gap-1.5 text-[11px] tracking-[0.18em] text-muted uppercase">

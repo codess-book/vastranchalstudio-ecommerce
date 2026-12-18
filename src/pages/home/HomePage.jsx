@@ -11,6 +11,10 @@ import { ShopTheReel } from '@/components/home/ShopTheReel';
 import { Ticker } from '@/components/home/Ticker';
 import { useCategories } from '@/config/navigation';
 import { useHomeContent } from '@/features/content/contentApi';
+import { Seo } from '@/components/seo/Seo';
+import { absolute } from '@/lib/seo';
+import { site } from '@/config/site';
+import { HOME_SEO } from '@/config/seo';
 
 /**
  * Everything here is edited in the admin: banners, brand line, edits, story
@@ -26,6 +30,34 @@ export default function HomePage() {
 
   return (
     <>
+      <Seo
+        description={HOME_SEO.description}
+        path="/"
+        jsonLd={[
+          {
+            '@type': 'ClothingStore',
+            name: site.name,
+            url: absolute('/'),
+            logo: absolute('/icon-512.png'),
+            image: absolute('/og-image.png'),
+            telephone: site.phoneDisplay,
+            ...(site.legal.email && { email: site.legal.email }),
+            sameAs: [site.instagramHref],
+            priceRange: '₹₹',
+            areaServed: 'IN',
+          },
+          {
+            '@type': 'WebSite',
+            name: site.name,
+            url: absolute('/'),
+            potentialAction: {
+              '@type': 'SearchAction',
+              target: `${absolute('/search')}?q={search_term_string}`,
+              'query-input': 'required name=search_term_string',
+            },
+          },
+        ]}
+      />
       {home?.slides.length ? (
         <HeroSlider slides={home.slides} />
       ) : (
