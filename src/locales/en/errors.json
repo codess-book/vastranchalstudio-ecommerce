@@ -81,5 +81,8 @@
   "MESSAGE_TOO_SHORT": "Tell us a little more (at least 10 letters).",
   "TOPIC_REQUIRED": "Choose a topic.",
   "NAME_REQUIRED": "Please enter your name.",
-  "PHONE_FORMAT": "Enter a 10-digit mobile number."
+  "PHONE_FORMAT": "Enter a 10-digit mobile number.",
+  "DELETE_ORDER_OPEN": "An order is still on its way. You can delete your account once it is delivered or cancelled.",
+  "DELETE_RETURN_OPEN": "A return or refund is still open. You can delete your account once it is done.",
+  "DELETE_CONFIRM_REQUIRED": "Type DELETE to confirm."
 }

@@ -5,13 +5,13 @@ import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { DeleteAccount } from '@/components/account/DeleteAccount';
 import { PageTitle, SectionCard } from '@/components/account/OrderBits';
 import { FormAlert } from '@/components/auth/FormAlert';
 import { PasswordInput } from '@/components/auth/PasswordInput';
 import { PasswordStrength } from '@/components/auth/PasswordStrength';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { site } from '@/config/site';
 import { changePassword, updateProfile } from '@/features/auth/authApi';
 import { accountSchema, changePasswordSchema, cleanPhone, GENDERS } from '@/features/auth/schemas';
 import { setSessionUser, useAuth } from '@/features/auth/session';
@@ -254,20 +254,7 @@ export default function ProfilePage() {
         </div>
       </SectionCard>
 
-      <section className="border border-line bg-white/60 p-5 sm:p-6">
-        <p className="text-sm font-medium text-ink">{t('profile.deleteTitle')}</p>
-        <p className="mt-1 text-sm text-muted">
-          {t('profile.deleteText')}{' '}
-          <a
-            href={site.whatsappLink('Hi! Please delete my Vastranchal account and personal data.')}
-            target="_blank"
-            rel="noreferrer"
-            className="font-medium text-ink underline underline-offset-2 hover:text-gold-dark"
-          >
-            {t('profile.deleteLink')}
-          </a>
-        </p>
-      </section>
+      <DeleteAccount user={user} />
     </div>
   );
 }

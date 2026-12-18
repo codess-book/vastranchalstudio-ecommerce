@@ -182,8 +182,17 @@
     "passwordSet": "Password set. You can now log in with email too.",
     "passwordChanged": "Password changed. Other devices have been logged out.",
     "deleteTitle": "Delete account",
-    "deleteText": "Want your account and personal data removed? We’ll do it within 7 days.",
-    "deleteLink": "Message us on WhatsApp"
+    "deleteText": "Erase your account and personal details: name, email, phone, addresses, wishlist and sign-in. Past orders and their tax invoices stay, as tax law needs.",
+    "deleteButton": "Delete my account",
+    "deleteConfirmTitle": "Delete your account?",
+    "deleteConfirmText": "This cannot be undone.",
+    "deleteWhat1": "Your sign-in, addresses, wishlist and saved details are erased right away.",
+    "deleteWhat2": "Orders and invoices are kept for tax records, without your account.",
+    "deleteWhat3": "Orders on their way, returns and refunds must finish first.",
+    "deleteType": "Type DELETE to confirm",
+    "deleteKeep": "Keep my account",
+    "deleteFinal": "Delete for good",
+    "deleted": "Your account is deleted. Goodbye for now!"
   },
   "address": {
     "title": "Saved addresses",
