@@ -61,6 +61,9 @@ export function PriceSummary({ summary }) {
             )
           }
         />
+        {summary.codFee > 0 && (
+          <Row label={t('price.codFee')} value={formatPrice(summary.codFee)} />
+        )}
         <div className="border-t border-line pt-4">
           <Row label={t('price.total')} value={formatPrice(summary.total)} strong />
         </div>

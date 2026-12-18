@@ -9,7 +9,8 @@
     "delivery": "Delivery",
     "free": "FREE",
     "total": "Total amount",
-    "youSave": "You save {{amount}} on this order"
+    "youSave": "You save {{amount}} on this order",
+    "codFee": "Cash on Delivery charge"
   },
   "bag": {
     "shipsFree": "Yay! Your order ships <0>free</0>.",
@@ -119,7 +120,9 @@
       "codDetail": "Pay by cash or UPI when your order arrives",
       "online": "UPI, cards, net banking & wallets",
       "onlineDetail": "Google Pay, PhonePe, Paytm, any card or bank",
-      "onlineSoon": "Coming soon"
+      "onlineSoon": "Coming soon",
+      "codDetailFee": "Pay by cash or UPI when it arrives · {{fee}} COD charge",
+      "onlineSave": "Google Pay, PhonePe, any card or bank · no {{fee}} COD charge"
     }
   },
   "paidBy": {

@@ -111,6 +111,7 @@ export function toOrder(o) {
       coupon: o.coupon,
       couponDiscount: o.totals.couponDiscount,
       shipping: o.totals.shipping,
+      codFee: o.totals.codFee ?? 0,
       total: o.totals.total,
       savings: o.totals.mrp - o.totals.subtotal + o.totals.couponDiscount,
     },

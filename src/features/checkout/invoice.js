@@ -54,6 +54,18 @@ export function buildInvoice(order, sellerState) {
       }),
     );
   }
+  // The Cash on Delivery charge is a service, taxed like delivery.
+  if (summary.codFee > 0) {
+    lines.push(
+      line({
+        description: 'Cash on Delivery charge',
+        hsn: SHIPPING_SAC,
+        quantity: 1,
+        gross: summary.codFee,
+        rate: GST.shippingRate,
+      }),
+    );
+  }
 
   const sum = (key) => round2(lines.reduce((total, l) => total + l[key], 0));
   const totals = {

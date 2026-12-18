@@ -9,7 +9,8 @@
     "delivery": "डिलीवरी",
     "free": "मुफ़्त",
     "total": "कुल रकम",
-    "youSave": "इस ऑर्डर पर आपकी बचत {{amount}}"
+    "youSave": "इस ऑर्डर पर आपकी बचत {{amount}}",
+    "codFee": "कैश ऑन डिलीवरी चार्ज"
   },
   "bag": {
     "shipsFree": "बधाई! आपका ऑर्डर <0>मुफ़्त</0> डिलीवर होगा।",
@@ -119,7 +120,9 @@
       "codDetail": "ऑर्डर आने पर कैश या UPI से पेमेंट करें",
       "online": "UPI, कार्ड, नेट बैंकिंग और वॉलेट",
       "onlineDetail": "Google Pay, PhonePe, Paytm, कोई भी कार्ड या बैंक",
-      "onlineSoon": "जल्द आ रहा है"
+      "onlineSoon": "जल्द आ रहा है",
+      "codDetailFee": "सामान आने पर कैश या UPI से पेमेंट · {{fee}} COD चार्ज",
+      "onlineSave": "Google Pay, PhonePe, कोई भी कार्ड या बैंक · {{fee}} COD चार्ज नहीं"
     }
   },
   "paidBy": {

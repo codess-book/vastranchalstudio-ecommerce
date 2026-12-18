@@ -36,8 +36,18 @@ export default function PaymentPage() {
   const { t } = useTranslation('orders');
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { cart, applied, quote, summary, cod, online, ready, blocked, error, refetch } =
-    useCheckout();
+  const {
+    cart,
+    applied,
+    quote,
+    summary: quoted,
+    cod,
+    online,
+    ready,
+    blocked,
+    error,
+    refetch,
+  } = useCheckout();
   const { selected: address, isLoading: addressLoading } = useAddresses();
   const setQuote = useSetQuote();
   const place = usePlaceOrder();
@@ -68,6 +78,9 @@ export default function PaymentPage() {
         : available.cod
           ? 'cod'
           : null;
+  // Cash on Delivery adds its charge (Settings → Shipping); online pays the quoted total.
+  const codFee = method === 'cod' ? (cod?.fee ?? 0) : 0;
+  const summary = codFee ? { ...quoted, codFee, total: quoted.total + codFee } : quoted;
   const couponCode = applied.coupon?.code;
 
   const keyFor = (details) => {
@@ -178,7 +191,9 @@ export default function PaymentPage() {
             setQuote(cart.items, couponCode, err.details.quote);
             setNotice(
               err.code === 'PRICE_CHANGED'
-                ? t('payment.priceChanged', { total: formatPrice(err.details.quote.totals.total) })
+                ? t('payment.priceChanged', {
+                    total: formatPrice(err.params?.total ?? err.details.quote.totals.total),
+                  })
                 : t('checkout.bagChanged'),
             );
           } else {
@@ -217,7 +232,11 @@ export default function PaymentPage() {
   );
 
   const codNote = (() => {
-    if (!cod || cod.available) return t('payment.method.codDetail');
+    if (!cod || cod.available) {
+      return cod?.fee
+        ? t('payment.method.codDetailFee', { fee: formatPrice(cod.fee) })
+        : t('payment.method.codDetail');
+    }
     return apiErrorText(cod.reason);
   })();
 
@@ -385,7 +404,9 @@ export default function PaymentPage() {
                         {value === 'cod'
                           ? codNote
                           : available.online || !online
-                            ? t('payment.method.onlineDetail')
+                            ? cod?.available && cod.fee
+                              ? t('payment.method.onlineSave', { fee: formatPrice(cod.fee) })
+                              : t('payment.method.onlineDetail')
                             : t('payment.method.onlineSoon')}
                       </span>
                     </span>
