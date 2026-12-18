@@ -76,5 +76,6 @@
   "RETURN_NOT_FOUND": "Return not found.",
   "RETURN_ITEMS_REQUIRED": "Choose at least one item.",
   "RETURN_REASON_REQUIRED": "Choose a reason for each item.",
-  "RETURN_PHOTOS_MAX": "Up to 4 photos."
+  "RETURN_PHOTOS_MAX": "Up to 4 photos.",
+  "COD_OFF_CUSTOMER": "Cash on Delivery is not available for your account. Please pay online: UPI, card or net banking."
 }
