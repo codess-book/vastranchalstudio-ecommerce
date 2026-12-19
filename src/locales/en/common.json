@@ -105,7 +105,8 @@
       "about": "About Us",
       "privacy": "Privacy Policy",
       "terms": "Terms & Conditions"
-    }
+    },
+    "credit": "Designed & developed by <studio>{{studio}}</studio>"
   },
   "search": {
     "title": "Search",

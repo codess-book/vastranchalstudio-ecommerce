@@ -1,11 +1,14 @@
 import { Phone } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Logo } from '@/components/brand/Logo';
 import { InstagramIcon, WhatsAppIcon } from '@/components/brand/SocialIcons';
 import { Container } from '@/components/ui/Container';
 import { footerNav } from '@/config/navigation';
 import { site } from '@/config/site';
+
+/** The studio that built the store (VITE_DEVELOPER_URL: its site, optional). */
+const DEVELOPER_URL = import.meta.env.VITE_DEVELOPER_URL || null;
 
 export function Footer() {
   const { t } = useTranslation();
@@ -67,6 +70,25 @@ export function Footer() {
         <Container className="flex flex-col items-center justify-between gap-2 py-5 text-xs text-cream/60 sm:flex-row">
           <p>{t('footer.rights', { year: new Date().getFullYear(), name: site.name })}</p>
           <p>{t('footer.payments')}</p>
+          <p>
+            <Trans
+              t={t}
+              i18nKey="footer.credit"
+              values={{ studio: 'codes.book' }}
+              components={{
+                studio: DEVELOPER_URL ? (
+                  <a
+                    href={DEVELOPER_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-medium text-cream/80 underline-offset-4 hover:text-gold hover:underline"
+                  />
+                ) : (
+                  <span className="font-medium text-cream/80" />
+                ),
+              }}
+            />
+          </p>
         </Container>
       </div>
     </footer>
