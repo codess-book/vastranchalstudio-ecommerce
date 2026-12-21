@@ -43,6 +43,10 @@ export const changePassword = (values) => apiClient.post('/account/me/password',
 export const verifyEmail = (token) =>
   apiClient.post('/account/email/verify', { token }).then((r) => r.data);
 
-/** POST /account/me/email/verify: sends the link again (once a minute). */
+/** POST /account/me/email/verify/code { code }: the 6-digit code from that email. */
+export const verifyEmailCode = (code) =>
+  apiClient.post('/account/me/email/verify/code', { code }).then(user);
+
+/** POST /account/me/email/verify: emails a new code and link (once a minute). */
 export const resendVerification = () =>
   apiClient.post('/account/me/email/verify').then((r) => r.data);

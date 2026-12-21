@@ -123,7 +123,8 @@
       "onlineSoon": "Coming soon",
       "codDetailFee": "Pay by cash or UPI when it arrives · {{fee}} COD charge",
       "onlineSave": "Google Pay, PhonePe, any card or bank · no {{fee}} COD charge"
-    }
+    },
+    "verifyForCod": "Verify your email to use Cash on Delivery"
   },
   "paidBy": {
     "cod": "Cash on Delivery",

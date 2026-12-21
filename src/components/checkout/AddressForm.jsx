@@ -15,8 +15,9 @@ import { errorText } from '@/i18n';
 import { cn } from '@/utils/cn';
 
 /**
- * Add / edit a delivery address. Typing a 6-digit pincode looks up the
- * city and state (and whether we deliver there) and fills them in.
+ * Add / edit a delivery address. Typing a 6-digit pincode looks up the city
+ * and state and fills them in; the shopper can change both. The lookup only
+ * helps: when it fails or knows nothing, the form is filled by hand.
  */
 export function AddressForm({ initial, onSave, onCancel, submitLabel }) {
   const { t } = useTranslation('account');
@@ -26,7 +27,7 @@ export function AddressForm({ initial, onSave, onCancel, submitLabel }) {
     handleSubmit,
     setValue,
     control,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, dirtyFields },
   } = useForm({
     resolver: zodResolver(addressSchema),
     defaultValues: { ...EMPTY_ADDRESS, ...initial },
@@ -40,7 +41,6 @@ export function AddressForm({ initial, onSave, onCancel, submitLabel }) {
   const lookup = useQuery({
     queryKey: ['pincode', pincode],
     queryFn: () => lookupPincode(pincode),
-    select: (response) => response.data,
     enabled: validPin,
     staleTime: Infinity,
   });
@@ -48,17 +48,23 @@ export function AddressForm({ initial, onSave, onCancel, submitLabel }) {
     ? { status: 'idle' }
     : lookup.isPending
       ? { status: 'loading' }
-      : lookup.data?.serviceable
-        ? { status: 'ok', data: lookup.data }
-        : { status: 'unserviceable' };
+      : lookup.data?.found === false
+        ? { status: 'notFound' }
+        : lookup.data?.state
+          ? { status: 'ok', data: lookup.data }
+          : { status: 'unknown' };
 
   // Fill city and state from the pincode (the shopper can still edit them).
-  const found = pin.status === 'ok' ? pin.data : null;
+  // A saved address keeps what was typed until its pincode changes, and the
+  // answer (a few seconds later) never replaces what the shopper typed.
+  const found = pin.status === 'ok' && pincode !== initial?.pincode ? pin.data : null;
+  const typedCity = Boolean(dirtyFields.city);
+  const typedState = Boolean(dirtyFields.state);
   useEffect(() => {
     if (!found) return;
-    if (found.city) setValue('city', found.city, { shouldValidate: true });
-    setValue('state', found.state, { shouldValidate: true });
-  }, [found, setValue]);
+    if (found.city && !typedCity) setValue('city', found.city, { shouldValidate: true });
+    if (!typedState) setValue('state', found.state, { shouldValidate: true });
+  }, [found, typedCity, typedState, setValue]);
 
   /** Registers a numeric field that silently drops anything but digits. */
   const digitsOnly = (name, max) => {
@@ -135,11 +141,14 @@ export function AddressForm({ initial, onSave, onCancel, submitLabel }) {
                   {pin.data.cod && ` · ${t('address.cod')}`}
                 </span>
               )}
-              {pin.status === 'unserviceable' && (
-                <span className="inline-flex items-center gap-1 text-danger">
-                  <AlertCircle className="size-3.5" />
-                  {t('address.noDelivery')}
+              {pin.status === 'notFound' && (
+                <span className="flex items-start gap-1 text-danger">
+                  <AlertCircle className="mt-px size-3.5 shrink-0" />
+                  {t('address.pinNotFound')}
                 </span>
+              )}
+              {pin.status === 'unknown' && (
+                <span className="text-muted">{t('address.fillYourself')}</span>
               )}
             </p>
           </div>
@@ -225,12 +234,7 @@ export function AddressForm({ initial, onSave, onCancel, submitLabel }) {
             {t('profile.cancel')}
           </Button>
         )}
-        <Button
-          type="submit"
-          loading={isSubmitting}
-          disabled={pin.status === 'unserviceable'}
-          className="sm:min-w-48"
-        >
+        <Button type="submit" loading={isSubmitting} className="sm:min-w-48">
           {submitLabel ?? t('address.save')}
         </Button>
       </div>

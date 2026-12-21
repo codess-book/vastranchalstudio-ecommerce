@@ -38,6 +38,11 @@
     "wishlist": "Wishlist"
   },
   "contact": {
+    "whatsapp": "Chat on WhatsApp",
+    "instagram": "Instagram",
+    "open": "Contact us",
+    "close": "Close contact options",
+    "followInstagram": "Follow us on Instagram",
     "talk": "Talk to us",
     "whatsappDetail": "Fastest: chat, photos, size help",
     "chat": "Chat",

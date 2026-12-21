@@ -81,6 +81,38 @@ function walk(dir) {
 }
 walk(join(src, 'features'));
 
+// Every t('some.key') in the code must have words, in the file's own
+// useTranslation('…') namespaces or in common.json. Keys built from
+// variables (t(`status.${x}`)) can't be checked here.
+const words = Object.fromEntries(
+  readdirSync(join(root, source)).map((file) => [
+    file.replace('.json', ''),
+    new Set(Object.keys(read(source, file)).map(base)),
+  ]),
+);
+function walkKeys(dir) {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) {
+      walkKeys(path);
+      continue;
+    }
+    if (!/\.jsx?$/.test(name)) continue;
+    const code = readFileSync(path, 'utf8');
+    if (!code.includes('useTranslation(')) continue;
+    const own = [...code.matchAll(/useTranslation\(([^)]*)\)/g)].flatMap((m) =>
+      [...m[1].matchAll(/'(\w+)'/g)].map((n) => n[1]),
+    );
+    for (const [, key] of code.matchAll(/(?:\bt\(\s*|i18nKey=)['"]([\w:]+\.[\w.]+)['"]/g)) {
+      const [ns, rest] = key.includes(':') ? key.split(':') : [null, key];
+      const places = ns ? [ns] : [...own, 'common'];
+      if (!places.some((place) => words[place]?.has(base(rest))))
+        problems.push(`${path.slice(src.length)}: no words for "${key}"`);
+    }
+  }
+}
+walkKeys(src);
+
 if (problems.length) {
   console.error(`Locale check failed (${problems.length}):\n  ${problems.join('\n  ')}`);
   process.exit(1);

@@ -1,5 +1,5 @@
 import { AlertCircle, Banknote, Lock, ShieldCheck, Smartphone } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { VerifyEmailNotice } from '@/components/account/VerifyEmailNotice';
@@ -64,6 +64,14 @@ export default function PaymentPage() {
   // One key per attempt: the same order details reuse it (a retry after a
   // lost connection returns the same order); any change gets a new one.
   const attempt = useRef({ signature: null, key: null });
+
+  // Email confirmed in another tab, or just now with the code: ask for the
+  // quote again, so Cash on Delivery opens up.
+  const codNeedsEmail = cod?.reason?.code === 'COD_EMAIL_UNCONFIRMED';
+  const emailVerified = Boolean(user?.emailVerified);
+  useEffect(() => {
+    if (codNeedsEmail && emailVerified) refetch();
+  }, [codNeedsEmail, emailVerified, refetch]);
 
   if (addressLoading) return null;
   if (!address) return <Navigate to="/checkout/address" replace />;
@@ -359,63 +367,69 @@ export default function PaymentPage() {
               </p>
             )}
 
-            {cod?.reason?.code === 'COD_EMAIL_UNCONFIRMED' && (
-              <VerifyEmailNotice user={user} className="mb-5" />
-            )}
-
             <div role="radiogroup" aria-label={t('payment.title')} className="space-y-3">
               {METHODS.map(({ value, icon: Icon }) => {
                 const disabled = !available[value];
                 const active = method === value;
                 return (
-                  <label
-                    key={value}
-                    className={cn(
-                      'flex items-center gap-4 border bg-white p-4 transition-colors sm:p-5',
-                      active
-                        ? 'border-primary ring-1 ring-primary'
-                        : 'border-line hover:border-muted/60',
-                      disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
+                  <Fragment key={value}>
+                    <label
+                      className={cn(
+                        'flex items-center gap-4 border bg-white p-4 transition-colors sm:p-5',
+                        active
+                          ? 'border-primary ring-1 ring-primary'
+                          : 'border-line hover:border-muted/60',
+                        disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name="payment"
+                        value={value}
+                        checked={active}
+                        disabled={disabled || busy}
+                        onChange={() => {
+                          setChosen(value);
+                          setNotice(null);
+                          place.reset();
+                          // Paying another way: the unfinished payment lets go of its pieces.
+                          if (value !== 'online' && unfinished) stopPaying();
+                        }}
+                        className="size-4 shrink-0 accent-primary"
+                      />
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-cream-dark text-gold-dark">
+                        <Icon className="size-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-medium text-ink">
+                          {t(`payment.method.${value}`)}
+                        </span>
+                        <span className="block text-xs text-muted">
+                          {value === 'cod'
+                            ? codNote
+                            : available.online || !online
+                              ? cod?.available && cod.fee
+                                ? t('payment.method.onlineSave', { fee: formatPrice(cod.fee) })
+                                : t('payment.method.onlineDetail')
+                              : t('payment.method.onlineSoon')}
+                        </span>
+                      </span>
+                    </label>
+                    {value === 'cod' && codNeedsEmail && user && (
+                      <VerifyEmailNotice
+                        user={user}
+                        title={t('payment.verifyForCod')}
+                        onVerified={() => {
+                          if (!unfinished) setChosen('cod');
+                        }}
+                      />
                     )}
-                  >
-                    <input
-                      type="radio"
-                      name="payment"
-                      value={value}
-                      checked={active}
-                      disabled={disabled || busy}
-                      onChange={() => {
-                        setChosen(value);
-                        setNotice(null);
-                        place.reset();
-                        // Paying another way: the unfinished payment lets go of its pieces.
-                        if (value !== 'online' && unfinished) stopPaying();
-                      }}
-                      className="size-4 shrink-0 accent-primary"
-                    />
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-cream-dark text-gold-dark">
-                      <Icon className="size-5" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium text-ink">
-                        {t(`payment.method.${value}`)}
-                      </span>
-                      <span className="block text-xs text-muted">
-                        {value === 'cod'
-                          ? codNote
-                          : available.online || !online
-                            ? cod?.available && cod.fee
-                              ? t('payment.method.onlineSave', { fee: formatPrice(cod.fee) })
-                              : t('payment.method.onlineDetail')
-                            : t('payment.method.onlineSoon')}
-                      </span>
-                    </span>
-                  </label>
+                  </Fragment>
                 );
               })}
             </div>
 
-            {!method && ready && !blocked && cod?.reason?.code !== 'COD_EMAIL_UNCONFIRMED' && (
+            {!method && ready && !blocked && !codNeedsEmail && (
               <p className="mt-4 text-sm text-muted">{t('payment.noMethod')}</p>
             )}
 

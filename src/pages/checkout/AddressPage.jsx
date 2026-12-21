@@ -9,18 +9,17 @@ import { OrderSummaryPanel } from '@/components/checkout/OrderSummaryPanel';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { Spinner } from '@/components/ui/Spinner';
-import { DELIVERY_DAYS } from '@/config/commerce';
 import { useAddresses } from '@/features/checkout/addresses';
 import { useCheckout } from '@/features/checkout/useCheckout';
 import { useAuth } from '@/features/auth/session';
 import { apiErrorText } from '@/i18n';
-import { formatDay, formatPrice } from '@/utils/format';
+import { deliveryDates } from '@/utils/deliveryDates';
+import { formatPrice } from '@/utils/format';
 
-/** "Fri, 18 Dec – Tue, 22 Dec" from the store's delivery days ("3–7"). */
+/** "Fri, 18 Dec – Tue, 22 Dec" */
 const deliveryWindow = () => {
-  const [from, to = from] = String(DELIVERY_DAYS).split(/[–-]/).map(Number);
-  const at = (days) => formatDay(new Date(Date.now() + days * 86_400_000).toISOString());
-  return `${at(from)} – ${at(to)}`;
+  const { from, to } = deliveryDates();
+  return `${from} – ${to}`;
 };
 
 export default function AddressPage() {

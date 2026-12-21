@@ -1,0 +1,16 @@
+# Search engines: read the shop, skip personal and checkout pages.
+User-agent: *
+Allow: /
+Disallow: /account
+Disallow: /checkout
+Disallow: /cart
+Disallow: /order/
+Disallow: /wishlist
+Disallow: /search
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+
+Sitemap: https://www.vastranchalstudio.com/sitemap.xml

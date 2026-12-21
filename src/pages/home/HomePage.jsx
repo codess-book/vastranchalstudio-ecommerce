@@ -47,8 +47,10 @@ export default function HomePage() {
             areaServed: 'IN',
           },
           {
+            // The name Google shows above the address in results.
             '@type': 'WebSite',
             name: site.name,
+            alternateName: ['Vastranchal', 'vastranchalstudio.com'],
             url: absolute('/'),
             potentialAction: {
               '@type': 'SearchAction',

@@ -224,7 +224,6 @@
     "pincode": "Pincode",
     "weDeliver": "We deliver to {{place}}",
     "cod": "Cash on Delivery available",
-    "noDelivery": "Sorry, we don’t deliver to this pincode yet.",
     "line1": "House / flat no., building",
     "line2": "Street, area, locality",
     "landmark": "Landmark (optional)",
@@ -233,18 +232,27 @@
     "selectState": "Select state",
     "type": "Address type",
     "makeDefault": "Make this my default address",
-    "save": "Save address"
+    "save": "Save address",
+    "pinNotFound": "We couldn’t find this pincode. Please check it once.",
+    "fillYourself": "Please fill in your city and state below."
   },
   "verify": {
     "checking": "Confirming your email",
     "doneTitle": "Email confirmed",
     "doneText": "Thank you! Your account is safe, and your order updates will reach this inbox.",
     "expiredTitle": "This link has expired",
-    "expiredText": "Confirm links work once and for 24 hours. Log in and tap “Send link again” on your account page.",
+    "expiredText": "Confirm links work once and for 24 hours. Log in and tap “Send code” on your account page.",
     "toAccount": "Go to my account",
-    "notice": "Please confirm your email. We sent a link to",
-    "resend": "Send link again",
-    "sent": "Link sent to {{email}}. Do check your spam folder too.",
-    "confirmed": "Confirmed"
+    "resend": "Send a new code",
+    "confirmed": "Confirmed",
+    "title": "Verify your email",
+    "how": "We’ll send a 6-digit code to",
+    "sendCode": "Send code",
+    "codeSent": "Code sent to {{email}}",
+    "enterCode": "Enter the 6-digit code we sent to",
+    "codeLabel": "6-digit code",
+    "confirm": "Verify",
+    "spam": "Didn’t get it? Check your spam folder.",
+    "resendIn": "New code in {{seconds}}s"
   }
 }

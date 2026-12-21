@@ -123,7 +123,8 @@
       "onlineSoon": "जल्द आ रहा है",
       "codDetailFee": "सामान आने पर कैश या UPI से पेमेंट · {{fee}} COD चार्ज",
       "onlineSave": "Google Pay, PhonePe, कोई भी कार्ड या बैंक · {{fee}} COD चार्ज नहीं"
-    }
+    },
+    "verifyForCod": "कैश ऑन डिलीवरी के लिए अपना ईमेल वेरिफ़ाई करें"
   },
   "paidBy": {
     "cod": "कैश ऑन डिलीवरी",

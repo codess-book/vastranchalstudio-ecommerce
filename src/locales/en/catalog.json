@@ -154,8 +154,9 @@
     "placeholder": "Enter pincode",
     "check": "Check",
     "badPin": "Enter a valid 6-digit pincode.",
-    "by": "Delivery by <0>{{from}} – {{to}}</0>",
-    "cod": "Cash on Delivery available"
+    "by": "Usually delivered <0>{{from}} – {{to}}</0>",
+    "cod": "Cash on Delivery available",
+    "notFound": "We couldn’t find this pincode. Please check it once."
   },
   "notify": {
     "title": "Get notified",

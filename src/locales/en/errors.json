@@ -35,7 +35,7 @@
   "COUPON_ALREADY_USED": "You have already used this coupon.",
   "COD_OFF": "Cash on Delivery is not available right now.",
   "COD_LIMIT": "Cash on Delivery is available on orders up to {{limit, inr}}.",
-  "COD_EMAIL_UNCONFIRMED": "Confirm your email to use Cash on Delivery.",
+  "COD_EMAIL_UNCONFIRMED": "Verify your email once to use Cash on Delivery.",
   "PAYMENT_ONLINE_UNAVAILABLE": "Online payment is not available right now. Please choose Cash on Delivery.",
   "PAYMENT_METHOD_REQUIRED": "Please choose how you want to pay.",
   "PRICE_CHANGED": "Prices changed since you opened checkout. Please check the new total.",
@@ -84,5 +84,8 @@
   "PHONE_FORMAT": "Enter a 10-digit mobile number.",
   "DELETE_ORDER_OPEN": "An order is still on its way. You can delete your account once it is delivered or cancelled.",
   "DELETE_RETURN_OPEN": "A return or refund is still open. You can delete your account once it is done.",
-  "DELETE_CONFIRM_REQUIRED": "Type DELETE to confirm."
+  "DELETE_CONFIRM_REQUIRED": "Type DELETE to confirm.",
+  "VERIFY_CODE_WRONG": "This code isn’t right. Please check the newest email and try again.",
+  "VERIFY_CODE_EXPIRED": "This code has expired. Please ask for a new one.",
+  "VERIFY_EMAIL_NOT_SENT": "We couldn’t send the email just now. Please try again."
 }
