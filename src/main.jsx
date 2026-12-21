@@ -8,6 +8,7 @@ import '@fontsource-variable/noto-sans-devanagari';
 import '@fontsource-variable/noto-serif-devanagari';
 import { loadStoreSettings } from '@/features/settings/storeSettings';
 import { i18nReady } from '@/i18n';
+import '@/lib/installApp';
 import { homeFromTop } from '@/lib/homeFromTop';
 import '@/styles/index.css';
 

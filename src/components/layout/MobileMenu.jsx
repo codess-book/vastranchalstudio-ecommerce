@@ -6,6 +6,7 @@ import { Drawer } from '@/components/ui/Drawer';
 import { useMainNav } from '@/config/navigation';
 import { site } from '@/config/site';
 import { cn } from '@/utils/cn';
+import { InstallButton } from './InstallButton';
 import { LanguageToggle } from './LanguageToggle';
 
 const rowClass =
@@ -21,6 +22,7 @@ export function MobileMenu({ open, onOpenChange }) {
       <div className="border-b border-line px-5 py-3">
         <LanguageToggle full className="h-10 px-4 text-sm" />
       </div>
+      <InstallButton row />
       <nav aria-label={t('menu.label')}>
         <ul className="divide-y divide-line border-b border-line">
           {mainNav.map((item) =>

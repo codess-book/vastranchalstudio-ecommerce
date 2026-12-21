@@ -14,6 +14,14 @@
     "sale": "Sale",
     "viewAll": "View all {{name}}"
   },
+  "install": {
+    "button": "Add app to phone",
+    "title": "Add Vastranchal to your phone",
+    "text": "It opens in one tap, like an app. Nothing to download.",
+    "step1": "Tap the Share button in your browser (on some iPhones it is under the ••• button).",
+    "step2": "Scroll and choose “Add to Home Screen”.",
+    "step3": "Tap “Add”. Vastranchal is now on your home screen."
+  },
   "header": {
     "openMenu": "Open menu",
     "home": "Vastranchal Studio home",

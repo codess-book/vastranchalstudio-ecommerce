@@ -53,6 +53,13 @@ export function HeroSlider({ slides, ready = true }) {
   const phone = useMediaQuery('(max-width: 639px)');
   const photos = slides.map((s) => (phone && s.mobileImage) || s.image);
 
+  // On a slow connection the words don't wait for the photo for ever.
+  useEffect(() => {
+    if (!ready || loaded) return undefined;
+    const timer = setTimeout(() => setLoaded(true), 2500);
+    return () => clearTimeout(timer);
+  }, [ready, loaded]);
+
   const show = ready && loaded;
   const go = (step) => setIndex((i) => mod(i + step, total));
 

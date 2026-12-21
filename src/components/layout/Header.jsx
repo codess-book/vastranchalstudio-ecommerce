@@ -6,6 +6,7 @@ import { Container } from '@/components/ui/Container';
 import { IconButton } from '@/components/ui/IconButton';
 import { cn } from '@/utils/cn';
 import { DesktopNav } from './DesktopNav';
+import { InstallButton } from './InstallButton';
 import { LanguageToggle } from './LanguageToggle';
 
 /**
@@ -67,6 +68,8 @@ export function Header({
 
         <div className="flex items-center gap-0.5">
           <LanguageToggle className="mr-2 hidden lg:inline-flex" />
+          {/* Narrower phones find it in the menu. */}
+          <InstallButton className="max-[359px]:hidden lg:hidden" />
           <IconButton label={t('header.search')} onClick={onOpenSearch}>
             <Search className="size-5" />
           </IconButton>

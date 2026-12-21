@@ -14,6 +14,14 @@
     "sale": "सेल",
     "viewAll": "सभी {{name}} देखें"
   },
+  "install": {
+    "button": "ऐप फ़ोन में जोड़ें",
+    "title": "Vastranchal को फ़ोन में जोड़ें",
+    "text": "एक टैप में ऐप की तरह खुलेगा। कुछ डाउनलोड नहीं करना।",
+    "step1": "ब्राउज़र का Share बटन दबाएँ (कुछ iPhone में यह ••• बटन के अंदर है)।",
+    "step2": "नीचे जाकर “Add to Home Screen” चुनें।",
+    "step3": "“Add” दबाएँ। Vastranchal अब आपकी होम स्क्रीन पर है।"
+  },
   "header": {
     "openMenu": "मेन्यू खोलें",
     "home": "Vastranchal Studio होम",
