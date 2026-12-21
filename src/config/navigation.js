@@ -16,7 +16,7 @@ export function buildMainNav(categories = [], t = (key) => key) {
     ...GROUPS.map((group) => {
       const links = categories
         .filter((c) => c.group === group.id)
-        .map((c) => ({ label: c.label, to: `/collections/${c.slug}` }));
+        .map((c) => ({ label: c.label, to: `/collections/${c.slug}`, image: c.image }));
       return {
         label: t(group.label),
         to: `/collections/${group.id}`,

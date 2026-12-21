@@ -1,224 +1,253 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
-import { AnimatePresence, m, useReducedMotion } from 'motion/react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import {
+  useInView,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { EASE_OUT } from '@/components/motion/easing';
+import { PhotoStack } from '@/components/motion/PhotoStack';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/cn';
-import { sized } from '@/utils/image';
+import { BigName } from './hero/BigName';
+import { HeroStage } from './hero/HeroStage';
+import { HeroWords } from './hero/HeroWords';
 
 const SLIDE_MS = 6500;
+const SWIPE = 45; // px sideways that count as a swipe
+const ENTER = 'ease-[cubic-bezier(0.22,1,0.36,1)]';
+const DOORWAYS = [
+  '-inset-x-3 -top-3 border-gold/70 lg:-inset-x-5 lg:-top-5',
+  '-inset-x-7 -top-7 border-gold/35 lg:-inset-x-12 lg:-top-12',
+];
+const LEAN = { stiffness: 50, damping: 16 };
+
+const mod = (n, by) => ((n % by) + by) % by;
 
 /**
- * Signature hero: the slide photo inside an arch, an oversized serif title
- * laid across it, a slow outlined word scrolling behind, and a rotating
- * "shop" badge. Auto-plays (paused on hover/focus, off for reduced motion),
- * swipeable on phones, keyboard and screen-reader friendly.
+ * Signature hero: the shop's name in gold right across the page, and a tall
+ * arched portrait standing in front of it, where the name turns to cream.
+ * Each slide's photo rises over the last. The name leans away from the mouse
+ * and drifts as the page scrolls. Only transforms and opacity move.
  *
  * slides: [{ id, eyebrow, lines: [string, string?], cta, to, image, mobileImage?, alt }]
+ * ready: false while the logo intro covers the page (the entrance waits).
  */
-export function HeroSlider({ slides }) {
-  const { t, i18n } = useTranslation('home');
-  // Stretching letters round the badge breaks Hindi's joined letters.
-  const stretch = i18n.resolvedLanguage === 'en';
+export function HeroSlider({ slides, ready = true }) {
+  const { t } = useTranslation('home');
+  const reduceMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const reduceMotion = useReducedMotion();
-  const touchX = useRef(null);
+  const [loaded, setLoaded] = useState(false); // the first portrait
+  const section = useRef(null);
+  const inView = useInView(section, { amount: 0.3 });
+
+  const total = slides.length;
   const slide = slides[index] ?? slides[0];
+  const next = slides[mod(index + 1, total)];
   // Phones show the slide's phone photo when the team added one.
   const phone = useMediaQuery('(max-width: 639px)');
-  const photo = (phone && slide.mobileImage) || slide.image;
+  const photos = slides.map((s) => (phone && s.mobileImage) || s.image);
 
-  const go = (step) => setIndex((i) => (i + step + slides.length) % slides.length);
+  const show = ready && loaded;
+  const go = (step) => setIndex((i) => mod(i + step, total));
 
+  const playing = show && inView && !paused && !reduceMotion && total > 1;
   useEffect(() => {
-    if (paused || reduceMotion) return undefined;
-    const timer = setTimeout(() => setIndex((i) => (i + 1) % slides.length), SLIDE_MS);
+    if (!playing) return undefined;
+    const timer = setTimeout(() => setIndex((i) => mod(i + 1, total)), SLIDE_MS);
     return () => clearTimeout(timer);
-  }, [index, paused, reduceMotion, slides.length]);
+  }, [index, playing, total]);
+
+  // The name leans away from the mouse and sinks behind as the page scrolls.
+  const mouse = useMotionValue(0);
+  const x = useSpring(mouse, LEAN);
+  const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end start'] });
+  const y = useTransform(scrollYProgress, [0, 1], [0, 140]);
+  const shift = reduceMotion ? undefined : { x, y };
+
+  // Swipe sideways to change the slide; up and down still scrolls.
+  const swipe = useRef(null);
+  const onPointerDown = (e) => {
+    swipe.current = total > 1 && e.button === 0 ? e.clientX : null;
+  };
+  const onPointerUp = (e) => {
+    const from = swipe.current;
+    swipe.current = null;
+    if (from === null || Math.abs(e.clientX - from) < SWIPE) return;
+    go(e.clientX < from ? 1 : -1);
+    // The click that ends a swipe must not open the slide's page.
+    const swallow = (click) => {
+      click.preventDefault();
+      click.stopPropagation();
+    };
+    window.addEventListener('click', swallow, { capture: true, once: true });
+    setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0);
+  };
 
   return (
-    <section
+    <HeroStage
+      ref={section}
       aria-roledescription="carousel"
       aria-label={t('hero.label')}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
-      onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
-      onTouchEnd={(e) => {
-        if (touchX.current === null) return;
-        const dx = e.changedTouches[0].clientX - touchX.current;
-        if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
-        touchX.current = null;
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)}
+      onPointerMove={(e) => {
+        if (e.pointerType === 'mouse') mouse.set((0.5 - e.clientX / window.innerWidth) * 46);
       }}
-      // Slides up under the transparent header.
-      className="relative -mt-16 overflow-hidden bg-espresso text-cream lg:-mt-20"
+      onPointerLeave={(e) => {
+        if (e.pointerType !== 'mouse') return;
+        setPaused(false);
+        mouse.set(0);
+      }}
+      onFocus={(e) => e.target.matches(':focus-visible') && setPaused(true)}
+      onBlur={() => setPaused(false)}
+      className={cn(
+        // --arch: the portrait's width; --tall: its height; --name-at: the name above its foot.
+        '[--arch:min(64vw,30svh)] [--name-at:1.4rem] [--name:12.7vw] [--tall:min(96vw,45svh)]',
+        'lg:h-(--stage) lg:[--arch:min(30vw,54svh)] lg:[--name-at:max(calc(var(--stage)*0.32),15rem)] lg:[--name:min(12.7vw,34svh)] lg:[--stage:max(calc(100svh-2.25rem),660px)] lg:[--tall:calc(var(--stage)-7rem)]',
+      )}
     >
-      {/* Ambient backdrop: the slide photo, heavily blurred, tinted plum. */}
-      <AnimatePresence initial={false}>
-        <m.img
-          key={photo}
-          src={sized(photo, 240)}
-          alt=""
-          aria-hidden="true"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.45 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 1.4 }}
-          className="absolute inset-0 size-full scale-125 object-cover blur-3xl"
-        />
-      </AnimatePresence>
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgb(184_134_75/0.16),rgb(28_21_18/0.85)_65%,rgb(28_21_18)_100%)]" />
-
-      {/* Outlined word drifting behind everything. */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-[6%] overflow-hidden select-none"
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => (swipe.current = null)}
+        className="relative h-[calc(var(--tall)+6.5rem)] touch-pan-y overflow-hidden select-none lg:absolute lg:inset-0 lg:h-auto lg:overflow-visible"
       >
-        <div className="flex w-max animate-marquee font-serif text-[26vw] leading-none font-light whitespace-nowrap text-transparent uppercase [-webkit-text-stroke:1px_rgb(220_192_142/0.16)] lg:text-[15rem]">
-          <span className="pr-16">{t('hero.marquee')}</span>
-          <span className="pr-16">{t('hero.marquee')}</span>
-        </div>
-      </div>
+        <BigName show={show} shift={shift} className="text-gold" />
 
-      <div className="relative flex min-h-[max(100svh,640px)] flex-col items-center justify-center px-4 pt-28 pb-14 lg:min-h-[max(100svh,760px)] lg:pt-32">
-        {/* Arch with photo */}
-        <div className="relative aspect-[3/4.2] w-[66vw] max-w-[380px] lg:max-w-[420px]">
-          <div className="absolute -inset-3 rounded-t-full border border-champagne/35 sm:-inset-4" />
-          <div className="absolute -inset-7 hidden rounded-t-full border border-champagne/10 sm:block" />
-          <div className="relative size-full overflow-hidden rounded-t-full bg-espresso-soft">
-            <AnimatePresence initial={false}>
-              <m.img
-                key={photo}
-                src={sized(photo, 420, { quality: 'best' })}
-                srcSet={`${sized(photo, 420, { quality: 'best' })} 480w, ${sized(photo, 840, { quality: 'best' })} 960w`}
-                sizes="(min-width: 1024px) 420px, 66vw"
-                alt={slide.alt}
-                initial={{ opacity: 0, scale: 1.15 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 1.3, ease: EASE_OUT }}
-                fetchPriority={index === 0 ? 'high' : undefined}
-                className="absolute inset-0 size-full object-cover"
-              />
-            </AnimatePresence>
-            <div className="absolute inset-0 bg-gradient-to-t from-espresso/55 via-transparent to-transparent" />
-          </div>
-
-          {/* Title laid across the arch */}
-          <div className="pointer-events-none absolute inset-x-0 top-[46%] -translate-y-1/2">
-            <AnimatePresence mode="wait">
-              <m.div
-                key={index}
-                className="flex flex-col items-center"
-                exit={{ opacity: 0, transition: { duration: 0.35 } }}
-              >
-                <m.p
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.7, delay: 0.15, ease: EASE_OUT }}
-                  className="mb-3 text-[10px] font-medium tracking-[0.4em] whitespace-nowrap text-champagne uppercase sm:text-xs"
-                >
-                  {slide.eyebrow}
-                </m.p>
-                <h1 className="font-serif leading-[0.88] font-light tracking-[0.06em] whitespace-nowrap uppercase drop-shadow-[0_4px_30px_rgb(0_0_0/0.35)]">
-                  {slide.lines.map((line, i) => (
-                    <span key={line} className="block overflow-hidden pb-[0.06em] text-center">
-                      <m.span
-                        initial={{ y: '105%' }}
-                        animate={{ y: 0 }}
-                        transition={{ duration: 1, delay: 0.25 + i * 0.12, ease: EASE_OUT }}
-                        className="block text-[15vw] sm:text-[6.5rem] lg:text-[8.5rem]"
-                      >
-                        {line}
-                      </m.span>
-                    </span>
-                  ))}
-                </h1>
-              </m.div>
-            </AnimatePresence>
-          </div>
-
-          {/* Rotating shop badge sitting on the arch's base */}
+        <div
+          className={cn(
+            'absolute bottom-0 left-1/2 h-(--tall) w-(--arch) -translate-x-1/2 transition-transform duration-[1300ms]',
+            ENTER,
+            !show && 'translate-y-[104%]',
+          )}
+        >
+          {/* Two fine gold arches around it, like doorways one behind the other. */}
+          {DOORWAYS.map((inset, i) => (
+            <span
+              key={inset}
+              aria-hidden="true"
+              style={{ transitionDelay: `${0.55 + i * 0.18}s` }}
+              className={cn(
+                'absolute bottom-0 rounded-t-full border border-b-0 transition-[translate,opacity] duration-[1200ms]',
+                ENTER,
+                inset,
+                !show && 'translate-y-14 opacity-0',
+              )}
+            />
+          ))}
           <Link
             to={slide.to}
-            aria-label={slide.cta}
-            className="group absolute -bottom-12 left-1/2 flex size-24 -translate-x-1/2 items-center justify-center rounded-full bg-espresso/70 backdrop-blur-md sm:size-28"
+            tabIndex={-1}
+            aria-label={slide.alt || slide.lines.join(' ')}
+            draggable={false}
+            className="absolute inset-0 block overflow-hidden rounded-t-full"
           >
-            <svg
-              viewBox="0 0 100 100"
-              aria-hidden="true"
-              className="absolute inset-0 animate-spin-slow"
-            >
-              <defs>
-                <path
-                  id="hero-badge-circle"
-                  d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"
-                />
-              </defs>
-              <text className="fill-champagne text-[9px] uppercase">
-                <textPath
-                  href="#hero-badge-circle"
-                  textLength={stretch ? 236 : undefined}
-                  lengthAdjust={stretch ? 'spacing' : undefined}
-                >
-                  {t('hero.badge')}
-                </textPath>
-              </text>
-            </svg>
-            <span className="flex size-11 items-center justify-center rounded-full bg-champagne text-espresso transition-transform duration-300 group-hover:scale-110 group-hover:rotate-45">
-              <ArrowUpRight className="size-5" />
-            </span>
+            <PhotoStack
+              photos={photos}
+              active={index}
+              width={480}
+              sizes="(min-width: 1024px) 30vw, 64vw"
+              quality="best"
+              priority
+              duration={1.15}
+              onReady={() => setLoaded(true)}
+              className="size-full"
+              imageClassName="object-[50%_20%]"
+            />
+            <span className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-espresso/65 to-transparent" />
+            <BigName show={show} shift={shift} className="text-cream" />
           </Link>
         </div>
+      </div>
 
-        {/* Controls */}
-        <div className="mt-20 flex items-center gap-6">
-          <button
-            type="button"
-            onClick={() => go(-1)}
-            aria-label={t('hero.previous')}
-            className="flex size-11 items-center justify-center rounded-full border border-champagne/30 text-champagne transition-colors hover:bg-champagne hover:text-espresso"
-          >
-            <ArrowLeft className="size-4" />
-          </button>
-          <div className="flex gap-2">
-            {slides.map((s, i) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setIndex(i)}
-                aria-label={t('hero.goTo', { n: i + 1, name: s.lines.join(' ') })}
-                aria-current={i === index}
-                className="relative h-0.5 w-10 overflow-hidden bg-champagne/25 sm:w-14"
-              >
-                <span
-                  key={`${index}-${paused}`}
-                  className={cn(
-                    'absolute inset-y-0 left-0 bg-champagne',
-                    i === index ? 'w-full' : 'w-0',
-                    i === index && !paused && !reduceMotion && 'animate-grow',
-                  )}
-                />
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => go(1)}
-            aria-label={t('hero.next')}
-            className="flex size-11 items-center justify-center rounded-full border border-champagne/30 text-champagne transition-colors hover:bg-champagne hover:text-espresso"
-          >
-            <ArrowRight className="size-4" />
-          </button>
+      <div className="pointer-events-none relative z-20 mx-auto flex w-full max-w-7xl flex-col items-center px-4 pt-6 pb-9 text-center sm:px-6 lg:absolute lg:inset-x-0 lg:bottom-0 lg:flex-row lg:items-end lg:justify-between lg:px-8 lg:pb-9 lg:text-left">
+        <div className="flex min-h-[12.5rem] flex-col items-center lg:min-h-0 lg:max-w-[33%] lg:items-start">
+          <HeroWords slide={slide} id={index} show={show} />
         </div>
-        <p className="sr-only" aria-live="polite">
-          {t('hero.status', { n: index + 1, total: slides.length, name: slide.lines.join(' ') })}
+
+        {total > 1 && (
+          <div
+            className={cn(
+              'pointer-events-auto mt-5 flex flex-col items-center gap-5 transition-opacity delay-700 duration-700 lg:mt-0 lg:items-end',
+              !show && 'opacity-0',
+            )}
+          >
+            {/* What comes next, waiting in its own small doorway. */}
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-hidden="true"
+              onClick={() => go(1)}
+              className="group hidden items-end gap-4 text-right lg:flex"
+            >
+              <span className="max-w-36 pb-1 font-serif text-lg leading-tight text-ink/70 transition-colors group-hover:text-gold-dark">
+                {next.lines.join(' ')}
+              </span>
+              <PhotoStack
+                photos={photos}
+                active={mod(index + 1, total)}
+                width={120}
+                sizes="96px"
+                duration={1.15}
+                className="h-32 w-24 rounded-t-full"
+              />
+            </button>
+            <div className="flex items-center gap-3">
+              <RoundButton label={t('hero.previous')} onClick={() => go(-1)}>
+                <ArrowLeft className="size-4" />
+              </RoundButton>
+              <div className="flex gap-1.5">
+                {slides.map((s, i) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setIndex(i)}
+                    aria-label={t('hero.goTo', { n: i + 1, name: s.lines.join(' ') })}
+                    aria-current={i === index}
+                    className="group flex h-8 w-7 items-center sm:w-9"
+                  >
+                    <span className="relative block h-0.5 w-full overflow-hidden bg-ink/20 group-hover:bg-ink/40">
+                      {i === index && (
+                        <span
+                          key={`${index}-${playing}`}
+                          className={cn(
+                            'absolute inset-0 origin-left bg-primary',
+                            playing && 'animate-grow',
+                          )}
+                        />
+                      )}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <RoundButton label={t('hero.next')} onClick={() => go(1)}>
+                <ArrowRight className="size-4" />
+              </RoundButton>
+            </div>
+          </div>
+        )}
+        <p className="sr-only" aria-live={playing ? 'off' : 'polite'}>
+          {t('hero.status', { n: index + 1, total, name: slide.lines.join(' ') })}
         </p>
       </div>
-    </section>
+    </HeroStage>
+  );
+}
+
+function RoundButton({ label, onClick, children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className="flex size-11 items-center justify-center rounded-full border border-ink/25 transition-colors hover:border-primary hover:bg-primary hover:text-cream"
+    >
+      {children}
+    </button>
   );
 }

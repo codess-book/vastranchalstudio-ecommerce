@@ -1,208 +1,278 @@
-import { ArrowRight, MoveRight } from 'lucide-react';
-import { m, useScroll, useSpring, useTransform } from 'motion/react';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
+import {
+  m,
+  useInView,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { Reveal } from '@/components/motion/Reveal';
-import { Emphasis } from '@/components/ui/Emphasis';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { PhotoStack } from '@/components/motion/PhotoStack';
+import { Button } from '@/components/ui/Button';
 import { cn } from '@/utils/cn';
 import { responsive } from '@/utils/image';
 
-/** The big outlined word behind the track: decoration, hidden from screen readers. */
-const GHOST_WORD = 'Lookbook · Lookbook';
+const EVERY_MS = 3200;
 
-/** intro: { eyebrow, heading: [line, line], text } from the admin (Website → Lookbook). */
-function Intro({ intro, className }) {
-  const [first, second] = intro.heading;
+/**
+ * Where the photos float, on phones and on laptops (lg). depth: how much each
+ * moves with the page and the mouse, so near ones pass the far ones.
+ * behind: lies under the words, so it never gets fully bright.
+ */
+const PLACES = [
+  {
+    at: 'left-[6%] top-[5%] w-[30%] lg:left-[7%] lg:top-[11%] lg:w-[15%]',
+    shape: 'aspect-[4/5]',
+    depth: 0.5,
+    behind: true,
+  },
+  {
+    at: 'left-[44%] top-[3%] w-[34%] lg:left-[41%] lg:top-[5%] lg:w-[14%]',
+    shape: 'aspect-[5/4] lg:aspect-[8/7]',
+    depth: 1.1,
+  },
+  {
+    at: '-right-[7%] top-[17%] w-[27%] lg:-right-[1%] lg:top-[15%] lg:w-[16%]',
+    shape: 'aspect-[3/4] lg:aspect-square',
+    depth: 1.7,
+  },
+  {
+    at: '-left-[6%] top-[61%] w-[36%] lg:-left-[1%] lg:top-[56%] lg:w-[18%]',
+    shape: 'aspect-[4/5] lg:aspect-square',
+    depth: 1.5,
+  },
+  {
+    at: 'left-[36%] top-[68%] w-[27%] lg:left-[47%] lg:top-[60%] lg:w-[12%]',
+    shape: 'aspect-[3/4]',
+    depth: 0.6,
+    behind: true,
+  },
+  {
+    at: '-right-[4%] top-[61%] w-[29%] lg:right-[2%] lg:top-[56%] lg:w-[14%]',
+    shape: 'aspect-[3/4]',
+    depth: 1.3,
+  },
+];
+
+/** One floating photo. lit: its turn in the light; onPoint: the mouse is on it. */
+function FloatingLook({ look, place, index, lit, open, watched, scroll, mouse, still, onPoint }) {
+  const { at, shape, depth, behind } = place;
+  const y = useTransform(
+    [scroll, mouse.y],
+    ([page, lean]) => (0.5 - page) * 150 * depth + lean * 14 * depth,
+  );
+  const x = useTransform(mouse.x, (lean) => lean * 18 * depth);
   return (
-    <div className={className}>
-      {intro.eyebrow && (
-        <p className="mb-5 flex items-center gap-3 text-[11px] font-medium tracking-[0.3em] text-champagne uppercase">
-          <span aria-hidden="true" className="h-px w-8 bg-champagne" />
-          {intro.eyebrow}
-        </p>
-      )}
-      <h2 className="font-serif text-6xl leading-[0.95] font-light text-cream lg:text-8xl">
-        <Emphasis text={first} className="text-champagne" />
-        {second && (
-          <>
-            <br />
-            <Emphasis text={second} className="text-champagne" />
-          </>
+    <m.div style={still ? undefined : { x, y }} className={cn('absolute', at, !behind && 'z-[5]')}>
+      <div
+        style={{ transitionDelay: open ? `${index * 110}ms` : undefined }}
+        className={cn(
+          'transition-[opacity,translate,scale] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+          !open && 'translate-y-16 scale-90 opacity-0',
         )}
-      </h2>
-      {intro.text && (
-        <p className="mt-6 max-w-sm text-sm leading-relaxed text-cream/65">{intro.text}</p>
-      )}
-    </div>
+      >
+        <Link
+          to={look.to}
+          onMouseEnter={onPoint}
+          onFocus={onPoint}
+          // Each floats at its own pace, and not together. Laptops only: on slow
+          // phones it halves the frame rate, and the scroll moves them there anyway.
+          style={{ animationDuration: `${6 + index}s`, animationDelay: `${index * -1.7}s` }}
+          className={cn('group block', watched && 'motion-safe:lg:animate-float')}
+        >
+          <span className={cn('relative block overflow-hidden bg-espresso-soft', shape)}>
+            <img
+              {...responsive(look.image, { width: 320, sizes: '(min-width: 1024px) 20vw, 36vw' })}
+              alt={look.alt}
+              loading="lazy"
+              decoding="async"
+              className="size-full object-cover object-[50%_28%] transition-transform duration-[1.4s] ease-out group-hover:scale-106"
+            />
+            {/* Dark when it isn't its turn: cheaper than fading the photo itself. */}
+            <span
+              className={cn(
+                'absolute inset-0 bg-espresso transition-opacity duration-1000',
+                behind ? (lit ? 'opacity-25' : 'opacity-60') : lit ? 'opacity-0' : 'opacity-25',
+              )}
+            />
+            <span
+              className={cn(
+                'absolute inset-0 border border-champagne transition-opacity duration-1000',
+                !lit && 'opacity-0',
+              )}
+            />
+            {/* Phones: the name is on the photo; laptops show it by the button. */}
+            <span
+              className={cn(
+                'absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-espresso/85 to-transparent px-2 pt-6 pb-1.5 text-center font-serif text-sm text-cream transition-opacity duration-700 lg:hidden',
+                !lit && 'opacity-0',
+              )}
+            >
+              {look.title}
+            </span>
+          </span>
+        </Link>
+      </div>
+    </m.div>
   );
 }
 
-/** One look: alternating heights and shapes (arch / rectangle) for rhythm. */
-function LookCard({ look, index, className, imageClassName }) {
-  const arch = index % 2 === 1;
+/** A line of the headline: its words rise together; *word* is gold italic, sewn under. */
+function TitleLine({ text, open, delay, children, className }) {
+  const [first, ...rest] = text.split(/\s+/);
+  const word = (part, i) =>
+    /^\*.+\*$/.test(part) ? (
+      <em
+        key={i}
+        className="border-b-2 border-dashed border-champagne/70 text-champagne [border-image:none]"
+      >
+        {part.slice(1, -1)}
+      </em>
+    ) : (
+      <span key={i}>{part}</span>
+    );
   return (
-    <Link to={look.to} className={cn('group block shrink-0', className)}>
-      <div
+    <span className={cn('block overflow-hidden pr-[0.08em] pb-[0.12em]', className)}>
+      <span
+        style={{ transitionDelay: `${delay}ms` }}
         className={cn(
-          'relative overflow-hidden bg-espresso-soft',
-          arch ? 'rounded-t-full' : 'rounded-none',
-          imageClassName,
+          'flex items-center gap-[0.22em] transition-transform duration-1200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+          !open && 'translate-y-[115%]',
         )}
       >
-        <img
-          {...responsive(look.image, { width: 384, sizes: '(min-width: 1024px) 24vw, 75vw' })}
-          alt={look.alt}
-          loading="lazy"
-          decoding="async"
-          className="size-full object-cover transition-transform duration-[1.4s] ease-out group-hover:scale-110"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-espresso/70 via-transparent to-transparent opacity-80" />
-        <span className="absolute bottom-4 left-5 font-serif text-5xl font-light text-cream/90 italic lg:text-6xl">
-          {String(index + 1).padStart(2, '0')}
-        </span>
-      </div>
-      <div className="mt-5 flex items-end justify-between gap-4">
-        <div>
-          <p className="text-[10px] tracking-[0.3em] text-champagne/80 uppercase">
-            {look.category}
-          </p>
-          <p className="mt-1 font-serif text-2xl text-cream lg:text-3xl">{look.title}</p>
-        </div>
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-champagne/30 text-champagne transition-colors group-hover:bg-champagne group-hover:text-espresso">
-          <ArrowRight className="size-4" />
-        </span>
-      </div>
-    </Link>
+        {word(first, 0)}
+        {children}
+        {rest.map((part, i) => word(part, i + 1))}
+      </span>
+    </span>
   );
 }
 
 /**
- * Desktop: the section pins to the screen and the looks glide sideways as
- * the visitor scrolls down. Section height = travel distance + one screen,
- * so vertical scroll maps exactly onto the horizontal movement.
+ * The lookbook, on one screen: the looks float at different depths round a
+ * very large headline, and the light goes from one to the next. The capsule in
+ * the headline shows the look whose turn it is; its name is by the button.
+ * lookbook: { eyebrow, heading, text, looks } (the store sends it only with 3+ looks).
  */
-function PinnedLookbook({ looks, intro }) {
+export function Lookbook({ lookbook }) {
   const { t } = useTranslation('home');
-  const sectionRef = useRef(null);
-  const trackRef = useRef(null);
-  const [distance, setDistance] = useState(0);
+  const { eyebrow, heading, text, looks } = lookbook;
+  const still = useReducedMotion();
+  const section = useRef(null);
+  const [active, setActive] = useState(0);
+  const [held, setHeld] = useState(false);
+  const open = useInView(section, { once: true, amount: 0.25 });
+  const watched = useInView(section, { amount: 0.3 });
 
-  useLayoutEffect(() => {
-    const measure = () => setDistance(trackRef.current.scrollWidth - window.innerWidth);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(trackRef.current);
-    window.addEventListener('resize', measure);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', measure);
-    };
-  }, []);
+  const { scrollYProgress } = useScroll({ target: section, offset: ['start end', 'end start'] });
+  const spring = { stiffness: 50, damping: 16 };
+  const x = useSpring(useMotionValue(0), spring);
+  const y = useSpring(useMotionValue(0), spring);
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end end'],
-  });
-  const x = useTransform(scrollYProgress, [0, 1], [0, -distance]);
-  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
-  const ghostX = useTransform(scrollYProgress, [0, 1], ['0%', '-30%']);
+  useEffect(() => {
+    if (!watched || held || still) return undefined;
+    const timer = setInterval(() => setActive((now) => (now + 1) % looks.length), EVERY_MS);
+    return () => clearInterval(timer);
+  }, [watched, held, still, looks.length]);
+
+  const lean = (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const box = section.current.getBoundingClientRect();
+    x.set(0.5 - (e.clientX - box.left) / box.width);
+    y.set(0.5 - (e.clientY - box.top) / box.height);
+  };
+  const letGo = () => {
+    x.set(0);
+    y.set(0);
+    setHeld(false);
+  };
+
+  const lines = heading.filter(Boolean);
+  const longest = Math.max(...lines.map((line) => line.length), 8);
+  const look = looks[active];
 
   return (
     <section
-      ref={sectionRef}
+      ref={section}
       aria-label={t('lookbook.label')}
-      style={{ height: `calc(100vh + ${distance}px)` }}
-      className="relative bg-espresso"
+      onPointerMove={lean}
+      onPointerLeave={letGo}
+      onBlur={() => setHeld(false)}
+      className="relative isolate h-[clamp(44rem,100svh,54rem)] overflow-hidden bg-espresso text-cream lg:h-[clamp(38rem,100vh,62rem)]"
     >
-      <div className="sticky top-0 flex h-screen items-center overflow-hidden">
-        {/* Slow outlined word behind the track (moves at a different speed). */}
-        <m.p
-          aria-hidden="true"
-          style={{ x: ghostX }}
-          className="pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 font-serif text-[22rem] leading-none font-light whitespace-nowrap text-transparent uppercase select-none [-webkit-text-stroke:1px_rgb(220_192_142/0.08)]"
-        >
-          {GHOST_WORD}
-        </m.p>
+      {looks.slice(0, PLACES.length).map((item, i) => (
+        <FloatingLook
+          key={item.id}
+          look={item}
+          place={PLACES[i]}
+          index={i}
+          lit={i === active}
+          open={open}
+          watched={watched}
+          scroll={scrollYProgress}
+          mouse={{ x, y }}
+          still={still}
+          onPoint={() => {
+            setActive(i);
+            setHeld(true);
+          }}
+        />
+      ))}
 
-        <m.div
-          ref={trackRef}
-          style={{ x }}
-          className="relative flex w-max items-center gap-12 px-[7vw] pt-16"
+      <div className="pointer-events-none absolute inset-x-5 top-[34%] z-10 lg:inset-x-0 lg:top-[27%]">
+        {eyebrow && <p className="mb-2 text-sm text-champagne lg:mb-3 lg:ml-[23vw]">{eyebrow}</p>}
+        <h2
+          // Sized by its longest line, so whatever the team types stays on the screen.
+          style={{ '--n': longest }}
+          className="font-serif text-[min(19vw,calc(170vw/var(--n)))] leading-[0.98] font-normal tracking-[-0.03em] text-cream lg:text-[min(11.5vw,19vh,calc(130vw/var(--n)))]"
         >
-          <Intro intro={intro} className="w-[30vw] max-w-md shrink-0" />
-          {looks.map((look, index) => (
-            <LookCard
-              key={look.id}
-              look={look}
-              index={index}
-              className={cn(
-                'w-[24vw] max-w-sm',
-                index % 2 === 0 ? '-translate-y-[4vh]' : 'translate-y-[3vh]',
+          {lines.map((line, i) => (
+            <TitleLine
+              key={line}
+              text={line}
+              open={open}
+              delay={150 + i * 130}
+              className={i % 2 ? 'ml-[14%] lg:ml-[41vw]' : 'lg:ml-[22.5vw]'}
+            >
+              {i === 0 && (
+                <PhotoStack
+                  photos={looks.map((item) => item.image)}
+                  active={active}
+                  width={240}
+                  sizes="(min-width: 1024px) 18vw, 26vw"
+                  className="h-[0.6em] w-[1.25em] shrink-0 translate-y-[0.06em] rounded-full bg-espresso-soft ring-2 ring-champagne ring-offset-4 ring-offset-espresso lg:w-[1.6em]"
+                  imageClassName="object-[50%_24%]"
+                />
               )}
-              imageClassName={index % 2 === 0 ? 'h-[54vh]' : 'h-[60vh]'}
-            />
+            </TitleLine>
           ))}
-          <Link
-            to="/collections/all"
-            className="group flex w-[22vw] shrink-0 flex-col items-start gap-6 text-cream"
-          >
-            <span className="font-serif text-5xl leading-tight font-light">
-              <Emphasis text={t('lookbook.seeEvery')} className="text-champagne" />
-            </span>
-            <span className="flex size-20 items-center justify-center rounded-full border border-champagne/40 text-champagne transition-colors group-hover:bg-champagne group-hover:text-espresso">
-              <MoveRight className="size-6" />
-            </span>
-          </Link>
-        </m.div>
+        </h2>
+      </div>
 
-        <div className="absolute inset-x-[7vw] bottom-10 flex items-center gap-6">
-          <span className="text-[10px] tracking-[0.3em] text-champagne/70 uppercase">
-            {t('lookbook.scroll')}
+      {text && (
+        <p className="pointer-events-none absolute z-10 hidden max-w-xs text-sm leading-relaxed text-cream/75 lg:bottom-[9%] lg:left-[24vw] lg:block">
+          {text}
+        </p>
+      )}
+
+      <div className="absolute inset-x-5 bottom-20 z-10 flex justify-center gap-4 lg:inset-x-auto lg:bottom-[6%] lg:left-[62vw] lg:w-[20vw] lg:flex-col lg:items-start">
+        <Link to={look.to} className="group hidden min-w-0 lg:block">
+          <span className="block text-[11px] tracking-[0.24em] text-champagne uppercase">
+            {look.category}
           </span>
-          <div className="h-px flex-1 bg-cream/15">
-            <m.div style={{ scaleX: progress }} className="h-full origin-left bg-champagne" />
-          </div>
-        </div>
+          <span className="mt-1 flex items-center gap-2 font-serif text-xl text-cream lg:text-2xl">
+            <span className="truncate">{look.title}</span>
+            <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-1" />
+          </span>
+        </Link>
+        <Button as={Link} to="/collections/all" variant="gold" size="sm" className="shrink-0">
+          {t('lookbook.all')}
+        </Button>
       </div>
     </section>
-  );
-}
-
-/** Phones and tablets: a native swipe row (pinning feels janky on touch). */
-function SwipeLookbook({ looks, intro }) {
-  const { t } = useTranslation('home');
-  return (
-    <section aria-label={t('lookbook.label')} className="bg-espresso py-20">
-      <Reveal className="px-5 sm:px-8">
-        <Intro intro={intro} />
-      </Reveal>
-      <div className="mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:px-8 [&::-webkit-scrollbar]:hidden">
-        {looks.map((look, index) => (
-          <LookCard
-            key={look.id}
-            look={look}
-            index={index}
-            className="w-[72vw] max-w-xs snap-start"
-            imageClassName="aspect-[3/4.2]"
-          />
-        ))}
-      </div>
-      <p className="mt-6 flex items-center gap-2 px-5 text-[10px] tracking-[0.3em] text-champagne/70 uppercase sm:px-8">
-        {t('lookbook.swipe')} <MoveRight className="size-3.5" />
-      </p>
-    </section>
-  );
-}
-
-/** lookbook: { eyebrow, heading, text, looks } (the store sends it only with 3+ looks). */
-export function Lookbook({ lookbook }) {
-  const { looks, ...intro } = lookbook;
-  const desktop = useMediaQuery('(min-width: 1024px)');
-  return desktop ? (
-    <PinnedLookbook looks={looks} intro={intro} />
-  ) : (
-    <SwipeLookbook looks={looks} intro={intro} />
   );
 }

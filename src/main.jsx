@@ -8,10 +8,13 @@ import '@fontsource-variable/noto-sans-devanagari';
 import '@fontsource-variable/noto-serif-devanagari';
 import { loadStoreSettings } from '@/features/settings/storeSettings';
 import { i18nReady } from '@/i18n';
+import { homeFromTop } from '@/lib/homeFromTop';
 import '@/styles/index.css';
 
 // index.html's fallback title and preview tags: each page renders its own (components/seo).
 document.querySelectorAll('head [data-seo-default]').forEach((el) => el.remove());
+
+homeFromTop();
 
 // Settings first: some parts of the app read them once, when they load.
 await Promise.all([loadStoreSettings(), i18nReady]);

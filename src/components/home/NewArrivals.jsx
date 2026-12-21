@@ -1,7 +1,6 @@
 import { Reveal } from '@/components/motion/Reveal';
 import { ProductCard } from '@/components/product/ProductCard';
 import { Container } from '@/components/ui/Container';
-import { Emphasis } from '@/components/ui/Emphasis';
 import { useTranslation } from 'react-i18next';
 import { useWishlist } from '@/features/wishlist/useWishlist';
 import { SectionHeading } from './SectionHeading';
@@ -14,8 +13,7 @@ export function NewArrivals({ products }) {
     <section className="bg-white py-20 lg:py-28">
       <Container>
         <SectionHeading
-          eyebrow={t('newArrivals.eyebrow')}
-          title={<Emphasis text={t('newArrivals.title')} />}
+          title={t('newArrivals.title')}
           action={{ label: t('newArrivals.all'), to: '/collections/new-arrivals' }}
         />
         <div className="grid grid-cols-2 gap-x-4 gap-y-12 lg:grid-cols-4 lg:gap-x-7">

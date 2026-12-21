@@ -1,8 +1,8 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router';
+import { Curtain } from '@/components/motion/Curtain';
 import { Reveal } from '@/components/motion/Reveal';
 import { Container } from '@/components/ui/Container';
-import { Emphasis } from '@/components/ui/Emphasis';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/utils/cn';
 import { responsive } from '@/utils/image';
@@ -16,7 +16,7 @@ import { SectionHeading } from './SectionHeading';
 export function CategoryArches({ categories }) {
   const { t } = useTranslation('home');
   return (
-    <section className="relative py-16 lg:py-24">
+    <section className="relative pt-24 pb-16 lg:pt-40 lg:pb-24">
       {/* Sand band behind the lower half of the arches. */}
       <div
         aria-hidden="true"
@@ -25,8 +25,7 @@ export function CategoryArches({ categories }) {
 
       <Container className="relative">
         <SectionHeading
-          eyebrow={t('categories.eyebrow')}
-          title={<Emphasis text={t('categories.title')} />}
+          title={t('categories.title')}
           action={{ label: t('categories.all'), to: '/collections/all' }}
         />
       </Container>
@@ -49,7 +48,10 @@ export function CategoryArches({ categories }) {
                   aria-hidden="true"
                   className="absolute inset-0 translate-x-2 -translate-y-2 rounded-t-full border border-gold/45 transition-transform duration-500 ease-out group-hover:translate-x-0 group-hover:translate-y-0"
                 />
-                <div className="relative aspect-[3/4.3] overflow-hidden rounded-t-full bg-cream-dark shadow-soft">
+                <Curtain
+                  delay={index * 0.09}
+                  className="aspect-[3/4.3] rounded-t-full bg-cream-dark shadow-soft"
+                >
                   <img
                     {...responsive(category.image, {
                       width: 280,
@@ -66,7 +68,7 @@ export function CategoryArches({ categories }) {
                   <span className="absolute bottom-4 left-1/2 flex size-11 -translate-x-1/2 translate-y-3 items-center justify-center rounded-full bg-cream text-primary opacity-0 shadow-soft transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
                     <ArrowUpRight className="size-4" />
                   </span>
-                </div>
+                </Curtain>
               </div>
               <p className="mt-5 font-serif text-base text-gold-dark italic">
                 {String(index + 1).padStart(2, '0')}

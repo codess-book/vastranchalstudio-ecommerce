@@ -39,7 +39,8 @@ import {
   RETURN_DAYS,
 } from '@/config/commerce';
 import { useCart } from '@/features/cart/useCart';
-import { flyToBag } from '@/lib/flyToBag';
+import { flyHeart } from '@/lib/flyHeart';
+import { packBag } from '@/lib/packBag';
 import { useProduct } from '@/features/catalog/useProduct';
 import { useWishlist } from '@/features/wishlist/useWishlist';
 import NotFoundPage from '@/pages/NotFoundPage';
@@ -216,9 +217,13 @@ function ProductView({ slug }) {
   const chosenSize = size ?? onlySize;
   const chosenColor = color ?? product.colors[0]?.name;
   const saved = wishlist.has(product.slug);
+  const toggleSaved = (e) => {
+    if (!saved) flyHeart({ button: e.currentTarget, image: product.images[0] });
+    wishlist.toggle(product);
+  };
   const soldOut = product.sizeOptions.every((option) => !option.available);
 
-  const addToBag = async (event) => {
+  const addToBag = async () => {
     if (flying) return;
     if (!chosenSize) {
       setSizeError(true);
@@ -228,9 +233,9 @@ function ProductView({ slug }) {
         ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    // The photo flies into the bag first; the item lands as the count ticks up.
+    // A hand packs it into a shopping bag; the count ticks up as it drops in.
     setFlying(true);
-    await flyToBag({ image: product.images[0], from: event?.currentTarget });
+    await packBag({ image: sized(product.images[0], 480) });
     cart.add({ product, size: chosenSize, color: chosenColor });
     setFlying(false);
     setAdded(true);
@@ -387,7 +392,7 @@ function ProductView({ slug }) {
               <Button
                 variant="outline"
                 size="lg"
-                onClick={() => wishlist.toggle(product)}
+                onClick={toggleSaved}
                 aria-pressed={saved}
                 className="px-5"
               >
@@ -523,7 +528,7 @@ function ProductView({ slug }) {
         <Button
           variant="outline"
           size="lg"
-          onClick={() => wishlist.toggle(product)}
+          onClick={toggleSaved}
           aria-pressed={saved}
           aria-label={saved ? t('product.removeWish') : t('product.addWish')}
           className="px-4"

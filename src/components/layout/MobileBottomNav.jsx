@@ -35,7 +35,11 @@ export function MobileBottomNav({ onOpenMenu, cartCount = 0 }) {
         </button>
         {tabs.slice(1).map(({ to, label, icon: Icon, count }) => (
           <NavLink key={to} to={to} className={({ isActive }) => itemClass(isActive)}>
-            <span className="relative" data-bag-target={to === '/cart' ? '' : undefined}>
+            <span
+              className="relative"
+              data-bag-target={to === '/cart' ? '' : undefined}
+              data-wish-target={to === '/wishlist' ? '' : undefined}
+            >
               <Icon className="size-5" />
               {count > 0 && (
                 <span

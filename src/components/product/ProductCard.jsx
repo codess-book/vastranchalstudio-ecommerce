@@ -1,9 +1,11 @@
 import { Heart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { BrandSeal } from '@/components/brand/BrandSeal';
 import { Badge } from '@/components/ui/Badge';
 import { Price } from '@/components/ui/Price';
 import { badgeText, colorName } from '@/i18n/words';
+import { flyHeart } from '@/lib/flyHeart';
 import { cn } from '@/utils/cn';
 import { responsive } from '@/utils/image';
 
@@ -18,7 +20,10 @@ export function ProductCard({ product, wishlisted = false, onToggleWishlist, pri
 
   return (
     <article className="group relative flex flex-col">
-      <Link to={href} className="relative block aspect-[3/4] overflow-hidden bg-cream-dark">
+      <Link
+        to={href}
+        className="group/photo relative block aspect-[3/4] overflow-hidden bg-cream-dark"
+      >
         <img
           {...responsive(front, { width: 360, sizes: '(min-width: 1024px) 25vw, 50vw' })}
           alt={product.name}
@@ -44,6 +49,7 @@ export function ProductCard({ product, wishlisted = false, onToggleWishlist, pri
             className="absolute inset-0 size-full scale-[1.03] object-cover opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100"
           />
         )}
+        <BrandSeal className="absolute top-[62%] left-1/2 -translate-x-1/2 -translate-y-1/2 max-sm:size-24" />
         {product.badge && (
           <Badge
             variant={product.badge === 'Sale' ? 'gold' : 'primary'}
@@ -61,7 +67,10 @@ export function ProductCard({ product, wishlisted = false, onToggleWishlist, pri
 
       <button
         type="button"
-        onClick={() => onToggleWishlist?.(product)}
+        onClick={(e) => {
+          if (!wishlisted) flyHeart({ button: e.currentTarget, image: front });
+          onToggleWishlist?.(product);
+        }}
         aria-pressed={wishlisted}
         aria-label={wishlisted ? t('card.removeWish') : t('card.addWish')}
         className="absolute top-2.5 right-2.5 flex size-9 items-center justify-center rounded-full bg-white/90 text-ink shadow-soft backdrop-blur-sm transition-transform hover:scale-110"

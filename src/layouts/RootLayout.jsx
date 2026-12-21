@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { AnnouncementBar } from '@/components/layout/AnnouncementBar';
 import { ContactFab } from '@/components/layout/ContactFab';
@@ -9,6 +9,7 @@ import { MobileMenu } from '@/components/layout/MobileMenu';
 import { SearchModal } from '@/components/layout/SearchModal';
 import { useCart } from '@/features/cart/useCart';
 import { useWishlist } from '@/features/wishlist/useWishlist';
+import { useHeaderState } from '@/hooks/useHeaderState';
 import { cn } from '@/utils/cn';
 import { PrivateSeo } from '@/components/seo/PrivateSeo';
 
@@ -18,17 +19,8 @@ export function RootLayout() {
   const { count: cartCount } = useCart();
   const { count: wishlistCount } = useWishlist();
 
-  // On the home page the header floats transparently over the dark hero,
-  // then turns solid once the visitor scrolls.
   const { pathname } = useLocation();
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-  const transparentHeader = pathname === '/' && !scrolled;
+  const { scrolled, hidden } = useHeaderState();
   // Product and bag pages show their own action bar instead of the tab bar.
   const actionBarPage =
     pathname.startsWith('/products/') || (pathname === '/cart' && cartCount > 0);
@@ -44,7 +36,9 @@ export function RootLayout() {
       </a>
       <AnnouncementBar />
       <Header
-        transparent={transparentHeader}
+        floating={pathname === '/'}
+        scrolled={scrolled}
+        hidden={hidden}
         onOpenMenu={() => setMenuOpen(true)}
         onOpenSearch={() => setSearchOpen(true)}
         cartCount={cartCount}
