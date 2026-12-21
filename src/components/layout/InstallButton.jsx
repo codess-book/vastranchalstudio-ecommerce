@@ -37,7 +37,7 @@ function IphoneSteps({ open, onOpenChange }) {
 }
 
 /**
- * Adds the shop to the phone's home screen. It shows itself only where that is
+ * Adds the shop to the phone or laptop. It shows itself only where that is
  * possible and not yet done.
  *   row: a full line for the menu; otherwise a round gold button for the header.
  */
@@ -67,7 +67,12 @@ export function InstallButton({ row = false, className }) {
           {t('install.button')}
         </button>
       ) : (
-        <IconButton label={t('install.button')} onClick={onClick} className={className}>
+        <IconButton
+          label={t('install.button')}
+          title={t('install.button')}
+          onClick={onClick}
+          className={className}
+        >
           <span className="flex size-7.5 animate-pop items-center justify-center rounded-full bg-gold-dark text-white">
             <Download className="size-4" />
           </span>

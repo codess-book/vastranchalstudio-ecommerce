@@ -69,7 +69,7 @@ export function Header({
         <div className="flex items-center gap-0.5">
           <LanguageToggle className="mr-2 hidden lg:inline-flex" />
           {/* Narrower phones find it in the menu. */}
-          <InstallButton className="max-[359px]:hidden lg:hidden" />
+          <InstallButton className="max-[359px]:hidden" />
           <IconButton label={t('header.search')} onClick={onOpenSearch}>
             <Search className="size-5" />
           </IconButton>
