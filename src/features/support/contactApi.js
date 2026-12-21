@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { emailField, nameField, phoneField } from '@/features/auth/schemas';
 import { apiClient } from '@/services/api/apiClient';
 

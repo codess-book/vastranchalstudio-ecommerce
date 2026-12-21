@@ -213,7 +213,10 @@
       "delivery_too_late": "Delivery is taking too long",
       "found_cheaper": "Found a better price elsewhere",
       "changed_mind": "Changed my mind",
-      "other": "Other"
+      "other": "Other",
+      "refused": "The parcel was not accepted",
+      "undelivered": "The courier could not reach you",
+      "lost": "The parcel was lost on the way"
     },
     "note": "Tell us more",
     "notePlaceholder": "Tell us more (optional)",

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useCallback } from 'react';
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { useAuth } from '@/features/auth/session';
 import { createPersistentStore } from '@/lib/createPersistentStore';
 import { queryClient } from '@/lib/queryClient';

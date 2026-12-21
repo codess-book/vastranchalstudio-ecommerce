@@ -5,7 +5,7 @@ import { m } from 'motion/react';
 import { useForm } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { ItemThumbs, StatusBadge } from '@/components/account/OrderBits';
 import { OrderTimeline } from '@/components/account/OrderTimeline';
 import { FormAlert } from '@/components/auth/FormAlert';
