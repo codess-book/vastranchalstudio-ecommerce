@@ -1,13 +1,16 @@
-import { m, useInView, useScroll, useTransform } from 'motion/react';
+import { useInView, useReducedMotion } from 'motion/react';
 import { useRef } from 'react';
 import { Link } from 'react-router';
-import { BrandEmblem } from '@/components/brand/BrandEmblem';
+import { Logo } from '@/components/brand/Logo';
 import { BrandLetters } from '@/components/motion/BrandLetters';
 import { Headline } from '@/components/motion/Headline';
-import { Reveal } from '@/components/motion/Reveal';
 import { Button } from '@/components/ui/Button';
-import { Container } from '@/components/ui/Container';
+import { cn } from '@/utils/cn';
 import { responsive } from '@/utils/image';
+
+const EASE = 'ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
+// The board, read left to right, top to bottom: photo cells and plain ones in a check.
+const BOARD = ['photo', 'ink', 'photo', 'cream', 'photo', 'ink', 'photo', 'cream', 'photo'];
 
 /** The shop's name stands out wherever it comes in the team's text. */
 function WithName({ text }) {
@@ -27,58 +30,104 @@ function WithName({ text }) {
     );
 }
 
-/** story: { eyebrow, heading, text, cta, to, image, alt } from the admin (Website → Home). */
-export function BrandStory({ story }) {
-  const frame = useRef(null);
+/** One square of the board: a black-and-white photo that blooms into colour, or a plain tile. */
+function Cell({ kind, url, index, shown }) {
+  return (
+    <li
+      style={{ transitionDelay: shown ? `${0.1 + index * 0.08}s` : '0s' }}
+      className={cn(
+        'group/cell relative aspect-square overflow-hidden transition-[scale,opacity] duration-700',
+        EASE,
+        !shown && 'scale-90 opacity-0',
+        kind === 'ink' && 'bg-espresso',
+        kind === 'cream' && 'bg-[#f6efe3]',
+      )}
+    >
+      {kind === 'photo' && url && (
+        <img
+          {...responsive(url, { width: 320, sizes: '(min-width: 1024px) 13vw, 31vw' })}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="size-full object-cover object-[50%_20%] grayscale transition-[filter,scale] duration-700 ease-out group-hover/cell:scale-105 group-hover/cell:grayscale-0"
+        />
+      )}
+      {/* The plain tiles carry a fine arch, the brand's shape, in gold. */}
+      {kind !== 'photo' && (
+        <span
+          aria-hidden="true"
+          className={cn(
+            'absolute inset-[22%] rounded-t-full border border-b-0',
+            kind === 'ink' ? 'border-gold/45' : 'border-gold-dark/30',
+          )}
+        />
+      )}
+    </li>
+  );
+}
+
+/**
+ * "Our story": the words on the left under a small logo, and on the right a
+ * board of squares in a check, black-and-white photos between plain dark and
+ * light tiles. On first view the squares open one after another; under the
+ * pointer a photo blooms into colour. Only transforms, opacity and the hovered
+ * photo's colour change.
+ *   story: { eyebrow, heading, text, cta, to, image, alt } from the admin (Website → Home).
+ *   photos: more photo addresses for the board (the story's own photo comes first).
+ */
+export function BrandStory({ story, photos = [] }) {
+  const still = useReducedMotion();
   const words = useRef(null);
-  const seen = useInView(words, { once: true, amount: 0.3 });
-  const photoSeen = useInView(frame, { once: true, amount: 0.5 });
-  const { scrollYProgress } = useScroll({ target: frame, offset: ['start end', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], ['-7%', '7%']);
+  const board = useRef(null);
+  const seen = useInView(words, { once: true, amount: 0.3 }) || still;
+  const shown = useInView(board, { once: true, amount: 0.3 }) || still;
+
+  const pool = [...new Set([story.image, ...photos])].filter(Boolean);
+  const cells = BOARD.map((kind, i) => ({
+    kind,
+    url: kind === 'photo' && pool.length ? pool[(i / 2) % pool.length] : null,
+  }));
 
   return (
-    <section className="overflow-hidden bg-cream-dark py-20 lg:py-32">
-      <Container className="grid items-center gap-12 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-20">
-        <Reveal className="relative">
-          <div ref={frame} className="relative aspect-[4/5] overflow-hidden rounded-t-full">
-            {/* Taller than its frame, so it can drift as the page moves. */}
-            <m.img
-              {...responsive(story.image, { width: 416, sizes: '(min-width: 1024px) 26rem, 92vw' })}
-              alt={story.alt}
-              loading="lazy"
-              decoding="async"
-              style={{ y }}
-              className="absolute inset-x-0 -top-[10%] h-[120%] w-full object-cover"
-            />
-          </div>
-          {/* The logo: on the photo's corner, or in the open space on wide screens. */}
-          <BrandEmblem
-            show={photoSeen}
-            className="absolute -right-1 -bottom-8 w-32 sm:w-40 lg:-right-10 xl:hidden"
-          />
-        </Reveal>
-
-        <div ref={words} className="relative min-w-0">
-          <BrandEmblem
-            show={seen}
-            className="absolute right-0 bottom-0 hidden w-44 xl:grid 2xl:w-52"
-          />
-          {story.eyebrow && <p className="mb-4 text-sm text-gold-dark">{story.eyebrow}</p>}
+    <section className="relative overflow-hidden bg-cream-dark py-20 lg:py-28">
+      <div className="relative mx-auto grid max-w-[min(100%,90rem)] items-center gap-14 px-4 sm:px-6 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-20 lg:px-10">
+        <div ref={words} className="min-w-0">
+          <Logo variant="mark" height={44} className="mb-6" />
+          {story.eyebrow && (
+            <p className="mb-4 flex items-center gap-3 text-[11px] font-medium tracking-[0.32em] text-gold-dark uppercase lg:text-xs">
+              <span aria-hidden="true" className="h-px w-6 bg-gold/70" />
+              {story.eyebrow}
+            </p>
+          )}
           <BrandLetters
             show={seen}
             className="mb-6 text-[12vw] text-gold sm:text-7xl lg:mb-8 lg:text-[min(6vw,6rem)]"
           />
           <Headline text={story.heading} className="text-[1.7rem] sm:text-3xl lg:text-4xl" />
-          <Reveal delay={0.15}>
-            <p className="mt-6 max-w-md text-sm leading-relaxed text-muted lg:text-base">
-              <WithName text={story.text} />
-            </p>
-            <Button as={Link} to={story.to} size="lg" className="mt-8">
-              {story.cta}
-            </Button>
-          </Reveal>
+          <p
+            className={cn(
+              'mt-6 max-w-lg text-sm leading-relaxed text-muted transition-[translate,opacity] delay-300 duration-1000 lg:text-base',
+              EASE,
+              !seen && 'translate-y-4 opacity-0',
+            )}
+          >
+            <WithName text={story.text} />
+          </p>
+          <Button as={Link} to={story.to} size="lg" className="mt-9">
+            {story.cta}
+          </Button>
         </div>
-      </Container>
+
+        <ul
+          ref={board}
+          aria-hidden="true"
+          className="mx-auto grid w-full max-w-[34rem] grid-cols-3 gap-1.5 shadow-[0_30px_60px_-30px_rgb(70_48_24/0.5)] sm:gap-2"
+        >
+          {cells.map((cell, i) => (
+            <Cell key={i} {...cell} index={i} shown={shown} />
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

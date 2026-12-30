@@ -5,10 +5,11 @@ import { fetchCategories } from '@/features/catalog/catalogApi';
 const GROUPS = [
   { id: 'ethnic', label: 'nav.ethnic', title: 'nav.ethnicWear' },
   { id: 'western', label: 'nav.western', title: 'nav.westernWear' },
+  { id: 'bags', label: 'nav.bags', title: 'nav.bagsTitle' },
 ];
 
 /**
- * The store menu: Ethnic and Western list the categories the admin made
+ * The store menu: Ethnic, Western and Bags list the categories the admin made
  * (in the admin's order), then the fixed collection pages.
  */
 export function buildMainNav(categories = [], t = (key) => key) {
@@ -53,6 +54,7 @@ export const footerNav = [
     links: [
       { id: 'ethnicWear', to: '/collections/ethnic' },
       { id: 'westernWear', to: '/collections/western' },
+      { id: 'bags', to: '/collections/bags' },
       { id: 'newArrivals', to: '/collections/new-arrivals' },
       { id: 'sale', to: '/collections/sale' },
     ],

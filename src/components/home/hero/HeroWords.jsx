@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react';
 import { AnimatePresence, m } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -19,11 +20,12 @@ export function HeroWords({ slide, id, show }) {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1, ease: EASE_OUT }}
-            className="mb-2 text-[11px] font-medium tracking-[0.32em] text-gold-dark uppercase lg:mb-3 lg:text-xs"
+            className="mb-2 flex items-center gap-3 text-[11px] font-medium tracking-[0.32em] text-gold-dark uppercase lg:mb-3 lg:text-xs"
           >
+            {slide.eyebrow && <Ornament />}
             {slide.eyebrow}
           </m.p>
-          <h1 className="text-[2.6rem] leading-none sm:text-5xl lg:text-[min(4vw,3.5rem,7.5svh)] font-normal tracking-[-0.02em]">
+          <h1 className="text-[2.6rem] leading-none font-normal tracking-[-0.02em] text-ink sm:text-5xl lg:text-[min(4vw,3.5rem,7.5svh)]">
             {slide.lines.map((line, i) => (
               <span
                 key={line}
@@ -49,7 +51,7 @@ export function HeroWords({ slide, id, show }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.42, ease: EASE_OUT }}
           >
-            <EchoLink to={slide.to}>{slide.cta}</EchoLink>
+            <ShopButton to={slide.to}>{slide.cta}</ShopButton>
           </m.div>
         </m.div>
       )}
@@ -57,27 +59,27 @@ export function HeroWords({ slide, id, show }) {
   );
 }
 
-/** "Shop now" with its own echo peeking out above; the echo closes on hover.
- * Laptops only: with nothing to hover, it just looks like broken text. */
-function EchoLink({ to, children }) {
+/** A small gold flourish before the eyebrow: a line and a diamond. */
+function Ornament() {
+  return (
+    <span aria-hidden="true" className="flex items-center gap-1.5">
+      <span className="h-px w-5 bg-gold/70" />
+      <span className="size-1.5 rotate-45 border border-gold" />
+    </span>
+  );
+}
+
+/** The slide's button: an espresso pill with a gold arrow that steps forward on hover. */
+function ShopButton({ to, children }) {
   return (
     <Link
       to={to}
-      className="group pointer-events-auto relative mt-4 inline-block border-b-2 border-primary pt-1 pb-1 text-sm font-semibold tracking-wide text-ink lg:mt-4 lg:pt-6 lg:text-base"
+      className="group pointer-events-auto mt-5 inline-flex items-center gap-3 rounded-full bg-primary py-2.5 pr-2.5 pl-6 text-[11px] font-semibold tracking-[0.24em] text-cream uppercase shadow-[0_12px_30px_-12px_rgb(43_32_28/0.65)] transition-colors duration-300 hover:bg-primary-dark lg:mt-7 lg:py-3 lg:pr-3 lg:pl-7"
     >
-      {['-translate-y-[1.12em]', '-translate-y-[0.56em]'].map((up) => (
-        <span
-          key={up}
-          aria-hidden="true"
-          className={cn(
-            'absolute inset-x-0 hidden lg:block transition-transform duration-500 ease-out [clip-path:inset(0_0_50%_0)] group-hover:translate-y-0',
-            up,
-          )}
-        >
-          {children}
-        </span>
-      ))}
-      <span className="relative">{children}</span>
+      {children}
+      <span className="grid size-7 place-items-center rounded-full bg-gold text-espresso transition-transform duration-300 group-hover:translate-x-1">
+        <ArrowRight className="size-3.5" />
+      </span>
     </Link>
   );
 }

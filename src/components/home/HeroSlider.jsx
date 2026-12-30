@@ -64,6 +64,7 @@ export function HeroSlider({ slides, ready = true }) {
   const go = (step) => setIndex((i) => mod(i + step, total));
 
   const playing = show && inView && !paused && !reduceMotion && total > 1;
+  const shining = inView && !reduceMotion;
   useEffect(() => {
     if (!playing) return undefined;
     const timer = setTimeout(() => setIndex((i) => mod(i + 1, total)), SLIDE_MS);
@@ -124,7 +125,7 @@ export function HeroSlider({ slides, ready = true }) {
         onPointerCancel={() => (swipe.current = null)}
         className="relative h-[calc(var(--tall)+6.5rem)] touch-pan-y overflow-hidden select-none lg:absolute lg:inset-0 lg:h-auto lg:overflow-visible"
       >
-        <BigName show={show} shift={shift} className="text-gold" />
+        <BigName show={show} shift={shift} tone="gold" shine={shining} />
 
         <div
           className={cn(
@@ -167,7 +168,7 @@ export function HeroSlider({ slides, ready = true }) {
               imageClassName="object-[50%_20%]"
             />
             <span className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-espresso/65 to-transparent" />
-            <BigName show={show} shift={shift} className="text-cream" />
+            <BigName show={show} shift={shift} tone="cream" shine={shining} />
           </Link>
         </div>
       </div>
@@ -180,58 +181,44 @@ export function HeroSlider({ slides, ready = true }) {
         {total > 1 && (
           <div
             className={cn(
-              'pointer-events-auto mt-5 flex flex-col items-center gap-5 transition-opacity delay-700 duration-700 lg:mt-0 lg:items-end',
+              // lg:pr-16 keeps the arrows clear of the floating chat button.
+              'pointer-events-auto mt-5 flex flex-col items-center gap-5 transition-opacity delay-700 duration-700 lg:mt-0 lg:items-end lg:pr-16',
               !show && 'opacity-0',
             )}
           >
-            {/* What comes next, waiting in its own small doorway. */}
+            {/* What comes next, in a small gold-ringed medallion. */}
             <button
               type="button"
               tabIndex={-1}
               aria-hidden="true"
               onClick={() => go(1)}
-              className="group hidden items-end gap-4 text-right lg:flex"
+              className="group hidden items-center gap-4 text-right lg:flex"
             >
-              <span className="max-w-36 pb-1 font-serif text-lg leading-tight text-ink/70 transition-colors group-hover:text-gold-dark">
-                {next.lines.join(' ')}
+              <span className="max-w-36">
+                <span className="block text-[10px] font-medium tracking-[0.3em] text-muted uppercase">
+                  {t('hero.upNext')}
+                </span>
+                <span className="mt-1 block font-serif text-lg leading-tight text-ink italic transition-colors group-hover:text-gold-dark">
+                  {next.lines.join(' ')}
+                </span>
               </span>
-              <PhotoStack
-                photos={photos}
-                active={mod(index + 1, total)}
-                width={120}
-                sizes="96px"
-                duration={1.15}
-                className="h-32 w-24 rounded-t-full"
-              />
+              <span className="rounded-full border border-gold/60 p-1.5 transition-transform duration-500 group-hover:scale-105">
+                <PhotoStack
+                  photos={photos}
+                  active={mod(index + 1, total)}
+                  width={120}
+                  sizes="96px"
+                  duration={1.15}
+                  className="size-24 overflow-hidden rounded-full"
+                  imageClassName="object-[50%_20%]"
+                />
+              </span>
             </button>
             <div className="flex items-center gap-3">
               <RoundButton label={t('hero.previous')} onClick={() => go(-1)}>
                 <ArrowLeft className="size-4" />
               </RoundButton>
-              <div className="flex gap-1.5">
-                {slides.map((s, i) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => setIndex(i)}
-                    aria-label={t('hero.goTo', { n: i + 1, name: s.lines.join(' ') })}
-                    aria-current={i === index}
-                    className="group flex h-8 w-7 items-center sm:w-9"
-                  >
-                    <span className="relative block h-0.5 w-full overflow-hidden bg-ink/20 group-hover:bg-ink/40">
-                      {i === index && (
-                        <span
-                          key={`${index}-${playing}`}
-                          className={cn(
-                            'absolute inset-0 origin-left bg-primary',
-                            playing && 'animate-grow',
-                          )}
-                        />
-                      )}
-                    </span>
-                  </button>
-                ))}
-              </div>
+              <span aria-hidden="true" className="hidden h-px w-14 bg-gold/50 lg:block" />
               <RoundButton label={t('hero.next')} onClick={() => go(1)}>
                 <ArrowRight className="size-4" />
               </RoundButton>
@@ -252,7 +239,7 @@ function RoundButton({ label, onClick, children }) {
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="flex size-11 items-center justify-center rounded-full border border-ink/25 transition-colors hover:border-primary hover:bg-primary hover:text-cream"
+      className="flex size-11 items-center justify-center rounded-full border border-ink/20 bg-cream/85 text-ink shadow-soft transition-colors hover:border-primary hover:bg-primary hover:text-cream"
     >
       {children}
     </button>

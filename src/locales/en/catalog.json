@@ -63,37 +63,38 @@
     "styles_other": "{{count}} styles",
     "group": {
       "ethnic": "Ethnic wear",
-      "western": "Western wear"
+      "western": "Western wear",
+      "bags": "Bags & accessories"
     },
     "all": {
       "title": "All",
       "emphasis": "styles",
-      "eyebrow": "The full wardrobe",
+      "eyebrow": "Everything we sell",
       "description": "Every saree, kurta, lehenga and western piece, in one place."
     },
     "ethnic": {
       "title": "Ethnic",
       "emphasis": "wear",
-      "eyebrow": "Heritage, reimagined",
-      "description": "Silks, zari and hand-block prints for festivals, weddings and every day."
+      "eyebrow": "Traditional clothes",
+      "description": "Sarees, lehengas and kurta sets for festivals, weddings and every day."
     },
     "western": {
       "title": "Western",
       "emphasis": "wear",
-      "eyebrow": "Effortless, modern",
-      "description": "Clean lines and easy silhouettes from workdays to weekends."
+      "eyebrow": "Modern clothes",
+      "description": "Simple, comfortable clothes for work, weekends and outings."
     },
     "new-arrivals": {
       "title": "New",
       "emphasis": "arrivals",
       "eyebrow": "Just in",
-      "description": "The latest pieces, added this season."
+      "description": "Our newest clothes, just added."
     },
     "bestsellers": {
       "title": "Best",
       "emphasis": "sellers",
       "eyebrow": "Most loved",
-      "description": "The styles our customers come back for."
+      "description": "The clothes our customers buy the most."
     },
     "sale": {
       "title": "The",
@@ -103,7 +104,13 @@
     },
     "emptyTitle": "New styles arriving soon",
     "emptyText": "We're adding pieces to this collection. Meanwhile, explore everything in store.",
-    "shopAll": "Shop all styles"
+    "shopAll": "Shop all styles",
+    "bags": {
+      "title": "Bags",
+      "emphasis": "& more",
+      "eyebrow": "To go with your outfit",
+      "description": "Handbags, slings and clutches to go with every outfit."
+    }
   },
   "listing": {
     "filter": "Filter",

@@ -8,14 +8,16 @@ import { apiClient } from '@/services/api/apiClient';
 
 const FIVE_MINUTES = 5 * 60_000;
 
-/** { slides, brandLine, edits, story, lookbook | null, newArrivals } */
+/** The home page's query; main.jsx starts it while the app is still loading. */
+export const homeContentQuery = {
+  queryKey: ['store', 'home'],
+  queryFn: () => apiClient.get('/store/home'),
+  staleTime: FIVE_MINUTES,
+};
+
+/** { slides, brandLine, edits, story, lookbook | null, newArrivals, bags | null } */
 export function useHomeContent() {
-  return useQuery({
-    queryKey: ['store', 'home'],
-    queryFn: () => apiClient.get('/store/home'),
-    select: (response) => response.data,
-    staleTime: FIVE_MINUTES,
-  });
+  return useQuery({ ...homeContentQuery, select: (response) => response.data });
 }
 
 /** about -> { kind, about } · faq -> { kind, faq } · a policy -> { kind, policy } */

@@ -11,9 +11,46 @@ const root = fileURLToPath(new URL('.', import.meta.url)).replace(/^[a-z]:/, (dr
   drive.toUpperCase(),
 );
 
+/**
+ * main.jsx waits for the store settings before it loads the app, so on a
+ * slow phone the app's files only started downloading after that wait.
+ * This lists them in index.html as modulepreload: the browser fetches them
+ * from the first moment, and still runs them only when main.jsx imports App.
+ */
+function preloadAppShell() {
+  return {
+    name: 'preload-app-shell',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { bundle }) {
+        if (!bundle) return html;
+        const app = Object.values(bundle).find(
+          (file) =>
+            file.type === 'chunk' &&
+            file.facadeModuleId?.replaceAll('\\', '/').endsWith('/src/app/App.jsx'),
+        );
+        if (!app) throw new Error('preload-app-shell: the App chunk was not found');
+        const files = new Set();
+        const add = (name) => {
+          if (files.has(name)) return;
+          files.add(name);
+          bundle[name]?.imports?.forEach(add);
+        };
+        add(app.fileName);
+        return [...files].map((name) => ({
+          tag: 'link',
+          attrs: { rel: 'modulepreload', crossorigin: true, href: '/' + name },
+          injectTo: 'head',
+        }));
+      },
+    },
+  };
+}
+
 export default defineConfig({
   root,
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), preloadAppShell()],
   resolve: {
     alias: {
       '@': `${root}src`,

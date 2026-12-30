@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import { Container } from '@/components/ui/Container';
 import { LitWords } from './LitWords';
 
-/** The brand line on a plain page, for when there is no lookbook to walk into (see PalaceDoor). */
+/** The brand line on a plain page, for when there are not yet four photos for DesignerPanels. */
 export function Manifesto({ eyebrow, text }) {
   const still = useReducedMotion();
   const ref = useRef(null);

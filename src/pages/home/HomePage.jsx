@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { BrandBanner } from '@/components/home/BrandBanner';
+import { BagShowcase } from '@/components/home/BagShowcase';
 import { BrandStory } from '@/components/home/BrandStory';
 import { CategoryArches } from '@/components/home/CategoryArches';
+import { CommunityInvite } from '@/components/home/CommunityInvite';
 import { EditorialSplit } from '@/components/home/EditorialSplit';
 import { HeroSlider } from '@/components/home/HeroSlider';
 import { LogoIntro } from '@/components/home/hero/LogoIntro';
+import { MIN_LOOKS, SilhouetteStory } from '@/components/home/silhouette/SilhouetteStory';
 import { Lookbook } from '@/components/home/Lookbook';
+import { DesignerPanels } from '@/components/home/DesignerPanels';
 import { Manifesto } from '@/components/home/Manifesto';
-import { PalaceDoor } from '@/components/home/PalaceDoor';
 import { NewArrivals } from '@/components/home/NewArrivals';
 import { PromiseStrip } from '@/components/home/PromiseStrip';
 import { ShopTheReel } from '@/components/home/ShopTheReel';
-import { NeedleThread } from '@/components/home/NeedleThread';
 import { useCategories } from '@/config/navigation';
 import { useHomeContent } from '@/features/content/contentApi';
 import { Seo } from '@/components/seo/Seo';
@@ -32,9 +34,15 @@ export default function HomePage() {
     .filter((c) => c.onHome && c.image)
     .map((c) => ({ label: c.label, to: `/collections/${c.slug}`, image: c.image }));
 
-  // Photos inside the doorway: the first look in the middle, two more beside it.
+  // The photos turning through the arches under the brand line: its own four
+  // (else, until all four are added, the first four lookbook photos), then the
+  // rest of the lookbook.
   const looks = home?.lookbook?.looks ?? [];
-  const gallery = [looks[0], looks[2], looks[4] ?? looks[1]].map((look) => look?.image);
+  const own = home?.brandLine.photos ?? [];
+  const gallery = own.length === 4 ? own : [0, 1, 2, 3].map((i) => looks[i]?.image);
+  const stage = [...new Set([...gallery, ...looks.map((look) => look.image)])].filter(Boolean);
+  // The brand line's story turns through the lookbook's looks (they carry names and links).
+  const storyLooks = looks.filter((look) => look.image);
 
   return (
     <>
@@ -74,19 +82,24 @@ export default function HomePage() {
       ) : (
         <BrandBanner loading={isPending} />
       )}
-      <NeedleThread />
       {home?.brandLine.text &&
-        (gallery.every(Boolean) ? (
-          <PalaceDoor {...home.brandLine} photos={gallery} />
+        (storyLooks.length >= MIN_LOOKS ? (
+          <SilhouetteStory {...home.brandLine} looks={storyLooks} />
+        ) : gallery.every(Boolean) ? (
+          <DesignerPanels {...home.brandLine} photos={stage} />
         ) : (
           <Manifesto {...home.brandLine} />
         ))}
       {arches.length > 0 && <CategoryArches categories={arches} />}
       {home?.newArrivals.length > 0 && <NewArrivals products={home.newArrivals} />}
+      {home?.bags && <BagShowcase bags={home.bags} />}
       <ShopTheReel />
       {home?.lookbook && <Lookbook lookbook={home.lookbook} />}
       {home?.edits.length > 0 && <EditorialSplit edits={home.edits} />}
-      {home?.story && <BrandStory story={home.story} />}
+      {home?.story && <BrandStory story={home.story} photos={looks.map((look) => look.image)} />}
+      {site.whatsappChannelHref && (
+        <CommunityInvite link={site.whatsappChannelHref} photo={looks[0]?.image} />
+      )}
       <PromiseStrip />
     </>
   );

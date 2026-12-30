@@ -12,7 +12,9 @@
     "newArrivals": "New Arrivals",
     "bestsellers": "Bestsellers",
     "sale": "Sale",
-    "viewAll": "View all {{name}}"
+    "viewAll": "View all {{name}}",
+    "bags": "Bags",
+    "bagsTitle": "Bags & Accessories"
   },
   "install": {
     "button": "Install app",
@@ -117,7 +119,8 @@
       "contact": "Contact Us",
       "about": "About Us",
       "privacy": "Privacy Policy",
-      "terms": "Terms & Conditions"
+      "terms": "Terms & Conditions",
+      "bags": "Bags"
     },
     "credit": "Designed & developed by <studio>{{studio}}</studio>"
   },
@@ -205,5 +208,6 @@
       "4": "Very good",
       "5": "Excellent"
     }
-  }
+  },
+  "pageLoading": "Opening the page"
 }

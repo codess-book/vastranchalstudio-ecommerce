@@ -17,6 +17,8 @@ import { COLLECTION_SEO } from '@/config/seo';
 import { site } from '@/config/site';
 
 /** Title, description and breadcrumb of a collection or category page. */
+const GROUP_NAMES = { ethnic: 'Ethnic wear', western: 'Western wear', bags: 'Bags' };
+
 function CollectionSeo({ collection }) {
   const copy = COLLECTION_SEO[collection.slug];
   const name = [collection.title, collection.emphasis].filter(Boolean).join(' ');
@@ -24,7 +26,7 @@ function CollectionSeo({ collection }) {
   const trail = [{ name: 'Home', path: '/' }];
   if (collection.group && collection.group !== collection.slug) {
     trail.push({
-      name: collection.group === 'ethnic' ? 'Ethnic wear' : 'Western wear',
+      name: GROUP_NAMES[collection.group] ?? collection.group,
       path: `/collections/${collection.group}`,
     });
   }

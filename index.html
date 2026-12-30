@@ -11,6 +11,10 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="Vastranchal" />
     <link rel="manifest" href="/site.webmanifest" />
+    <!-- Open the connections to the shop's server and to the photos early,
+         so the first page's data and pictures don't wait for them. -->
+    <link rel="preconnect" href="%VITE_API_BASE_URL%" crossorigin />
+    <link rel="preconnect" href="https://res.cloudinary.com" />
     <!-- For link previews and crawlers that don't run JavaScript. The app
          removes these (data-seo-default) and each page sets its own. -->
     <title data-seo-default>Vastranchal Studio | Women's Ethnic &amp; Western Wear</title>

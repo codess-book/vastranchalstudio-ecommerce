@@ -27,6 +27,8 @@ function build({ store, legal, topBar }) {
     whatsappLink: (text) => `https://wa.me/91${whatsapp}?text=${encodeURIComponent(text)}`,
     instagramHref: `https://www.instagram.com/${store.instagram}/`,
     instagramHandle: store.instagram,
+    /** The WhatsApp channel or community the home page invites shoppers to; null when none. */
+    whatsappChannelHref: store.whatsappChannel || null,
     /**
      * Legal and support details for the policy and contact pages; empty ones
      * are hidden. The grievance officer is required by the Consumer
@@ -57,6 +59,7 @@ const FALLBACK = {
     whatsapp: '9131198203',
     email: '',
     instagram: 'vastranchal.stodio',
+    whatsappChannel: 'https://whatsapp.com/channel/0029VbEMBim17Emzm0JeJw2g',
     supportHours: 'Mon to Sat, 10 am to 7 pm',
   },
   legal: { businessName: 'Vastranchal Studio', gstin: '', address: null },

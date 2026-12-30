@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { Container } from '@/components/ui/Container';
 import { cn } from '@/utils/cn';
 
-const PRESETS = ['all', 'ethnic', 'western', 'new-arrivals', 'bestsellers', 'sale'];
+const PRESETS = ['all', 'ethnic', 'western', 'bags', 'new-arrivals', 'bestsellers', 'sale'];
 
 /**
  * The fixed collections (all, ethnic, sale…) have their words in the locale

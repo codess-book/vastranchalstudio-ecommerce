@@ -28,6 +28,11 @@ export const COLLECTION_SEO = {
     description:
       'Dresses, co-ord sets, trousers and blazers with clean lines and easy fits, from workdays to weekends. Shop western wear for women online.',
   },
+  bags: {
+    title: 'Handbags and bags for women',
+    description:
+      'Handbags, sling bags, totes and clutches to finish every look, from festive evenings to everyday errands. Shop bags for women online.',
+  },
   'new-arrivals': {
     title: "New arrivals in women's wear",
     description:

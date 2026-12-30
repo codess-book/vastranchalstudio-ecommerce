@@ -4,16 +4,18 @@
     "previous": "Previous slide",
     "next": "Next slide",
     "goTo": "Go to slide {{n}}: {{name}}",
-    "status": "Slide {{n}} of {{total}}: {{name}}"
+    "status": "Slide {{n}} of {{total}}: {{name}}",
+    "upNext": "Up next"
   },
   "banner": {
     "eyebrow": "Ethnic & western wear",
-    "title": "A silhouette for *every story*",
+    "title": "Clothes for *every occasion*",
     "cta": "Shop the collection"
   },
   "categories": {
-    "title": "Find your *silhouette*",
-    "all": "All categories"
+    "title": "Shop by *category*",
+    "all": "All categories",
+    "swipe": "Swipe for more"
   },
   "newArrivals": {
     "title": "New *arrivals*",
@@ -21,7 +23,7 @@
   },
   "reels": {
     "title": "Watch & *shop*",
-    "text": "See every drape and detail in motion, then shop the exact pieces.",
+    "text": "See the clothes up close in short videos, then buy the same pieces.",
     "left": "Scroll videos left",
     "right": "Scroll videos right",
     "watch": "Watch: {{caption}}"
@@ -31,9 +33,9 @@
     "all": "View collection"
   },
   "edits": {
-    "title": "Two moods, *one wardrobe*",
+    "title": "Two styles, *one wardrobe*",
     "all": "Shop all",
-    "shop": "Shop the edit"
+    "shop": "Shop now"
   },
   "promises": {
     "cod": {
@@ -52,5 +54,37 @@
       "title": "Styling Help",
       "text": "Chat with us on WhatsApp"
     }
+  },
+  "bags": {
+    "label": "Our bags",
+    "all": "Shop all bags",
+    "previous": "Previous bag",
+    "next": "Next bag",
+    "status": "Bag {{n}} of {{total}}: {{name}}"
+  },
+  "community": {
+    "eyebrow": "Stay in touch",
+    "titleFirst": "Join our WhatsApp",
+    "titleSecond": "*channel*",
+    "story": "Get news of new clothes and offers on your phone, before anyone else.",
+    "perkNew": "See new clothes first",
+    "perkOffers": "Festive offers and sale news",
+    "perkTips": "Simple styling tips from our team",
+    "cta": "Join on WhatsApp",
+    "note": "Free to join, leave any time.",
+    "phone": {
+      "name": "Vastranchal Studio",
+      "kind": "WhatsApp channel",
+      "follow": "Follow",
+      "post1": "New festive sarees are here. Take a look!",
+      "post2": "This week's new look",
+      "post3": "Style tip: wear a silk saree with gold jhumkas."
+    }
+  },
+  "silhouette": {
+    "label": "Our looks",
+    "show": "Show {{name}}",
+    "goTo": "Go to {{name}}",
+    "shop": "Shop this look"
   }
 }

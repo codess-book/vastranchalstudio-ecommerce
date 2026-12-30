@@ -12,6 +12,9 @@ import { useWishlist } from '@/features/wishlist/useWishlist';
 import { useHeaderState } from '@/hooks/useHeaderState';
 import { cn } from '@/utils/cn';
 import { PrivateSeo } from '@/components/seo/PrivateSeo';
+import { InstantPageScroll } from '@/components/layout/InstantPageScroll';
+import { PaperGrain } from '@/components/layout/PaperGrain';
+import { RouteProgress } from '@/components/layout/RouteProgress';
 
 export function RootLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -27,6 +30,8 @@ export function RootLayout() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <PaperGrain />
+      <RouteProgress />
       <PrivateSeo />
       <a
         href="#main"
@@ -67,6 +72,7 @@ export function RootLayout() {
       <ContactFab raised={actionBarPage} />
       <MobileMenu open={menuOpen} onOpenChange={setMenuOpen} />
       <SearchModal open={searchOpen} onOpenChange={setSearchOpen} />
+      <InstantPageScroll />
       <ScrollRestoration />
     </div>
   );

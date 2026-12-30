@@ -7,8 +7,9 @@ const LETTERS = [...'VASTRANCHAL'];
  * is true. Plain CSS transitions: the browser runs them on its own, so they
  * finish even while the page is still busy loading.
  *   delay: seconds before the first letter.
+ *   letterClassName: extra classes for each letter (a gilded fill, say).
  */
-export function BrandLetters({ show, delay = 0, className }) {
+export function BrandLetters({ show, delay = 0, className, letterClassName }) {
   return (
     <span
       aria-hidden="true"
@@ -23,6 +24,7 @@ export function BrandLetters({ show, delay = 0, className }) {
           style={{ transitionDelay: `${delay + i * 0.05}s` }}
           className={cn(
             'block transition-transform duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)]',
+            letterClassName,
             !show && 'translate-y-[110%]',
           )}
         >

@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { BrandSeal } from '@/components/brand/BrandSeal';
 import { Badge } from '@/components/ui/Badge';
 import { Price } from '@/components/ui/Price';
+import { prefetchProduct } from '@/features/catalog/useProduct';
 import { badgeText, colorName } from '@/i18n/words';
 import { flyHeart } from '@/lib/flyHeart';
 import { cn } from '@/utils/cn';
@@ -17,12 +18,16 @@ export function ProductCard({ product, wishlisted = false, onToggleWishlist, pri
   const { t } = useTranslation();
   const [front, back] = product.images;
   const href = `/products/${product.slug}`;
+  // Fetch the product as soon as a finger or the mouse presses on the card.
+  const warm = () => prefetchProduct(product.slug);
 
   return (
     <article className="group relative flex flex-col">
       <Link
         to={href}
-        className="group/photo relative block aspect-[3/4] overflow-hidden bg-cream-dark"
+        onPointerDown={warm}
+        onFocus={warm}
+        className="group/photo relative block aspect-[3/4] overflow-hidden bg-cream-dark transition-opacity active:opacity-85"
       >
         <img
           {...responsive(front, { width: 360, sizes: '(min-width: 1024px) 25vw, 50vw' })}
@@ -85,7 +90,7 @@ export function ProductCard({ product, wishlisted = false, onToggleWishlist, pri
           </p>
         )}
         <h3 className="font-sans text-sm font-normal tracking-normal text-ink">
-          <Link to={href} className="line-clamp-1 hover:text-primary">
+          <Link to={href} onPointerDown={warm} className="line-clamp-1 hover:text-primary">
             {product.name}
           </Link>
         </h3>

@@ -8,6 +8,8 @@ import { site } from '@/config/site';
 import { Emphasis } from '@/components/ui/Emphasis';
 import { safeRedirect, useAuth } from '@/features/auth/session';
 import { PrivateSeo } from '@/components/seo/PrivateSeo';
+import { InstantPageScroll } from '@/components/layout/InstantPageScroll';
+import { PaperGrain } from '@/components/layout/PaperGrain';
 
 const PERKS = [
   { icon: Package, key: 'orders' },
@@ -33,6 +35,7 @@ export function AuthLayout() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+      <PaperGrain />
       <PrivateSeo />
       <aside className="relative hidden overflow-hidden bg-primary lg:sticky lg:top-0 lg:block lg:h-screen">
         <m.img
@@ -103,6 +106,7 @@ export function AuthLayout() {
           </a>
         </footer>
       </div>
+      <InstantPageScroll />
       <ScrollRestoration />
     </div>
   );
