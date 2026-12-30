@@ -1,5 +1,5 @@
 import { AlertCircle, ArrowRight, Plus, Truck } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
@@ -11,6 +11,7 @@ import { Container } from '@/components/ui/Container';
 import { Spinner } from '@/components/ui/Spinner';
 import { useAddresses } from '@/features/checkout/addresses';
 import { useCheckout } from '@/features/checkout/useCheckout';
+import { warmPaymentStep } from '@/features/checkout/warmCheckout';
 import { useAuth } from '@/features/auth/session';
 import { apiErrorText } from '@/i18n';
 import { deliveryDates } from '@/utils/deliveryDates';
@@ -28,6 +29,7 @@ export default function AddressPage() {
   const { cart, summary, blocked } = useCheckout();
   const { addresses, isLoading, selected, save, remove, select } = useAddresses();
   const { user } = useAuth();
+  useEffect(warmPaymentStep, []);
   // A new address starts with the account's contact details.
   const contact = user ? { name: user.name, phone: user.phone, email: user.email } : {};
   // null = list view, 'new' = adding, an id = editing that address.

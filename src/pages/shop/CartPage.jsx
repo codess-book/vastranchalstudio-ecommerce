@@ -7,6 +7,7 @@ import {
   ShoppingBag,
   Wallet,
 } from 'lucide-react';
+import { useEffect } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
@@ -20,9 +21,11 @@ import { ProductCard } from '@/components/product/ProductCard';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { useAuth } from '@/features/auth/session';
 import { EMPTY_FILTERS } from '@/features/catalog/filters';
 import { useCollectionProducts } from '@/features/catalog/useCollectionProducts';
 import { useCheckout } from '@/features/checkout/useCheckout';
+import { warmAddressStep } from '@/features/checkout/warmCheckout';
 import { useWishlist } from '@/features/wishlist/useWishlist';
 import { formatPrice } from '@/utils/format';
 
@@ -75,6 +78,12 @@ export default function CartPage() {
   const navigate = useNavigate();
   const { cart, summary, problems, couponProblem, blocked, freeShippingMin } = useCheckout();
   const wishlist = useWishlist();
+  const { user } = useAuth();
+  const hasItems = cart.items.length > 0;
+  // Signed in with something in the bag: get the address step ready now.
+  useEffect(() => {
+    if (user?.id && hasItems) warmAddressStep(user.id);
+  }, [user?.id, hasItems]);
 
   const removeLine = (line) => {
     const index = cart.items.findIndex((l) => l.id === line.id);
@@ -117,7 +126,8 @@ export default function CartPage() {
     );
   }
 
-  const placeOrder = () => navigate('/checkout');
+  // Straight to the first step (not /checkout, which only redirects there).
+  const placeOrder = () => navigate('/checkout/address');
 
   return (
     <>

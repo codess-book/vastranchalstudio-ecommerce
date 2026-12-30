@@ -59,6 +59,16 @@ const selectedStore = createPersistentStore('vs:address-selected', null);
 
 const queryKey = (userId) => ['account', userId, 'addresses'];
 const fetchAddresses = () => apiClient.get('/account/addresses').then((r) => r.data);
+const FIVE_MINUTES = 5 * 60_000;
+
+/** Fetches the saved addresses ahead of the address page (a copy under five minutes old is reused). */
+export function prefetchAddresses(userId) {
+  queryClient.prefetchQuery({
+    queryKey: queryKey(userId),
+    queryFn: fetchAddresses,
+    staleTime: FIVE_MINUTES,
+  });
+}
 
 /** Only the fields the server takes. */
 const body = (values) => {
@@ -73,7 +83,7 @@ export function useAddresses() {
     queryKey: queryKey(userId),
     queryFn: fetchAddresses,
     enabled: Boolean(userId),
-    staleTime: 5 * 60_000,
+    staleTime: FIVE_MINUTES,
   });
   const addresses = query.data ?? [];
   const selectedId = selectedStore.useValue();
