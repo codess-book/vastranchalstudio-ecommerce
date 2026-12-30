@@ -98,7 +98,6 @@ export function mountSilhouette(root, items) {
   const head = $('.ss-head');
   const cards = $$('.ss-card');
   const imgs = $$('.ss-arch img');
-  const names = $$('.ss-names span');
   const info = $$('.ss-info > div');
   const dots = $$('.ss-dots button');
   const back = $('.ss-back');
@@ -227,8 +226,6 @@ export function mountSilhouette(root, items) {
       c.style.setProperty('--dim', String(clamp(ad * 0.2, 0, 0.5)));
       c.style.setProperty('--on', String(1 - ease(0.1, 0.6, ad)));
       imgs[j].style.transform = `translateX(${clamp(d, -2, 2) * -3.6}%)`;
-      names[j].style.opacity = String((1 - ease(0.1, 0.48, ad)) * ease(0.45, 0.95, open));
-      names[j].style.transform = `translateX(${d * 46}vw)`;
     });
     if (!cloth) return;
     const w = Math.round(W * q);

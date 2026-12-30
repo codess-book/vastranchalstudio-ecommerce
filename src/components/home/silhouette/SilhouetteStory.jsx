@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -56,11 +57,6 @@ export function SilhouetteStory({ eyebrow, text, looks }) {
         <h2 className="ss-head">
           <Emphasis text={text} className="" />
         </h2>
-        <div className="ss-names" aria-hidden="true">
-          {items.map((item) => (
-            <span key={item.id}>{item.name}</span>
-          ))}
-        </div>
         <canvas className="ss-back" aria-hidden="true" />
         <div className="ss-stage">
           {items.map((item, i) => (
@@ -90,8 +86,12 @@ export function SilhouetteStory({ eyebrow, text, looks }) {
         <div className="ss-info">
           {items.map((item) => (
             <div key={item.id}>
+              {item.category && <span className="ss-kicker">{item.category}</span>}
               <p>{item.title}</p>
-              <Link to={item.to}>{t('silhouette.shop')}</Link>
+              <Link to={item.to}>
+                {t('silhouette.shop')}
+                <ArrowRight aria-hidden="true" strokeWidth={1.5} />
+              </Link>
             </div>
           ))}
         </div>
