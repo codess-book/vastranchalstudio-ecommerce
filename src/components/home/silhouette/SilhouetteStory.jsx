@@ -37,6 +37,18 @@ export function SilhouetteStory({ eyebrow, text, looks }) {
 
   useEffect(() => mountSilhouette(root.current, items), [items]);
 
+  // The heading's length comes from the admin, so its height is measured:
+  // on phones the arches fit in the room under it (--ss-top in the CSS).
+  useEffect(() => {
+    const section = root.current;
+    const head = section.querySelector('.ss-head');
+    const measure = () =>
+      section.style.setProperty('--ss-top', `${head.offsetTop + head.offsetHeight}px`);
+    const watch = new ResizeObserver(measure);
+    watch.observe(head);
+    return () => watch.disconnect();
+  }, []);
+
   return (
     <section ref={root} className="ss" aria-label={eyebrow || t('silhouette.label')}>
       <div className="ss-pin">

@@ -245,12 +245,22 @@
     font-size: min(21vw, 96px);
   }
   .ss-head {
-    top: 82px;
-    font-size: 21px;
+    top: 76px;
+    font-size: 19px;
+    line-height: 1.3;
+  }
+  /* From the bottom: the look's name and button, the dots, then the arch,
+     which takes the room left under the heading (--ss-top, measured). */
+  .ss {
+    --ss-under: calc(164px + var(--ss-bar));
   }
   .ss-card {
-    bottom: calc(max(22vh, 176px) + var(--ss-bar));
-    height: min(50vh, 118vw);
+    bottom: var(--ss-under);
+    height: clamp(
+      200px,
+      calc(100svh - var(--ss-top, 180px) - 18px - var(--ss-under)),
+      min(60svh, 118vw)
+    );
   }
   .ss-info {
     right: 20px;
@@ -283,6 +293,13 @@
   }
   .ss-dots button {
     width: 27px;
+    height: 40px;
+  }
+  .ss-dots i {
+    height: 20px;
+  }
+  .ss-dots [aria-current] i {
+    height: 34px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
